@@ -1,49 +1,85 @@
 # MAKER BOT
 
-MAKER BOT is an extensible Node.js WhatsApp automation starter. The current WhatsApp adapter remains the optional Meta Cloud API webhook in `src/server.js`. A Baileys multi-session engine, QR/pairing endpoints, encrypted session persistence and customer isolation have **not** been implemented. There is no live hosted bot or pairing link in this repository yet.
+MAKER BOT is an owner-initiated WhatsApp Web bot platform using Node.js, Baileys, PostgreSQL and Socket.IO. Baileys is an unofficial integration; use only accounts you own or are authorized to manage and review applicable WhatsApp terms. QR codes and pairing codes grant account access: never share them.
 
-## Implemented now
+## Repository status
 
-- Recursive plugin discovery under `src/plugins/`.
-- Command aliases, categories, descriptions, usage, owner checks and per-plugin error isolation.
-- Working general commands: `menu`/`help`, `ping`/`alive`, `runtime`, `info`, `support`.
-- Calculator plugin with a small arithmetic parser (no `eval`).
-- Optional Cloud API webhook with required HMAC signature verification.
-- Basic dashboard and health/plugin endpoints.
+Implemented in this repository: plugin discovery/dispatch, calculator and general commands, Baileys socket manager, real QR rendering from Baileys QR events, owner-initiated pairing-code request, encrypted PostgreSQL auth storage, tenant-scoped REST routes, Socket.IO customer rooms, and Docker/Render/Railway configuration. A live WhatsApp handshake and production deployment require your database, secrets, hosting, network access and account-owner device; those cannot be validated from this repository tool.
 
-## Add a plugin
+## Requirements and start
 
-Create a trusted `.js` file under `src/plugins/` or a category directory and restart the service:
-
-```js
-export default {
-  name: 'custom',
-  commands: [{
-    name: 'hello', aliases: ['hi'], category: 'general',
-    description: 'Reply with a greeting', usage: '!hello',
-    async execute({ args }) { return `Hello ${args.join(' ')}`; },
-  }],
-};
-```
-
-Plugins execute server-side JavaScript with the application's permissions; only install code you trust.
-
-## Run and test
-
-Requires Node.js 20+.
+Node.js 20+ and PostgreSQL 14+.
 
 ```sh
+cp .env.example .env
+# Set DATABASE_URL, MASTER_API_KEY and SESSION_ENCRYPTION_KEY
 npm install
 npm test
 npm start
 ```
 
-Open `http://localhost:3000/dashboard`.
+Generate values:
 
-## Optional Cloud API adapter
+```sh
+openssl rand -hex 32       # MASTER_API_KEY
+openssl rand -base64 32    # SESSION_ENCRYPTION_KEY (must decode to 32 bytes)
+```
 
-For Cloud API only, configure `APP_SECRET`, `VERIFY_TOKEN`, `WHATSAPP_TOKEN`, and `WHATSAPP_PHONE_NUMBER_ID` as environment variables and set the Meta callback URL to `https://YOUR-DOMAIN/webhook`. These are not required for plugin tests. Never commit credentials.
+Keep the encryption key stable and private. Losing it makes encrypted sessions unrecoverable. Do not expose the API publicly without HTTPS and keep customer API keys secret.
+
+## Provision a customer and create a bot
+
+The master key provisions customer API keys; copy the returned key since only its hash is stored.
+
+```sh
+curl -X POST http://localhost:3000/api/admin/customers \
+  -H "x-master-key: $MASTER_API_KEY" -H 'content-type: application/json' \
+  -d '{"name":"MAKER BOY"}'
+
+curl -X POST http://localhost:3000/api/bots \
+  -H "Authorization: Bearer $CUSTOMER_API_KEY" -H 'content-type: application/json' \
+  -d '{"name":"My bot"}'
+```
+
+## Owner-initiated pairing
+
+QR connection:
+
+```sh
+curl -X POST http://localhost:3000/api/bots/BOT_UUID/connect \
+  -H "Authorization: Bearer $CUSTOMER_API_KEY"
+curl http://localhost:3000/api/bots/BOT_UUID \
+  -H "Authorization: Bearer $CUSTOMER_API_KEY"
+```
+
+For numeric phone pairing, submit the account owner's international number to `POST /api/bots/BOT_UUID/pairing-code` with JSON `{"phoneNumber":"255700000000"}`. Complete the code in WhatsApp's Linked Devices flow. Pairing data is short-lived and only available to that tenant's authenticated API key.
+
+Other APIs: `GET /api/bots`, `GET /api/bots/:id/logs`, `POST /api/bots/:id/reconnect`, `POST /api/bots/:id/disconnect`, and `DELETE /api/bots/:id` (logout and delete). Socket.IO clients authenticate with `{auth:{token: CUSTOMER_API_KEY}}`; updates are emitted to that customer's room only.
+
+## Plugins
+
+Place trusted JavaScript plugin modules recursively under `src/plugins/`. Restart the process to load additions:
+
+```js
+export default {
+  name: 'example',
+  commands: [{
+    name: 'hello', aliases: ['hi'], category: 'general',
+    description: 'Say hello', usage: '!hello',
+    async execute({ args }) { return `Hello ${args.join(' ')}`; },
+  }],
+};
+```
+
+Plugins run with server process privileges. Only install reviewed code. The built-in calculator parser does not use `eval`.
 
 ## Deployment
 
-Docker and Render templates are included. Set provider environment variables and use HTTPS for any public webhook. Render build uses `npm install` because no lockfile is checked in. Baileys, PostgreSQL, Socket.IO, multi-tenant customer APIs and QR/pairing are not claimed as supported at this stage.
+- Local/VPS: `docker compose up -d --build`, with `.env` values and persistent PostgreSQL volume.
+- Render: deploy `render.yaml`; set `MASTER_API_KEY` and `SESSION_ENCRYPTION_KEY` in secrets.
+- Railway: deploy Dockerfile via `railway.json`, add PostgreSQL, set the same secrets and `DATABASE_URL`.
+- Use one application worker for this MVP. Multiple replicas require distributed session ownership/locking, which is not included.
+
+## Validation notes
+
+Automated tests cover plugin dispatch, cryptographic envelope behavior and HTTP starter routes. They cannot establish a live WhatsApp session; pairing must be manually tested by the account owner. Baileys compatibility can vary with WhatsApp Web changes.

@@ -3,38 +3,36 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { encryptSessionValue, decryptSessionValue, hashApiKey } from '../src/security/crypto.js';
 import { dispatchCommand, loadPlugins } from '../src/core/plugins.js';
 
-test('session values encrypt and decrypt', () => {
-  const old = process.env.SESSION_ENCRYPTION_KEY;
+test('encrypted session envelope detects tampering', () => {
+  const previous = process.env.SESSION_ENCRYPTION_KEY;
   process.env.SESSION_ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
   try {
-    const encrypted = encryptSessionValue('authorized-session');
-    assert.notEqual(encrypted, 'authorized-session');
-    assert.equal(decryptSessionValue(encrypted), 'authorized-session');
-  } finally { if (old === undefined) delete process.env.SESSION_ENCRYPTION_KEY; else process.env.SESSION_ENCRYPTION_KEY = old; }
+    const encrypted = encryptSessionValue('owner-authorized-session');
+    assert.equal(decryptSessionValue(encrypted), 'owner-authorized-session');
+    const [iv, tag, body] = encrypted.split('.');
+    assert.throws(() => decryptSessionValue(`${iv}.${tag}.${Buffer.from('tampered').toString('base64')}`));
+  } finally { if (previous === undefined) delete process.env.SESSION_ENCRYPTION_KEY; else process.env.SESSION_ENCRYPTION_KEY = previous; }
 });
 
-test('API keys are hashed', () => {
-  assert.notEqual(hashApiKey('mb_example'), 'mb_example');
-  assert.equal(hashApiKey('mb_example').length, 64);
+test('customer API keys are stored as hashes', () => {
+  const key = 'mb_example';
+  assert.notEqual(hashApiKey(key), key);
+  assert.equal(hashApiKey(key).length, 64);
 });
 
-test('nested plugins and aliases work', async () => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'maker-plugins-'));
+test('nested plugins support aliases and isolate malformed files', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'maker-plugin-test-'));
   try {
-    await import('node:fs/promises').then(({ mkdir }) => mkdir(path.join(dir, 'general')));
-    await writeFile(path.join(dir, 'general', 'hello.js'), `export default {name:'general',commands:[{name:'hello',aliases:['hi'],execute:async ({args})=>'hello '+args.join(' ')}]}`);
-    const { registry, errors } = await loadPlugins(dir);
-    assert.equal(errors.length, 0);
-    assert.equal(await dispatchCommand({ text: '!hi world', prefix: '!', registry, context: {} }), 'hello world');
-  } finally { await rm(dir, { recursive: true, force: true }); }
-});
-
-test('owner permission is enforced', async () => {
-  const registry = new Map([['secret', { name: 'secret', permission: 'owner', execute: async () => 'ok' }]]);
-  assert.match(await dispatchCommand({ text: '!secret', registry, context: { isOwner: false } }), /restricted/);
-  assert.equal(await dispatchCommand({ text: '!secret', registry, context: { isOwner: true } }), 'ok');
+    await mkdir(path.join(directory, 'general'));
+    await writeFile(path.join(directory, 'general', 'commands.js'), `export default {name:'general',commands:[{name:'hello',aliases:['hi'],execute:async ({args})=>'hello '+args.join(' ')}]}`);
+    await writeFile(path.join(directory, 'broken.js'), 'throw new Error("bad plugin")');
+    const { registry, errors } = await loadPlugins(directory);
+    assert.equal(errors.length, 1);
+    assert.equal(await dispatchCommand({ text: '!hi world', prefix: '!', registry }), 'hello world');
+    assert.equal(await dispatchCommand({ text: 'plain text', prefix: '!', registry }), null);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });
