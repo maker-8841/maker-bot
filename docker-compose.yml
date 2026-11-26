@@ -3,6 +3,10 @@ services:
     build: .
     restart: unless-stopped
     env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://maker:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/maker_bot
     ports:
       - "${PORT:-3000}:3000"
     depends_on:

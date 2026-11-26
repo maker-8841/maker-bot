@@ -3,89 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>MAKER BOT</title>
+  <title>MAKER BOT — Sessions</title>
   <style>
-    :root{--bg:#090e14;--panel:#111a22;--panel2:#18252e;--line:#263741;--text:#ecf1f3;--muted:#91a0a8;--green:#25d366;--yellow:#f5bb58}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:22px 16px}.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800}.brandmark{width:44px;height:44px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:#092114}.nav{margin-top:28px}.nav button{width:100%;border:0;border-radius:9px;background:transparent;color:var(--muted);padding:12px;text-align:left;margin:3px 0;cursor:pointer}.nav button.active,.nav button:hover{background:var(--panel2);color:var(--text)}main{padding:28px;max-width:1100px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center}.badge{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.metric{font-size:28px;font-weight:850;margin-top:8px}.muted{color:var(--muted)}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.ok{color:var(--green)}.warn{color:var(--yellow)}.menu-row{display:flex;gap:8px;margin:8px 0}.menu-row input{flex:1;background:#0c1318;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px}.menu-row button,.primary{border:0;border-radius:8px;background:var(--green);color:#092114;padding:10px 14px;font-weight:800;cursor:pointer}.section{display:none}.section.active{display:block}.log{height:260px;overflow:auto;font-family:monospace;font-size:13px}.log-entry{border-bottom:1px solid var(--line);padding:9px 0}.code{background:#071018;padding:12px;border-radius:8px;overflow:auto;color:#b9e6c8}@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex}.nav button{margin-right:4px}.grid{grid-template-columns:1fr}.top{align-items:flex-start;gap:12px}}
+    :root{color-scheme:dark;--bg:#091018;--panel:#111d28;--line:#293b49;--text:#eaf1f5;--muted:#9aabb7;--green:#32d583;--red:#ff7474;--blue:#69b7ff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}main{max-width:1000px;margin:0 auto;padding:24px}h1{margin:.2em 0}h2{font-size:1.15rem}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:180px}input{background:#0b141c;color:var(--text);border:1px solid var(--line);padding:11px;border-radius:8px;min-width:0}button{background:#1b3446;color:var(--text);border:1px solid var(--line);padding:10px 14px;border-radius:8px;cursor:pointer}button.primary{background:#087443;border-color:#087443}button.danger{background:#542a2a}button:disabled{opacity:.5;cursor:wait}.bot{border-top:1px solid var(--line);padding:14px 0}.status{font-weight:700}.connected{color:var(--green)}.disconnected,.logged_out{color:var(--red)}.pairing,.connecting{color:#ffd27a}#notice{white-space:pre-wrap}.hidden{display:none!important}img.qr{width:240px;height:240px;background:white;padding:8px;border-radius:8px}code{overflow-wrap:anywhere}.help{font-size:.92rem;line-height:1.6}a{color:var(--blue)}@media(max-width:600px){main{padding:14px}.row>*{width:100%}img.qr{width:min(240px,100%);height:auto}}
   </style>
 </head>
 <body>
-<div class="shell">
-  <aside class="sidebar">
-    <div class="brand"><div class="brandmark">M</div> MAKER BOT</div>
-    <nav class="nav">
-      <button class="active" data-page="overview">Muhtasari</button>
-      <button data-page="menu">Menyu ya bot</button>
-      <button data-page="messages">Ujumbe wa hivi karibuni</button>
-      <button data-page="connection">Uunganishaji</button>
-    </nav>
-  </aside>
-  <main>
-    <div class="top"><div><div class="muted">Menyu kuu</div><h1 id="title">Muhtasari</h1></div><span class="badge" id="systemBadge">• inachunguza</span></div>
-
-    <section id="overview" class="section active">
-      <div class="grid">
-        <div class="card"><div class="muted">Hali ya bot</div><div class="metric" id="botStatus">—</div></div>
-        <div class="card"><div class="muted">WhatsApp API</div><div class="metric" id="apiStatus">—</div></div>
-        <div class="card"><div class="muted">Jumla ya ujumbe</div><div class="metric" id="messageCount">0</div></div>
-      </div>
-      <div class="card"><h3>Matukio</h3><div class="log" id="eventLog"></div></div>
-    </section>
-
-    <section id="menu" class="section">
-      <div class="card">
-        <h3>Menyu na majibu</h3>
-        <p class="muted">Mabadiliko yanaonyesha kwa bot mara moja wakati umehifadhiwa.</p>
-        <div id="menuEditor"></div>
-        <button class="primary" id="saveMenu">Hifadhi menyu</button>
-      </div>
-    </section>
-
-    <section id="messages" class="section">
-      <div class="card"><h3>Ujumbe wa hivi karibuni</h3><table><thead><tr><th>Muda</th><th>Mteja</th><th>Ujumbe</th></tr></thead><tbody id="messageRows"></tbody></table></div>
-    </section>
-
-    <section id="connection" class="section">
-      <div class="card">
-        <h3>WhatsApp Business Cloud API</h3>
-        <p>Sehemu hii inaonyesha hali ya uunganishaji, si QR/pairing ya akaunti binafsi.</p>
-        <table><tbody>
-          <tr><td>Token ya WhatsApp</td><td id="tokenStatus">—</td></tr>
-          <tr><td>Phone Number ID</td><td id="phoneStatus">—</td></tr>
-          <tr><td>App Secret</td><td id="secretStatus">—</td></tr>
-          <tr><td>Webhook URL</td><td><code id="webhookUrl"></code></td></tr>
-        </tbody></table>
-        <p class="muted">Sanidi credentials kwenye environment variables za hosting. Usizihifadhi kwenye GitHub au frontend.</p>
-        <a class="primary" style="display:inline-block;text-decoration:none" href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started" target="_blank">Sanidi kupitia Meta</a>
-      </div>
-    </section>
-  </main>
-</div>
+<main>
+  <header><div class="muted">Jukwaa la akaunti zilizounganishwa kwa idhini ya mmiliki</div><h1>MAKER BOT</h1><p class="muted">Baileys / WhatsApp Web. Usishiriki QR, pairing code au API key.</p></header>
+  <section class="card" id="loginPanel">
+    <h2>Ingia kwenye dashboard</h2>
+    <p class="muted">Weka API key ya mteja uliyopewa na msimamizi. Key huhifadhiwa kwenye session ya kivinjari hiki tu.</p>
+    <div class="row"><input class="grow" id="apiKey" type="password" autocomplete="off" placeholder="mb_…"><button class="primary" id="login">Ingia</button></div>
+  </section>
+  <section id="appPanel" class="hidden">
+    <div class="card"><div class="row"><div class="grow"><h2>Bots zako</h2><span class="muted">Session ID ni Bot ID ya kipekee.</span></div><button id="logout">Toka</button></div>
+      <form class="row" id="createForm"><input class="grow" id="botName" maxlength="80" required placeholder="Jina la bot"><button class="primary">Tengeneza bot</button></form>
+      <div id="bots"></div>
+    </div>
+  </section>
+  <div class="card help"><strong>Pairing:</strong> “Anza QR” itatengeneza QR halisi kutoka event ya Baileys. Kwa pairing code, tumia namba ya mmiliki katika muundo wa kimataifa. Mmiliki amalizie hatua kupitia WhatsApp → Linked devices. Uunganishaji wa moja kwa moja bado unategemea WhatsApp/Baileys na unahitaji kujaribiwa na kifaa halisi.</div>
+  <p id="notice" role="status" aria-live="polite"></p>
+</main>
+<script src="/socket.io/socket.io.js"></script>
 <script>
-const $=s=>document.querySelector(s);
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.nav button,.section').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');$('#'+b.dataset.page).classList.add('active');$('#title').textContent=b.textContent;
-});
-async function refresh(){
-  const [health,summary] = await Promise.all([fetch('/health').then(r=>r.json()),fetch('/api/dashboard').then(r=>r.json())]);
-  $('#botStatus').textContent=health.status==='ok'?'Inafanya kazi':'Nje ya mtandao';
-  $('#botStatus').className='metric '+(health.status==='ok'?'ok':'warn');
-  $('#apiStatus').textContent=health.whatsappConfigured?'Imeunganishwa':'Haijasetiwa';
-  $('#apiStatus').className='metric '+(health.whatsappConfigured?'ok':'warn');
-  $('#messageCount').textContent=summary.messages.length;
-  $('#systemBadge').textContent=health.status==='ok'?'● Bot iko hewani':'● Bot haijafika';
-  $('#tokenStatus').textContent=summary.configuration.whatsappToken?'✓ Imeweka':'✕ Haijatekwa';
-  $('#phoneStatus').textContent=summary.configuration.phoneNumberId?'✓ Imeweka':'✕ Haijatekwa';
-  $('#secretStatus').textContent=summary.configuration.appSecret?'✓ Imeweka':'✕ Haijatekwa';
-  $('#webhookUrl').textContent=new URL('/webhook',location.href).href;
-  $('#eventLog').innerHTML=summary.events.map(e=>`<div class="log-entry"><span class="muted">${new Date(e.time).toLocaleString()}</span> — ${e.text}</div>`).join('')||'<span class="muted">Hakuna matukio bado.</span>';
-  $('#messageRows').innerHTML=summary.messages.slice(-30).reverse().map(m=>`<tr><td>${new Date(m.time).toLocaleTimeString()}</td><td>${escapeHtml(m.from)}</td><td>${escapeHtml(m.text)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Hakuna ujumbe bado.</td></tr>';
-  const ed=$('#menuEditor');ed.innerHTML='';for(const [key,value] of Object.entries(summary.menu)){const row=document.createElement('div');row.className='menu-row';row.innerHTML=`<input data-key="${escapeHtml(key)}" value="${escapeHtml(value)}"><button onclick="this.parentElement.remove()">Ondoa</button>`;ed.append(row)}
+const $ = selector => document.querySelector(selector);
+const tokenKey = 'maker.customerApiKey';
+let token = sessionStorage.getItem(tokenKey) || '';
+let socket;
+const headers = () => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
+function notice(message, error = false) { $('#notice').textContent = message; $('#notice').style.color = error ? '#ff7474' : '#32d583'; }
+async function api(url, options = {}) {
+  const response = await fetch(url, { ...options, headers: { ...headers(), ...(options.headers || {}) } });
+  if (response.status === 204) return null;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
 }
-function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
-$('#saveMenu').onclick=async()=>{const menu={};document.querySelectorAll('#menuEditor .menu-row').forEach(r=>{const i=r.querySelector('input');if(i.value.trim())menu[i.dataset.key]=i.value.trim()});await fetch('/api/dashboard/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({menu})});refresh()};
-refresh();setInterval(refresh,10000);
+function showLogin() { $('#loginPanel').classList.remove('hidden'); $('#appPanel').classList.add('hidden'); }
+function showApp() { $('#loginPanel').classList.add('hidden'); $('#appPanel').classList.remove('hidden'); }
+function makeButton(label, action, kind = '') { const button = document.createElement('button'); button.textContent = label; if (kind) button.className = kind; button.onclick = action; return button; }
+function renderBot(bot, pairing) {
+  const section = document.createElement('section'); section.className = 'bot';
+  const top = document.createElement('div'); top.className = 'row';
+  const title = document.createElement('strong'); title.textContent = bot.name;
+  const status = document.createElement('span'); status.className = `status ${bot.status}`; status.textContent = bot.status;
+  const id = document.createElement('code'); id.textContent = `Session ID: ${bot.id}`;
+  top.append(title, status, id); section.append(top);
+  const controls = document.createElement('div'); controls.className = 'row';
+  controls.append(
+    makeButton('Anza QR', () => runBotAction(bot.id, 'connect', {}), 'primary'),
+    makeButton('Omba pairing code', async () => {
+      const phoneNumber = prompt('Namba ya mmiliki katika muundo wa kimataifa (mf. 255700000000):');
+      if (phoneNumber) await runBotAction(bot.id, 'pairing-code', { phoneNumber });
+    }),
+    makeButton('Unganisha tena', () => runBotAction(bot.id, 'reconnect', {})),
+    makeButton('Kata muunganisho', () => runBotAction(bot.id, 'disconnect', {})),
+    makeButton('Futa session', async () => { if (confirm('Logout na kufuta data ya session hii?')) await deleteBot(bot.id); }, 'danger'),
+  ); section.append(controls);
+  if (pairing?.qrDataUrl || pairing?.pairingCode) {
+    const material = document.createElement('div'); material.className = 'card';
+    const warning = document.createElement('p'); warning.textContent = 'Siri ya kuunganisha akaunti: ionyeshe kwa mmiliki pekee na usiishiriki.'; material.append(warning);
+    if (pairing.qrDataUrl) { const image = document.createElement('img'); image.className = 'qr'; image.alt = 'QR halisi ya Baileys'; image.src = pairing.qrDataUrl; material.append(image); }
+    if (pairing.pairingCode) { const code = document.createElement('p'); code.textContent = `Pairing code: ${pairing.pairingCode}`; material.append(code); }
+    const expiry = document.createElement('p'); expiry.className = 'muted'; expiry.textContent = `Inaisha: ${new Date(pairing.expiresAt).toLocaleTimeString()}`; material.append(expiry); section.append(material);
+  }
+  return section;
+}
+async function refreshBots() {
+  const { bots } = await api('/api/bots');
+  const container = $('#bots'); container.replaceChildren();
+  if (!bots.length) { const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = 'Bado hujatengeneza bot.'; container.append(empty); }
+  for (const bot of bots) {
+    const detail = await api(`/api/bots/${encodeURIComponent(bot.id)}`);
+    container.append(renderBot(bot, detail.pairing));
+  }
+}
+async function runBotAction(id, action, body) {
+  try { const result = await api(`/api/bots/${encodeURIComponent(id)}/${action}`, { method: 'POST', body: JSON.stringify(body) });
+    if (result?.pairingCode) notice(`Pairing code: ${result.pairingCode} — usiishiriki.`);
+    else notice(action === 'connect' ? 'Muunganisho umeanzishwa; subiri QR.' : 'Ombi limekamilika.');
+    await refreshBots();
+  } catch (error) { notice(error.message, true); }
+}
+async function deleteBot(id) { try { await api(`/api/bots/${encodeURIComponent(id)}`, { method: 'DELETE' }); notice('Bot na session imefutwa.'); await refreshBots(); } catch (error) { notice(error.message, true); } }
+async function login() {
+  token = $('#apiKey').value.trim();
+  if (!token) return notice('Weka API key.', true);
+  try { await api('/api/bots'); sessionStorage.setItem(tokenKey, token); showApp(); await refreshBots();
+    socket?.disconnect(); socket = window.io({ auth: { token } });
+    socket.on('bot:update', async update => { notice(`Session ${update.botId}: ${update.event}`); await refreshBots().catch(error => notice(error.message, true)); });
+    socket.on('connect_error', error => notice(`Socket.IO: ${error.message}`, true));
+  } catch (error) { token = ''; notice(error.message, true); }
+}
+$('#login').onclick = login;
+$('#apiKey').addEventListener('keydown', event => { if (event.key === 'Enter') login(); });
+$('#logout').onclick = () => { socket?.disconnect(); sessionStorage.removeItem(tokenKey); token = ''; showLogin(); notice('Umetoka.'); };
+$('#createForm').onsubmit = async event => { event.preventDefault(); try { await api('/api/bots', { method: 'POST', body: JSON.stringify({ name: $('#botName').value }) }); $('#botName').value = ''; notice('Bot imetengenezwa.'); await refreshBots(); } catch (error) { notice(error.message, true); } };
+if (token) { $('#apiKey').value = token; login(); }
 </script>
 </body>
 </html>

@@ -17,8 +17,9 @@ services:
         sync: false
       - key: PUBLIC_ORIGIN
         sync: false
-  - type: pserv
-    name: maker-bot-db
-    plan: starter
+
+databases:
+  - name: maker-bot-db
+    plan: basic-256mb
     databaseName: maker_bot
     user: maker_bot

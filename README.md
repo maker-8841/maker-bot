@@ -1,85 +1,61 @@
 # MAKER BOT
 
-MAKER BOT is an owner-initiated WhatsApp Web bot platform using Node.js, Baileys, PostgreSQL and Socket.IO. Baileys is an unofficial integration; use only accounts you own or are authorized to manage and review applicable WhatsApp terms. QR codes and pairing codes grant account access: never share them.
+Owner-initiated WhatsApp Web automation using Node.js, Baileys, PostgreSQL and Socket.IO. Baileys is an unofficial integration; use only accounts you own or are authorized to manage. QR codes, pairing codes and customer API keys are account-access secrets.
 
-## Repository status
+## Requirements and run
 
-Implemented in this repository: plugin discovery/dispatch, calculator and general commands, Baileys socket manager, real QR rendering from Baileys QR events, owner-initiated pairing-code request, encrypted PostgreSQL auth storage, tenant-scoped REST routes, Socket.IO customer rooms, and Docker/Render/Railway configuration. A live WhatsApp handshake and production deployment require your database, secrets, hosting, network access and account-owner device; those cannot be validated from this repository tool.
-
-## Requirements and start
-
-Node.js 20+ and PostgreSQL 14+.
+- Node.js 20+
+- PostgreSQL 14+ (or Docker Compose)
 
 ```sh
 cp .env.example .env
-# Set DATABASE_URL, MASTER_API_KEY and SESSION_ENCRYPTION_KEY
+# Set POSTGRES_PASSWORD, MASTER_API_KEY and SESSION_ENCRYPTION_KEY
 npm install
 npm test
 npm start
 ```
 
-Generate values:
+Generate secrets: `openssl rand -hex 32` for `MASTER_API_KEY`; `openssl rand -base64 32` for the AES key (must decode to exactly 32 bytes). Keep the AES key stable and private.
+
+With Docker Compose, `.env`'s `POSTGRES_PASSWORD` is used for database and the app connects to hostname `db` automatically:
 
 ```sh
-openssl rand -hex 32       # MASTER_API_KEY
-openssl rand -base64 32    # SESSION_ENCRYPTION_KEY (must decode to 32 bytes)
+docker compose up -d --build
 ```
 
-Keep the encryption key stable and private. Losing it makes encrypted sessions unrecoverable. Do not expose the API publicly without HTTPS and keep customer API keys secret.
+## Environment
 
-## Provision a customer and create a bot
+| Variable | Required | Purpose |
+|---|---:|---|
+| `PORT` | No | HTTP port, default 3000 |
+| `NODE_ENV` | No | Runtime mode |
+| `DATABASE_URL` | Yes for sessions | PostgreSQL connection string |
+| `POSTGRES_PASSWORD` | Compose | Database password in Compose setup |
+| `MASTER_API_KEY` | Yes for provisioning | Secret for customer provisioning endpoint |
+| `SESSION_ENCRYPTION_KEY` | Yes with database | Base64-encoded random 32-byte AES-256 key |
+| `COMMAND_PREFIX` | No | Command prefix, default `!` |
+| `BOT_NAME` | No | Display name |
+| `PUBLIC_ORIGIN` | No | Allowed Socket.IO browser origin(s), comma-separated |
+| `PGSSLMODE` | No | Set `disable` only for local/trusted PostgreSQL if needed |
 
-The master key provisions customer API keys; copy the returned key since only its hash is stored.
+## Customer, bot and WhatsApp connection
 
-```sh
-curl -X POST http://localhost:3000/api/admin/customers \
-  -H "x-master-key: $MASTER_API_KEY" -H 'content-type: application/json' \
-  -d '{"name":"MAKER BOY"}'
+Provision a customer with the master key (`POST /api/admin/customers` and `x-master-key`). The generated API key is returned once. Authenticated customers use `Authorization: Bearer <key>`.
 
-curl -X POST http://localhost:3000/api/bots \
-  -H "Authorization: Bearer $CUSTOMER_API_KEY" -H 'content-type: application/json' \
-  -d '{"name":"My bot"}'
-```
+- `GET/POST /api/bots`: list/create owned bots; UUID is also the session ID.
+- `POST /api/bots/:id/connect`: start a real Baileys QR connection; fetch `GET /api/bots/:id` for the short-lived QR data URL.
+- `POST /api/bots/:id/pairing-code`: request actual Baileys pairing code using the owner's international number.
+- `POST /api/bots/:id/reconnect`, `POST /api/bots/:id/disconnect`, `DELETE /api/bots/:id`.
+- `GET /api/bots/:id/logs`; Socket.IO auth uses `{ auth: { token } }` and emits updates only to the tenant room.
 
-## Owner-initiated pairing
+The account owner must complete linking in WhatsApp's Linked Devices UI. Live pairing/network behavior requires manual verification with the owner's device; automated tests do not simulate it.
 
-QR connection:
+## Plugins and deployment
 
-```sh
-curl -X POST http://localhost:3000/api/bots/BOT_UUID/connect \
-  -H "Authorization: Bearer $CUSTOMER_API_KEY"
-curl http://localhost:3000/api/bots/BOT_UUID \
-  -H "Authorization: Bearer $CUSTOMER_API_KEY"
-```
+Add trusted default-export plugin files recursively under `src/plugins/`; each exports `{ name, commands: [{ name, aliases, category, description, usage, execute }] }`. Restart to load. Plugin code runs with server privileges.
 
-For numeric phone pairing, submit the account owner's international number to `POST /api/bots/BOT_UUID/pairing-code` with JSON `{"phoneNumber":"255700000000"}`. Complete the code in WhatsApp's Linked Devices flow. Pairing data is short-lived and only available to that tenant's authenticated API key.
+- Docker/VPS: `docker compose up -d --build`; keep the DB volume and secrets persistent.
+- Render: deploy `render.yaml`; set `MASTER_API_KEY`, `SESSION_ENCRYPTION_KEY`, and `PUBLIC_ORIGIN` secrets.
+- Railway: deploy using `railway.json`/Dockerfile, attach PostgreSQL, and set `DATABASE_URL`, `MASTER_API_KEY`, `SESSION_ENCRYPTION_KEY`, and `PORT`.
 
-Other APIs: `GET /api/bots`, `GET /api/bots/:id/logs`, `POST /api/bots/:id/reconnect`, `POST /api/bots/:id/disconnect`, and `DELETE /api/bots/:id` (logout and delete). Socket.IO clients authenticate with `{auth:{token: CUSTOMER_API_KEY}}`; updates are emitted to that customer's room only.
-
-## Plugins
-
-Place trusted JavaScript plugin modules recursively under `src/plugins/`. Restart the process to load additions:
-
-```js
-export default {
-  name: 'example',
-  commands: [{
-    name: 'hello', aliases: ['hi'], category: 'general',
-    description: 'Say hello', usage: '!hello',
-    async execute({ args }) { return `Hello ${args.join(' ')}`; },
-  }],
-};
-```
-
-Plugins run with server process privileges. Only install reviewed code. The built-in calculator parser does not use `eval`.
-
-## Deployment
-
-- Local/VPS: `docker compose up -d --build`, with `.env` values and persistent PostgreSQL volume.
-- Render: deploy `render.yaml`; set `MASTER_API_KEY` and `SESSION_ENCRYPTION_KEY` in secrets.
-- Railway: deploy Dockerfile via `railway.json`, add PostgreSQL, set the same secrets and `DATABASE_URL`.
-- Use one application worker for this MVP. Multiple replicas require distributed session ownership/locking, which is not included.
-
-## Validation notes
-
-Automated tests cover plugin dispatch, cryptographic envelope behavior and HTTP starter routes. They cannot establish a live WhatsApp session; pairing must be manually tested by the account owner. Baileys compatibility can vary with WhatsApp Web changes.
+Run a single application worker: multi-replica session ownership and distributed locking are not implemented. Always deploy behind HTTPS. Cloud API credentials are not required for Baileys.

@@ -1,6 +1,5 @@
 #!/bin/sh
 set -eu
-
-npm ci
+npm install
 npm test
-npm start
+exec npm start
