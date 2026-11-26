@@ -1,40 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-
+import crypto from 'node:crypto';
 import { app, verifyMetaSignature } from '../src/server.js';
 
-test('health route is available', async () => {
+async function withServer(fn) {
   const server = app.listen(0);
-  await new Promise((resolve) => server.once('listening', resolve));
+  await new Promise(resolve => server.once('listening', resolve));
   const port = server.address().port;
+  try { await fn(`http://127.0.0.1:${port}`); } finally { await new Promise(resolve => server.close(resolve)); }
+}
 
-  const response = await fetch(`http://127.0.0.1:${port}/health`);
+test('health route is available', () => withServer(async base => {
+  const response = await fetch(`${base}/health`);
   assert.equal(response.status, 200);
   assert.equal((await response.json()).name, 'MAKER BOT');
+}));
 
-  await new Promise((resolve) => server.close(resolve));
-});
-
-test('dashboard is available', async () => {
-  const server = app.listen(0);
-  await new Promise((resolve) => server.once('listening', resolve));
-  const port = server.address().port;
-
-  const response = await fetch(`http://127.0.0.1:${port}/dashboard`);
+test('dashboard route is available', () => withServer(async base => {
+  const response = await fetch(`${base}/dashboard`);
   assert.equal(response.status, 200);
   assert.match(await response.text(), /MAKER BOT/);
+}));
 
-  await new Promise((resolve) => server.close(resolve));
-});
+test('dashboard API exposes configuration without exposing secrets', () => withServer(async base => {
+  const response = await fetch(`${base}/api/dashboard`);
+  const body = await response.json();
+  assert.equal('whatsappToken' in body.configuration, true);
+  assert.equal(JSON.stringify(body).includes(process.env.WHATSAPP_TOKEN ?? ''), false);
+}));
 
-test('Meta signature verification detects an invalid signature', () => {
-  assert.equal(verifyMetaSignature(Buffer.from('{}'), 'sha256=invalid', 'secret'), false);
-});
-
-test('Meta signature verification accepts a valid signature', () => {
-  import('node:crypto').then(({ createHmac }) => {
-    const raw = Buffer.from('{}');
-    const valid = `sha256=${createHmac('sha256', 'secret').update(raw).digest('hex')}`;
-    assert.equal(verifyMetaSignature(raw, valid, 'secret'), true);
-  });
+test('Meta signature verification validates the HMAC', () => {
+  const raw = Buffer.from('{}');
+  const valid = `sha256=${crypto.createHmac('sha256', 'secret').update(raw).digest('hex')}`;
+  assert.equal(verifyMetaSignature(raw, valid, 'secret'), true);
+  assert.equal(verifyMetaSignature(raw, 'sha256=invalid', 'secret'), false);
 });

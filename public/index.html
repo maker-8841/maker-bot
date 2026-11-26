@@ -3,54 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>MAKER BOT — WhatsApp Business Dashboard</title>
+  <title>MAKER BOT</title>
   <style>
-    :root { color-scheme: dark; --green:#25d366; --panel:#111b21; --muted:#8696a0; }
-    * { box-sizing:border-box } body { margin:0; font-family:system-ui,sans-serif; background:#0b141a; color:#e9edef }
-    main { max-width:860px; margin:auto; padding:32px 20px }
-    .brand { display:flex; align-items:center; gap:12px } .logo { width:48px;height:48px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#071b10;font-weight:900 }
-    .card { background:var(--panel); border:1px solid #24343d; border-radius:16px; padding:20px; margin:18px 0 }
-    h1,h2 { margin:8px 0 } h2 { font-size:19px } p,li { color:#b8c5cb; line-height:1.55 }
-    code { background:#202c33;padding:3px 7px;border-radius:6px;color:#fff }
-    .status { display:inline-flex; align-items:center; gap:8px } .dot { width:10px;height:10px;border-radius:50%;background:#ffb86b }
-    .steps { counter-reset:step } .steps li { list-style:none; counter-increment:step; margin:12px 0 }
-    .steps li::before { content:counter(step); width:28px;height:28px;border-radius:50%;background:var(--green);color:#071b10;display:inline-grid;place-items:center;font-weight:bold;margin-right:10px }
-    a.button { display:inline-block;background:var(--green);color:#071b10;text-decoration:none;padding:11px 16px;border-radius:8px;font-weight:750 }
+    :root{--bg:#090e14;--panel:#111a22;--panel2:#18252e;--line:#263741;--text:#ecf1f3;--muted:#91a0a8;--green:#25d366;--yellow:#f5bb58}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:22px 16px}.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800}.brandmark{width:44px;height:44px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:#092114}.nav{margin-top:28px}.nav button{width:100%;border:0;border-radius:9px;background:transparent;color:var(--muted);padding:12px;text-align:left;margin:3px 0;cursor:pointer}.nav button.active,.nav button:hover{background:var(--panel2);color:var(--text)}main{padding:28px;max-width:1100px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center}.badge{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.metric{font-size:28px;font-weight:850;margin-top:8px}.muted{color:var(--muted)}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.ok{color:var(--green)}.warn{color:var(--yellow)}.menu-row{display:flex;gap:8px;margin:8px 0}.menu-row input{flex:1;background:#0c1318;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px}.menu-row button,.primary{border:0;border-radius:8px;background:var(--green);color:#092114;padding:10px 14px;font-weight:800;cursor:pointer}.section{display:none}.section.active{display:block}.log{height:260px;overflow:auto;font-family:monospace;font-size:13px}.log-entry{border-bottom:1px solid var(--line);padding:9px 0}.code{background:#071018;padding:12px;border-radius:8px;overflow:auto;color:#b9e6c8}@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex}.nav button{margin-right:4px}.grid{grid-template-columns:1fr}.top{align-items:flex-start;gap:12px}}
   </style>
 </head>
 <body>
-<main>
-  <div class="brand"><div class="logo">M</div><div><h1>MAKER BOT</h1><div id="status" class="status"><span class="dot"></span><span>Inakagua...</span></div></div></div>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">M</div> MAKER BOT</div>
+    <nav class="nav">
+      <button class="active" data-page="overview">Muhtasari</button>
+      <button data-page="menu">Menyu ya bot</button>
+      <button data-page="messages">Ujumbe wa hivi karibuni</button>
+      <button data-page="connection">Uunganishaji</button>
+    </nav>
+  </aside>
+  <main>
+    <div class="top"><div><div class="muted">Menyu kuu</div><h1 id="title">Muhtasari</h1></div><span class="badge" id="systemBadge">• inachunguza</span></div>
 
-  <section class="card">
-    <h2>Kuunganisha namba ya WhatsApp Business</h2>
-    <p>MAKER BOT hutumia <strong>WhatsApp Cloud API rasmi</strong>. Haina pairing code/QR ya akaunti binafsi. WhatsApp Business account na Meta Developer App vinahitaji kusanidiwa awali.</p>
-    <ol class="steps">
-      <li>Tengeneza Meta Developer App na uongeze WhatsApp.</li>
-      <li>Sanidi namba ya WhatsApp Business.</li>
-      <li>Nakili <code>Phone Number ID</code>, access token na app secret kwenye environment variables za server.</li>
-      <li>Weka webhook hii: <code id="webhook-url">/webhook</code> na verification token yako.</li>
-    </ol>
-    <a class="button" href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started" target="_blank" rel="noopener">Fungua mwongozo wa Meta</a>
-  </section>
+    <section id="overview" class="section active">
+      <div class="grid">
+        <div class="card"><div class="muted">Hali ya bot</div><div class="metric" id="botStatus">—</div></div>
+        <div class="card"><div class="muted">WhatsApp API</div><div class="metric" id="apiStatus">—</div></div>
+        <div class="card"><div class="muted">Jumla ya ujumbe</div><div class="metric" id="messageCount">0</div></div>
+      </div>
+      <div class="card"><h3>Matukio</h3><div class="log" id="eventLog"></div></div>
+    </section>
 
-  <section class="card">
-    <h2>Usalama</h2>
-    <ul>
-      <li>Usiweke access token au app secret kwenye faili ya frontend.</li>
-      <li>Tumia environment variables au secret manager kwenye hosting.</li>
-      <li>Weka <code>APP_SECRET</code> ili kuthibitisha maelezo yaliyotumwa na Meta.</li>
-      <li>Epuka mfumo wa QR/pairing usio rasmi wa akaunti binafsi.</li>
-    </ul>
-  </section>
-</main>
+    <section id="menu" class="section">
+      <div class="card">
+        <h3>Menyu na majibu</h3>
+        <p class="muted">Mabadiliko yanaonyesha kwa bot mara moja wakati umehifadhiwa.</p>
+        <div id="menuEditor"></div>
+        <button class="primary" id="saveMenu">Hifadhi menyu</button>
+      </div>
+    </section>
+
+    <section id="messages" class="section">
+      <div class="card"><h3>Ujumbe wa hivi karibuni</h3><table><thead><tr><th>Muda</th><th>Mteja</th><th>Ujumbe</th></tr></thead><tbody id="messageRows"></tbody></table></div>
+    </section>
+
+    <section id="connection" class="section">
+      <div class="card">
+        <h3>WhatsApp Business Cloud API</h3>
+        <p>Sehemu hii inaonyesha hali ya uunganishaji, si QR/pairing ya akaunti binafsi.</p>
+        <table><tbody>
+          <tr><td>Token ya WhatsApp</td><td id="tokenStatus">—</td></tr>
+          <tr><td>Phone Number ID</td><td id="phoneStatus">—</td></tr>
+          <tr><td>App Secret</td><td id="secretStatus">—</td></tr>
+          <tr><td>Webhook URL</td><td><code id="webhookUrl"></code></td></tr>
+        </tbody></table>
+        <p class="muted">Sanidi credentials kwenye environment variables za hosting. Usizihifadhi kwenye GitHub au frontend.</p>
+        <a class="primary" style="display:inline-block;text-decoration:none" href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started" target="_blank">Sanidi kupitia Meta</a>
+      </div>
+    </section>
+  </main>
+</div>
 <script>
-  document.getElementById('webhook-url').textContent = new URL('/webhook', location.href).href;
-  fetch('/health').then(r => r.json()).then(data => {
-    document.getElementById('status').innerHTML = '<span class="dot" style="background:#25d366"></span><span>Impo kazi: ' + data.status + '</span>';
-  }).catch(() => {
-    document.getElementById('status').innerHTML = '<span class="dot" style="background:#ff5f56"></span><span>Seva haipatikani</span>';
-  });
+const $=s=>document.querySelector(s);
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav button,.section').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');$('#'+b.dataset.page).classList.add('active');$('#title').textContent=b.textContent;
+});
+async function refresh(){
+  const [health,summary] = await Promise.all([fetch('/health').then(r=>r.json()),fetch('/api/dashboard').then(r=>r.json())]);
+  $('#botStatus').textContent=health.status==='ok'?'Inafanya kazi':'Nje ya mtandao';
+  $('#botStatus').className='metric '+(health.status==='ok'?'ok':'warn');
+  $('#apiStatus').textContent=health.whatsappConfigured?'Imeunganishwa':'Haijasetiwa';
+  $('#apiStatus').className='metric '+(health.whatsappConfigured?'ok':'warn');
+  $('#messageCount').textContent=summary.messages.length;
+  $('#systemBadge').textContent=health.status==='ok'?'● Bot iko hewani':'● Bot haijafika';
+  $('#tokenStatus').textContent=summary.configuration.whatsappToken?'✓ Imeweka':'✕ Haijatekwa';
+  $('#phoneStatus').textContent=summary.configuration.phoneNumberId?'✓ Imeweka':'✕ Haijatekwa';
+  $('#secretStatus').textContent=summary.configuration.appSecret?'✓ Imeweka':'✕ Haijatekwa';
+  $('#webhookUrl').textContent=new URL('/webhook',location.href).href;
+  $('#eventLog').innerHTML=summary.events.map(e=>`<div class="log-entry"><span class="muted">${new Date(e.time).toLocaleString()}</span> — ${e.text}</div>`).join('')||'<span class="muted">Hakuna matukio bado.</span>';
+  $('#messageRows').innerHTML=summary.messages.slice(-30).reverse().map(m=>`<tr><td>${new Date(m.time).toLocaleTimeString()}</td><td>${escapeHtml(m.from)}</td><td>${escapeHtml(m.text)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Hakuna ujumbe bado.</td></tr>';
+  const ed=$('#menuEditor');ed.innerHTML='';for(const [key,value] of Object.entries(summary.menu)){const row=document.createElement('div');row.className='menu-row';row.innerHTML=`<input data-key="${escapeHtml(key)}" value="${escapeHtml(value)}"><button onclick="this.parentElement.remove()">Ondoa</button>`;ed.append(row)}
+}
+function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+$('#saveMenu').onclick=async()=>{const menu={};document.querySelectorAll('#menuEditor .menu-row').forEach(r=>{const i=r.querySelector('input');if(i.value.trim())menu[i.dataset.key]=i.value.trim()});await fetch('/api/dashboard/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({menu})});refresh()};
+refresh();setInterval(refresh,10000);
 </script>
 </body>
 </html>

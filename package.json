@@ -1,8 +1,8 @@
 {
   "name": "maker-bot",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "MAKER BOT - official WhatsApp Cloud API bot",
+  "description": "MAKER BOT - official WhatsApp Business dashboard and webhook",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
@@ -10,10 +10,6 @@
     "dev": "node --watch src/server.js",
     "test": "node --test"
   },
-  "engines": {
-    "node": ">=20"
-  },
-  "dependencies": {
-    "express": "^5.1.0"
-  }
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^5.1.0" }
 }
