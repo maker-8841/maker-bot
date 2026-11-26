@@ -1,8 +1,8 @@
 {
   "name": "maker-bot",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "private": true,
-  "description": "MAKER BOT owner-authorized Baileys multi-session bot platform",
+  "description": "MAKER BOT owner-authorized Baileys sessions with admin media settings",
   "type": "module",
   "main": "src/server.js",
   "scripts": { "start": "node src/server.js", "dev": "node --watch src/server.js", "test": "node --test" },
@@ -11,6 +11,7 @@
     "@hapi/boom": "^10.0.1",
     "@whiskeysockets/baileys": "^6.7.18",
     "express": "^5.1.0",
+    "multer": "^1.4.5-lts.2",
     "pg": "^8.13.1",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.1"
