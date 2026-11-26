@@ -5,7 +5,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dispatchCommand, listCommands, loadPlugins } from './core/plugins.js';
-import { createApiKey } from './security/crypto.js';
+import { createApiKey, validateSessionEncryptionKey } from './security/crypto.js';
 import { createStore } from './storage/postgres.js';
 import { BaileysManager } from './whatsapp/baileys-manager.js';
 
@@ -17,14 +17,11 @@ const publicDir = path.resolve(here, '../public');
 const { registry: plugins, errors: pluginErrors } = await loadPlugins(path.join(here, 'plugins'));
 export const httpServer = createServer(app);
 export const io = new SocketIOServer(httpServer, { cors: { origin: process.env.PUBLIC_ORIGIN?.split(',') ?? false } });
-
-let store = null;
-let manager = null;
+let store = null; let manager = null;
 if (process.env.DATABASE_URL) {
-  store = createStore();
-  await store.migrate();
-  manager = new BaileysManager({ store, io, plugins });
-  await manager.restore();
+  validateSessionEncryptionKey();
+  store = createStore(); await store.migrate();
+  manager = new BaileysManager({ store, io, plugins }); await manager.restore();
 }
 
 async function requireCustomer(req, res, next) {
@@ -34,129 +31,66 @@ async function requireCustomer(req, res, next) {
     if (!token) return res.status(401).json({ error: 'Bearer API key required' });
     const customer = await store.customerForApiKey(token);
     if (!customer) return res.status(401).json({ error: 'Invalid API key' });
-    req.customer = customer;
-    return next();
+    req.customer = customer; return next();
   } catch (error) { return next(error); }
 }
-
 io.use(async (socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
     if (!store || !token) return next(new Error('Authentication required'));
     const customer = await store.customerForApiKey(token);
     if (!customer) return next(new Error('Invalid API key'));
-    socket.data.customerId = customer.id;
-    return next();
+    socket.data.customerId = customer.id; return next();
   } catch (error) { return next(error); }
 });
 io.on('connection', socket => socket.join(`customer:${socket.data.customerId}`));
 
 app.get('/', (_req, res) => res.redirect('/dashboard'));
 app.get('/dashboard', (_req, res) => res.sendFile(path.join(publicDir, 'index.html')));
-app.get('/health', (_req, res) => res.json({
-  name: 'MAKER BOT', status: 'ok', engine: 'baileys', storage: Boolean(store), commands: listCommands(plugins).length,
-}));
-app.get('/api/plugins', (_req, res) => res.json({
-  commands: listCommands(plugins).map(({ name, aliases, category, description, usage, permission }) => ({ name, aliases, category, description, usage, permission })),
-  errors: pluginErrors,
-}));
+app.get('/health', (_req, res) => res.json({ name: 'MAKER BOT', status: 'ok', engine: 'baileys', storage: Boolean(store), commands: listCommands(plugins).length }));
+app.get('/api/plugins', (_req, res) => res.json({ commands: listCommands(plugins).map(({ name, aliases, category, description, usage, permission }) => ({ name, aliases, category, description, usage, permission })), errors: pluginErrors }));
 
 app.post('/api/admin/customers', async (req, res, next) => {
   try {
     if (!store) return res.status(503).json({ error: 'Persistent storage is not configured' });
-    const expected = process.env.MASTER_API_KEY ?? '';
-    const supplied = req.get('x-master-key') ?? '';
-    const a = Buffer.from(expected);
-    const b = Buffer.from(supplied);
-    if (!expected || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.sendStatus(401);
+    const expected = Buffer.from(process.env.MASTER_API_KEY ?? ''); const supplied = Buffer.from(req.get('x-master-key') ?? '');
+    if (!expected.length || expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied)) return res.sendStatus(401);
     const name = String(req.body?.name ?? '').trim().slice(0, 100);
     if (!name) return res.status(400).json({ error: 'Customer name is required' });
-    const apiKey = createApiKey();
-    const customer = await store.createCustomer(name, apiKey);
+    const apiKey = createApiKey(); const customer = await store.createCustomer(name, apiKey);
     return res.status(201).json({ customer, apiKey, warning: 'Copy the key now. It cannot be retrieved again.' });
   } catch (error) { return next(error); }
 });
-
-app.get('/api/bots', requireCustomer, async (req, res, next) => {
-  try { return res.json({ bots: await store.listBots(req.customer.id) }); }
+app.get('/api/bots', requireCustomer, async (req, res, next) => { try { return res.json({ bots: await store.listBots(req.customer.id) }); } catch (error) { return next(error); } });
+app.post('/api/bots', requireCustomer, async (req, res, next) => {
+  try { const name = String(req.body?.name ?? '').trim().slice(0, 80); if (!name) return res.status(400).json({ error: 'Bot name is required' }); const bot = await store.createBot(req.customer.id, name); return res.status(201).json({ bot, sessionId: bot.id }); }
   catch (error) { return next(error); }
 });
-app.post('/api/bots', requireCustomer, async (req, res, next) => {
-  try {
-    const name = String(req.body?.name ?? '').trim().slice(0, 80);
-    if (!name) return res.status(400).json({ error: 'Bot name is required' });
-    const bot = await store.createBot(req.customer.id, name);
-    return res.status(201).json({ bot, sessionId: bot.id });
-  } catch (error) { return next(error); }
-});
 app.get('/api/bots/:id', requireCustomer, async (req, res, next) => {
-  try {
-    const bot = await store.getBot(req.customer.id, req.params.id);
-    if (!bot) return res.sendStatus(404);
-    return res.json({ bot, sessionId: bot.id, pairing: await manager?.getPairing(bot.id) ?? null });
-  } catch (error) { return next(error); }
+  try { const bot = await store.getBot(req.customer.id, req.params.id); if (!bot) return res.sendStatus(404); return res.json({ bot, sessionId: bot.id, pairing: await manager?.getPairing(bot.id) ?? null }); }
+  catch (error) { return next(error); }
 });
 app.post('/api/bots/:id/connect', requireCustomer, async (req, res, next) => {
-  try {
-    const bot = await store.getBot(req.customer.id, req.params.id);
-    if (!bot) return res.sendStatus(404);
-    return res.status(202).json({ botId: bot.id, sessionId: bot.id, ...await manager.connect(bot) });
-  } catch (error) { return next(error); }
+  try { const bot = await store.getBot(req.customer.id, req.params.id); if (!bot) return res.sendStatus(404); return res.status(202).json({ botId: bot.id, sessionId: bot.id, ...await manager.connect(bot) }); }
+  catch (error) { return next(error); }
 });
 app.post('/api/bots/:id/pairing-code', requireCustomer, async (req, res, next) => {
   try {
-    const bot = await store.getBot(req.customer.id, req.params.id);
-    if (!bot) return res.sendStatus(404);
+    const bot = await store.getBot(req.customer.id, req.params.id); if (!bot) return res.sendStatus(404);
     const phoneNumber = String(req.body?.phoneNumber ?? '');
-    if (!/^\+?[\d\s()-]{8,20}$/.test(phoneNumber)) return res.status(400).json({ error: 'Provide the account owner phone number in international format' });
+    if (!/^\+?[\d\s()-]{8,20}$/.test(phoneNumber)) return res.status(400).json({ error: 'Provide the account owner number in international format' });
     return res.status(202).json({ botId: bot.id, sessionId: bot.id, ...await manager.connect(bot, { phoneNumber }) });
   } catch (error) { return next(error); }
 });
-app.post('/api/bots/:id/reconnect', requireCustomer, async (req, res, next) => {
-  try {
-    const bot = await store.getBot(req.customer.id, req.params.id);
-    if (!bot) return res.sendStatus(404);
-    return res.status(202).json({ botId: bot.id, ...await manager.reconnect(bot) });
-  } catch (error) { return next(error); }
-});
-app.post('/api/bots/:id/disconnect', requireCustomer, async (req, res, next) => {
-  try {
-    const bot = await store.getBot(req.customer.id, req.params.id);
-    if (!bot) return res.sendStatus(404);
-    await manager.disconnect(bot.id, false);
-    return res.json({ ok: true, status: 'disconnected' });
-  } catch (error) { return next(error); }
-});
-app.delete('/api/bots/:id', requireCustomer, async (req, res, next) => {
-  try {
-    const bot = await store.getBot(req.customer.id, req.params.id);
-    if (!bot) return res.sendStatus(404);
-    await manager.disconnect(bot.id, true).catch(() => {});
-    await store.deleteBot(req.customer.id, bot.id);
-    return res.sendStatus(204);
-  } catch (error) { return next(error); }
-});
-app.get('/api/bots/:id/logs', requireCustomer, async (req, res, next) => {
-  try {
-    const bot = await store.getBot(req.customer.id, req.params.id);
-    if (!bot) return res.sendStatus(404);
-    return res.json({ logs: await store.getLogs(req.customer.id, bot.id, req.query.limit) });
-  } catch (error) { return next(error); }
-});
+app.post('/api/bots/:id/reconnect', requireCustomer, async (req, res, next) => { try { const bot = await store.getBot(req.customer.id, req.params.id); if (!bot) return res.sendStatus(404); return res.status(202).json({ botId: bot.id, ...await manager.reconnect(bot) }); } catch (error) { return next(error); } });
+app.post('/api/bots/:id/disconnect', requireCustomer, async (req, res, next) => { try { const bot = await store.getBot(req.customer.id, req.params.id); if (!bot) return res.sendStatus(404); await manager.disconnect(bot.id, false); return res.json({ ok: true, status: 'disconnected' }); } catch (error) { return next(error); } });
+app.delete('/api/bots/:id', requireCustomer, async (req, res, next) => { try { const bot = await store.getBot(req.customer.id, req.params.id); if (!bot) return res.sendStatus(404); await manager.disconnect(bot.id, true).catch(() => {}); await store.deleteBot(req.customer.id, bot.id); return res.sendStatus(204); } catch (error) { return next(error); } });
+app.get('/api/bots/:id/logs', requireCustomer, async (req, res, next) => { try { const bot = await store.getBot(req.customer.id, req.params.id); if (!bot) return res.sendStatus(404); return res.json({ logs: await store.getLogs(req.customer.id, bot.id, req.query.limit) }); } catch (error) { return next(error); } });
 
-app.use((error, _req, res, _next) => {
-  console.error('MAKER BOT request failed:', error.message);
-  res.status(500).json({ error: 'Internal server error' });
-});
-
+app.use((error, _req, res, _next) => { console.error('MAKER BOT request failed:', error.message); res.status(500).json({ error: 'Internal server error' }); });
 const port = Number(process.env.PORT ?? 3000);
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(here, 'server.js')) {
   httpServer.listen(port, '0.0.0.0', () => console.log(`MAKER BOT listening on ${port}; ${plugins.size} command aliases loaded`));
-  const shutdown = async () => {
-    await manager?.stop();
-    await store?.close();
-    httpServer.close(() => process.exit(0));
-  };
-  process.once('SIGINT', shutdown);
-  process.once('SIGTERM', shutdown);
+  const shutdown = async () => { await manager?.stop(); await store?.close(); httpServer.close(() => process.exit(0)); };
+  process.once('SIGINT', shutdown); process.once('SIGTERM', shutdown);
 }

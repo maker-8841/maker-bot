@@ -8,16 +8,22 @@ function getKey() {
   return key;
 }
 
+export function validateSessionEncryptionKey() {
+  getKey();
+}
+
 export function encryptSessionValue(value) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv(ALGORITHM, getKey(), iv);
   const ciphertext = Buffer.concat([cipher.update(String(value), 'utf8'), cipher.final()]);
-  return [iv, cipher.getAuthTag(), ciphertext].map(value => value.toString('base64')).join('.');
+  return [iv, cipher.getAuthTag(), ciphertext].map(part => part.toString('base64')).join('.');
 }
 
 export function decryptSessionValue(envelope) {
-  const [iv, tag, ciphertext] = String(envelope).split('.').map(value => Buffer.from(value, 'base64'));
-  if (!iv || !tag || !ciphertext) throw new Error('Invalid encrypted session value');
+  const parts = String(envelope).split('.');
+  if (parts.length !== 3 || parts.some(part => !part)) throw new Error('Invalid encrypted session value');
+  const [iv, tag, ciphertext] = parts.map(part => Buffer.from(part, 'base64'));
+  if (iv.length !== 12 || tag.length !== 16) throw new Error('Invalid encrypted session envelope');
   const decipher = crypto.createDecipheriv(ALGORITHM, getKey(), iv);
   decipher.setAuthTag(tag);
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
