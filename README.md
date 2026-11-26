@@ -1,70 +1,77 @@
-# MAKER BOT
+# MAKER BOT — WhatsApp Business bot
 
-MAKER BOT ni jukwaa kamili la mwanzo la WhatsApp Business lenye dashboard ya usimamizi na **WhatsApp Cloud API rasmi ya Meta**.
+MAKER BOT currently provides a self-hostable dashboard and an extensible command engine for the official WhatsApp Cloud API.
 
-## Vipengele
+## Implemented
 
-- Dashibodi ya dashboard ya kisasa kwa kompyuta na simu
-- Muhtasari wa bot, API na ujumbe
-- Usimamizi wa menyu na majibu kwa muda halisi
-- Webhook ya Meta yenye uthibitishaji wa signature
-- Kumbukumbu ya matukio na ujumbe katika runtime
-- API ya afya kwa huduma za hosting
-- Docker na usanidi wa Render
+- Express server, dashboard and health endpoint.
+- Meta webhook verification with required HMAC signature validation.
+- Plugin discovery from `src/plugins/`; a new command module is registered on restart without editing the core.
+- Command aliases, descriptions, categories, usage metadata and owner permission checks.
+- General commands: `menu`/`help`, `ping`, `alive`, `runtime`, `info`, and `support`.
+- Menu editor and in-memory event/message dashboard.
+- Docker and Render starter configuration.
 
-## Kikomo cha muundo
+## Important scope
 
-Hii ni toleo la WhatsApp Business API rasmi. Haitumii pairing code, QR ya WhatsApp Web au WhatsApp session ya akaunti binafsi.
+This version uses Meta's official WhatsApp Cloud API. It does **not** implement WhatsApp Web QR/pairing, personal-account session capture, or multi-customer session hosting. Those are not interchangeable with Cloud API accounts. It also does not yet have customer authentication, PostgreSQL persistence, Socket.IO, or a public hosted instance. Do not treat the dashboard APIs as an authenticated multi-tenant control plane.
 
-## Kuendesha ndani
+## Run locally
 
-```bash
-npm ci
+Requires Node.js 20+.
+
+```sh
+npm install
 cp .env.example .env
+npm test
 npm run dev
 ```
 
-Fungua `http://localhost:3000/dashboard`.
+Open `http://localhost:3000/dashboard`.
 
-## Environment variables
+## Add a plugin
 
-| Variable | Maelezo |
-|---|---|
-| `PORT` | Port ya server |
-| `APP_SECRET` | App Secret ya Meta |
-| `VERIFY_TOKEN` | Verification token ya webhook |
-| `WHATSAPP_TOKEN` | Permanent/access token ya WhatsApp |
-| `WHATSAPP_PHONE_NUMBER_ID` | Phone number ID ya WhatsApp Cloud API |
+Create a JavaScript file in `src/plugins/`, export a default object with commands, then restart the server:
 
-## Kuweka Meta webhook
-
-1. Host MAKER BOT kwa HTTPS.
-2. Fungua Meta Developer App na WhatsApp configuration.
-3. Weka callback URL `https://YOUR-DOMAIN/webhook`.
-4. Weka Verify Token sawa na `VERIFY_TOKEN`.
-5. Subscribe kwenye event ya `messages`.
-
-## Ku-host
-
-Render imejengwa tayari kupitia `render.yaml`. Pia unaweza kutumia Docker:
-
-```bash
-docker build -t maker-bot .
-docker run --env-file .env -p 3000:3000 maker-bot
+```js
+export default {
+  name: 'custom',
+  commands: [{
+    name: 'hello',
+    aliases: ['hi'],
+    category: 'general',
+    description: 'Reply with a greeting',
+    usage: '!hello',
+    async execute({ sender }) { return `Hello ${sender}`; },
+  }],
+};
 ```
 
-## API
+Plugin failures are isolated at load time and reported via `pluginErrors` in the dashboard API. Plugins execute with the permissions of the Node.js process; install only trusted code.
 
-- `GET /dashboard`
-- `GET /api/dashboard`
-- `POST /api/dashboard/menu`
-- `GET /health`
-- `GET /webhook`
-- `POST /webhook`
+## Configuration
 
-## Usalama
+| Variable | Purpose |
+|---|---|
+| `PORT` | HTTP port (hosting usually sets this) |
+| `APP_SECRET` | Meta app secret; required for webhook POST signature verification |
+| `VERIFY_TOKEN` | Secret used for Meta webhook verification |
+| `WHATSAPP_TOKEN` | Cloud API access token |
+| `WHATSAPP_PHONE_NUMBER_ID` | Cloud API phone number ID |
+| `COMMAND_PREFIX` | Command prefix (default `!`) |
+| `BOT_NAME` | Display name |
+| `OWNER_NUMBER` | Number allowed to use owner-only plugin commands |
 
-- Tokeni zisiwe kwenye repository.
-- Tumia environment variables au secret manager.
-- Hashi/secret kwa webhook kwenda kwa Meta.
-- Unaweza kuongeza database na authentication kabla ya kuweka dashboard kwa watumiaji wengi.
+Never commit real credentials. Store them in the hosting provider's secret settings.
+
+## WhatsApp setup
+
+Deploy the server to a public HTTPS host, set environment variables, then configure the Meta webhook callback at `https://YOUR-DOMAIN/webhook` and subscribe to `messages`. The dashboard itself is not public until you deploy it. Follow the [Meta Cloud API guide](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started).
+
+## Deploy
+
+The included `render.yaml` is a starter configuration; configure the listed secrets in Render before deployment. `Dockerfile` can be used on a VPS or another container host. The current dashboard state is in-memory and is cleared on restart; configure a database before production use.
+
+## Security and policy
+
+Use only for accounts you own or are authorized to manage. Respect consent, platform terms, rate limits and recipient opt-outs. No unsolicited bulk messaging is implemented. Dashboard routes are not suitable for exposure on a public internet without authentication and authorization.
