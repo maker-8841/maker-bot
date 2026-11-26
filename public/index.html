@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MAKER BOT — WhatsApp Business Dashboard</title>
+  <style>
+    :root { color-scheme: dark; --green:#25d366; --panel:#111b21; --muted:#8696a0; }
+    * { box-sizing:border-box } body { margin:0; font-family:system-ui,sans-serif; background:#0b141a; color:#e9edef }
+    main { max-width:860px; margin:auto; padding:32px 20px }
+    .brand { display:flex; align-items:center; gap:12px } .logo { width:48px;height:48px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#071b10;font-weight:900 }
+    .card { background:var(--panel); border:1px solid #24343d; border-radius:16px; padding:20px; margin:18px 0 }
+    h1,h2 { margin:8px 0 } h2 { font-size:19px } p,li { color:#b8c5cb; line-height:1.55 }
+    code { background:#202c33;padding:3px 7px;border-radius:6px;color:#fff }
+    .status { display:inline-flex; align-items:center; gap:8px } .dot { width:10px;height:10px;border-radius:50%;background:#ffb86b }
+    .steps { counter-reset:step } .steps li { list-style:none; counter-increment:step; margin:12px 0 }
+    .steps li::before { content:counter(step); width:28px;height:28px;border-radius:50%;background:var(--green);color:#071b10;display:inline-grid;place-items:center;font-weight:bold;margin-right:10px }
+    a.button { display:inline-block;background:var(--green);color:#071b10;text-decoration:none;padding:11px 16px;border-radius:8px;font-weight:750 }
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="logo">M</div><div><h1>MAKER BOT</h1><div id="status" class="status"><span class="dot"></span><span>Inakagua...</span></div></div></div>
+
+  <section class="card">
+    <h2>Kuunganisha namba ya WhatsApp Business</h2>
+    <p>MAKER BOT hutumia <strong>WhatsApp Cloud API rasmi</strong>. Haina pairing code/QR ya akaunti binafsi. WhatsApp Business account na Meta Developer App vinahitaji kusanidiwa awali.</p>
+    <ol class="steps">
+      <li>Tengeneza Meta Developer App na uongeze WhatsApp.</li>
+      <li>Sanidi namba ya WhatsApp Business.</li>
+      <li>Nakili <code>Phone Number ID</code>, access token na app secret kwenye environment variables za server.</li>
+      <li>Weka webhook hii: <code id="webhook-url">/webhook</code> na verification token yako.</li>
+    </ol>
+    <a class="button" href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started" target="_blank" rel="noopener">Fungua mwongozo wa Meta</a>
+  </section>
+
+  <section class="card">
+    <h2>Usalama</h2>
+    <ul>
+      <li>Usiweke access token au app secret kwenye faili ya frontend.</li>
+      <li>Tumia environment variables au secret manager kwenye hosting.</li>
+      <li>Weka <code>APP_SECRET</code> ili kuthibitisha maelezo yaliyotumwa na Meta.</li>
+      <li>Epuka mfumo wa QR/pairing usio rasmi wa akaunti binafsi.</li>
+    </ul>
+  </section>
+</main>
+<script>
+  document.getElementById('webhook-url').textContent = new URL('/webhook', location.href).href;
+  fetch('/health').then(r => r.json()).then(data => {
+    document.getElementById('status').innerHTML = '<span class="dot" style="background:#25d366"></span><span>Impo kazi: ' + data.status + '</span>';
+  }).catch(() => {
+    document.getElementById('status').innerHTML = '<span class="dot" style="background:#ff5f56"></span><span>Seva haipatikani</span>';
+  });
+</script>
+</body>
+</html>

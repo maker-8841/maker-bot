@@ -1,58 +1,68 @@
 # MAKER BOT
 
-MAKER BOT is a WhatsApp Business bot MVP built with Node.js and the official WhatsApp Cloud API.
+MAKER BOT ni WhatsApp Business bot inayotumia **WhatsApp Cloud API rasmi ya Meta**.
 
-## Features
+## Kinachopatikana
 
+- Dashibodi ya kuonyesha hatua za uunganishaji
 - Meta webhook verification
-- Incoming text and interactive button handling
-- Main menu with customizable actions
-- Meta webhook signature verification
-- Health endpoint for hosting platforms
-- Ready for deployment on Node.js hosting services
+- Uthibitishaji wa webhook kwa `X-Hub-Signature-256`
+- Majibu ya maandishi kwa ujumbe wa WhatsApp
+- Menyu ya huduma
+- `/health` endpoint kwa hosting
+- Docker na usanidi wa Render
 
-## Requirements
+## Muhimu: uunganishaji wa WhatsApp
 
-- Node.js 20+
-- A Meta developer application
-- A WhatsApp Cloud API phone number
-- Public HTTPS webhook URL
+MAKER BOT haipokei password, QR, pairing code au WhatsApp session ya akaunti binafsi. Kila namba ya WhatsApp inayotumiwa ni namba ya WhatsApp Business iliyosanidiwa kupitia Meta Developer Console.
 
-## Setup
+## Tumia ndani ya kompyuta
 
 ```bash
-npm install
+npm ci
 cp .env.example .env
 npm run dev
-```
+``>
 
-Set these environment variables:
+Fungua `http://localhost:3000/dashboard`.
 
-| Variable | Description |
+## Environment variables
+
+| Variable | Maelezo |
 |---|---|
-| `PORT` | Server port (default: 3000) |
-| `APP_SECRET` | Meta app secret for webhook verification |
-| `VERIFY_TOKEN` | Token used during webhook setup |
-| `WHATSAPP_TOKEN` | WhatsApp Cloud API access token |
-| `WHATSAPP_PHONE_NUMBER_ID` | WhatsApp phone number ID |
+| `PORT` | Port ya server; hosting huratibu moja kwa moja |
+| `APP_SECRET` | App Secret kutoka Meta Developer App |
+| `VERIFY_TOKEN` | Token unayochagua na kutumia pia kwenye Meta webhook |
+| `WHATSAPP_TOKEN` | WhatsApp Cloud API permanent/access token |
+| `WHATSAPP_PHONE_NUMBER_ID` | Phone number ID kutoka WhatsApp Cloud API |
 
-Configure the webhook URL as `<public-url>/webhook` and the verification token as `VERIFY_TOKEN`.
+## Weka WhatsApp webhook
 
-## Scripts
+1. Host bot kwa HTTPS.
+2. Nenda Meta Developer App → WhatsApp → Configuration.
+3. Weka Callback URL kama `https://URL-YAKO/webhook`.
+4. Weka Verify Token sawa na variable `VERIFY_TOKEN`.
+5. Subscribe hadi event ya `messages`.
+
+## Mizinga ya hosting
+
+**Render:** Tumia `render.yaml` au tengeneza Web Service.
+**Docker:**
 
 ```bash
-npm start
-npm run dev
-npm test
+docker build -t maker-bot .
+docker run -p 3000:3000 --env-file .env maker-bot
 ```
 
 ## API
 
-- `GET /` — service status
+- `GET /dashboard` — dashboard ya uunganishaji
 - `GET /health` — health check
-- `GET /webhook` — Meta webhook verification
-- `POST /webhook` — incoming WhatsApp events
+- `GET /webhook` — webhook verification
+- `POST /webhook` — WhatsApp events
 
 ## Security
 
-Never commit real credentials or WhatsApp access tokens. Keep them in environment variables or a secret manager.
+- Usitumie Personal WhatsApp session au QR scraper.
+- Usihifadhi tokeni kwenye GitHub.
+- Tumia HTTPS na tokeni za muda mfupi/prefixed permissions.
