@@ -1,12 +1,10 @@
-import crypto from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export async function loadPlugins(directory) {
   const registry = new Map();
-  const errors = [];
-  const files = [];
+  const errors = []; const files = [];
   async function walk(dir) {
     for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
       const full = path.join(dir, entry.name);
@@ -17,14 +15,14 @@ export async function loadPlugins(directory) {
   await walk(directory);
   for (const file of files.sort()) {
     try {
-      const plugin = (await import(`${pathToFileURL(path.resolve(file)).href}?v=${crypto.randomUUID()}`)).default;
+      const plugin = (await import(pathToFileURL(path.resolve(file)).href)).default;
       if (!plugin?.commands || !Array.isArray(plugin.commands)) throw new Error('Plugin must export { name, commands }');
       for (const command of plugin.commands) {
         if (!command?.name || typeof command.execute !== 'function') throw new Error('Command requires name and execute');
-        for (const name of [command.name, ...(command.aliases ?? [])]) {
+        for (const name of [command.name, ...(command.aliases || [])]) {
           const key = name.toLowerCase();
           if (!/^[a-z0-9_-]+$/.test(key) || registry.has(key)) throw new Error(`Invalid or duplicate command: ${key}`);
-          registry.set(key, { ...command, name: command.name.toLowerCase(), plugin: plugin.name ?? path.basename(file) });
+          registry.set(key, { ...command, name: command.name.toLowerCase(), plugin: plugin.name || path.basename(file) });
         }
       }
     } catch (error) { errors.push({ file: path.relative(directory, file), message: error.message }); }
@@ -33,7 +31,7 @@ export async function loadPlugins(directory) {
 }
 
 export async function dispatchCommand({ text, prefix = '!', registry, context }) {
-  const input = String(text ?? '').trim();
+  const input = String(text || '').trim();
   if (!input.startsWith(prefix)) return null;
   const [name, ...args] = input.slice(prefix.length).trim().split(/\s+/);
   if (!name) return null;
@@ -45,5 +43,5 @@ export async function dispatchCommand({ text, prefix = '!', registry, context })
 }
 
 export function listCommands(registry) {
-  return [...new Map([...registry.values()].map(command => [command.name, command])).values()].sort((a,b) => a.name.localeCompare(b.name));
+  return [...new Map([...registry.values()].map(command => [command.name, command])).values()].sort((a, b) => a.name.localeCompare(b.name));
 }

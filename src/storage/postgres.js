@@ -2,19 +2,17 @@ import crypto from 'node:crypto';
 import pg from 'pg';
 import { decryptSessionValue, encryptSessionValue, hashApiKey } from '../security/crypto.js';
 
-const { Pool } = pg;
-
 export function createStore(connectionString = process.env.DATABASE_URL) {
-  if (!connectionString) throw new Error('DATABASE_URL is required for persistent bot sessions');
-  const pool = new Pool({ connectionString, ssl: process.env.PGSSLMODE === 'disable' ? false : undefined });
+  if (!connectionString) throw new Error('DATABASE_URL is required');
+  const pool = new pg.Pool({ connectionString, ssl: process.env.PGSSLMODE === 'disable' ? false : undefined });
 
   return {
     pool,
     async migrate() {
       await pool.query(`
         CREATE TABLE IF NOT EXISTS maker_customers (
-          id UUID PRIMARY KEY, name TEXT NOT NULL,
-          api_key_hash TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+          id UUID PRIMARY KEY, name TEXT NOT NULL, api_key_hash TEXT UNIQUE NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
         CREATE TABLE IF NOT EXISTS maker_bots (
           id UUID PRIMARY KEY, customer_id UUID NOT NULL REFERENCES maker_customers(id) ON DELETE CASCADE,
@@ -39,17 +37,17 @@ export function createStore(connectionString = process.env.DATABASE_URL) {
     },
     async customerForApiKey(apiKey) {
       const { rows } = await pool.query('SELECT id,name FROM maker_customers WHERE api_key_hash=$1', [hashApiKey(apiKey)]);
-      return rows[0] ?? null;
+      return rows[0] || null;
     },
     async createBot(customerId, name) {
       const id = crypto.randomUUID();
       await pool.query('INSERT INTO maker_bots(id,customer_id,name) VALUES($1,$2,$3)', [id, customerId, name]);
-      await this.log(id, 'info', 'Bot created; account owner must start pairing');
+      await this.log(id, 'info', 'Bot created; waiting for explicit account-owner pairing');
       return this.getBot(customerId, id);
     },
     async getBot(customerId, botId) {
       const { rows } = await pool.query('SELECT id,customer_id,name,phone_number,status,created_at,updated_at FROM maker_bots WHERE customer_id=$1 AND id=$2', [customerId, botId]);
-      return rows[0] ?? null;
+      return rows[0] || null;
     },
     async listBots(customerId) {
       const { rows } = await pool.query('SELECT id,customer_id,name,phone_number,status,created_at,updated_at FROM maker_bots WHERE customer_id=$1 ORDER BY created_at DESC', [customerId]);
@@ -60,11 +58,11 @@ export function createStore(connectionString = process.env.DATABASE_URL) {
       return rows;
     },
     async updateBotInternal(botId, fields) {
-      const allowed = ['status', 'phone_number', 'auth_creds'];
-      const sets = ['updated_at=now()']; const values = [botId];
+      const sets = ['updated_at=now()'];
+      const values = [botId];
       for (const [key, value] of Object.entries(fields)) {
-        if (!allowed.includes(key)) continue;
-        values.push(key === 'auth_creds' && value !== null ? encryptSessionValue(value) : value);
+        if (!['status', 'phone_number', 'auth_creds'].includes(key)) continue;
+        values.push(key === 'auth_creds' && value != null ? encryptSessionValue(value) : value);
         sets.push(`${key}=$${values.length}`);
       }
       await pool.query(`UPDATE maker_bots SET ${sets.join(',')} WHERE id=$1`, values);
@@ -83,12 +81,15 @@ export function createStore(connectionString = process.env.DATABASE_URL) {
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
-        for (const [type, values] of Object.entries(data)) for (const [id, value] of Object.entries(values ?? {})) {
-          const keyId = `${type}:${id}`;
-          if (value == null) await client.query('DELETE FROM maker_auth_keys WHERE bot_id=$1 AND key_id=$2', [botId, keyId]);
-          else {
-            const encrypted = encryptSessionValue(JSON.stringify(value));
-            await client.query(`INSERT INTO maker_auth_keys(bot_id,key_id,encrypted_value) VALUES($1,$2,$3) ON CONFLICT(bot_id,key_id) DO UPDATE SET encrypted_value=EXCLUDED.encrypted_value`, [botId, keyId, encrypted]);
+        for (const [type, values] of Object.entries(data)) {
+          for (const [id, value] of Object.entries(values || {})) {
+            const keyId = `${type}:${id}`;
+            if (value == null) await client.query('DELETE FROM maker_auth_keys WHERE bot_id=$1 AND key_id=$2', [botId, keyId]);
+            else {
+              const encrypted = encryptSessionValue(JSON.stringify(value));
+              await client.query(`INSERT INTO maker_auth_keys(bot_id,key_id,encrypted_value) VALUES($1,$2,$3)
+                ON CONFLICT(bot_id,key_id) DO UPDATE SET encrypted_value=EXCLUDED.encrypted_value`, [botId, keyId, encrypted]);
+            }
           }
         }
         await client.query('COMMIT');
