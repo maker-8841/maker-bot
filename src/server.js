@@ -70,7 +70,8 @@ app.get('/webhook', (req, res) => {
 });
 
 export function verifyMetaSignature(rawBody, signature, appSecret) {
-  if (!appSecret || !Buffer.isBuffer(rawBody) || !signature?.startsWith('sha256=')) return false;
+  if (!appSecret) return false;
+  if (!Buffer.isBuffer(rawBody) || !signature?.startsWith('sha256=')) return false;
   const digest = crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
   try {
     return crypto.timingSafeEqual(Buffer.from(signature.slice(7), 'utf8'), Buffer.from(digest, 'utf8'));
@@ -114,14 +115,14 @@ export async function handleIncomingMessage(phoneNumberId, message) {
   const runtime = formatRuntime(Date.now() - startedAt);
   const context = {
     registry: pluginRegistry, prefix, runtime,
-    botName: process.env.BOT_NAME || 'MAKER BOT', version: process.env.npm_package_version || '2.0.0',
+    botName: process.env.BOT_NAME || 'MAKER BOT', version: process.env.npm_package_version || '2.1.0',
     sender: message.from, isOwner: message.from === (process.env.OWNER_NUMBER || ''),
   };
   let reply = await dispatchCommand({ text, prefix, registry: pluginRegistry, context });
   if (reply === null) {
     const normalized = String(text).trim().toLowerCase().replace(/^\*|\*$/g, '');
     reply = normalized === 'menu' || normalized === 'start'
-      ? 'Karibu MAKER BOT 👋\n\nChagua huduma:\n1️⃣ Taarifa\n2️⃣ Usaidizi\n3️⃣ Mawasiliano\n\nTumia !menu kuona amri.'
+      ? 'Karibu MAKER BOT 👋\n\nChagua huduma:\n1️⃣ Taarifa\n2️⃣ Usaidizi\n3️⃣ Mawasiliano\n\nTuma !menu kuona amri.'
       : state.menu[normalized] ?? 'Karibu MAKER BOT 👋 Tuma *menu* kuona huduma au !help kuona amri.';
   }
   state.messages.push({ time: new Date().toISOString(), from: message.from, text: String(text).slice(0, 1000) });
