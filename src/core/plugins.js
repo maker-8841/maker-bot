@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -5,30 +6,26 @@ import { pathToFileURL } from 'node:url';
 export async function loadPlugins(directory) {
   const registry = new Map();
   const errors = [];
-  const walk = async dir => {
+  const files = [];
+  async function walk(dir) {
     for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) await walk(full);
       else if (entry.isFile() && entry.name.endsWith('.js')) files.push(full);
     }
-  };
-  const files = [];
+  }
   await walk(directory);
   for (const file of files.sort()) {
     try {
-      const plugin = (await import(pathToFileURL(path.resolve(file)).href)).default;
-      if (!plugin || !Array.isArray(plugin.commands)) throw new Error('Plugin must export { name, commands: [] }');
-      const local = [];
+      const plugin = (await import(`${pathToFileURL(path.resolve(file)).href}?v=${crypto.randomUUID()}`)).default;
+      if (!plugin?.commands || !Array.isArray(plugin.commands)) throw new Error('Plugin must export { name, commands }');
       for (const command of plugin.commands) {
-        if (!command || typeof command.name !== 'string' || typeof command.execute !== 'function') throw new Error('Each command requires name and execute');
-        for (const alias of [command.name, ...(command.aliases ?? [])]) {
-          const key = alias.trim().toLowerCase();
-          if (!/^[a-z0-9_-]+$/.test(key) || registry.has(key) || local.some(item => item === key)) throw new Error(`Invalid or duplicate command: ${key}`);
-          local.push(key);
+        if (!command?.name || typeof command.execute !== 'function') throw new Error('Command requires name and execute');
+        for (const name of [command.name, ...(command.aliases ?? [])]) {
+          const key = name.toLowerCase();
+          if (!/^[a-z0-9_-]+$/.test(key) || registry.has(key)) throw new Error(`Invalid or duplicate command: ${key}`);
+          registry.set(key, { ...command, name: command.name.toLowerCase(), plugin: plugin.name ?? path.basename(file) });
         }
-      }
-      for (const command of plugin.commands) for (const alias of [command.name, ...(command.aliases ?? [])]) {
-        registry.set(alias.toLowerCase(), { ...command, name: command.name.toLowerCase(), plugin: plugin.name ?? path.basename(file) });
       }
     } catch (error) { errors.push({ file: path.relative(directory, file), message: error.message }); }
   }

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import pg from 'pg';
 import { decryptSessionValue, encryptSessionValue, hashApiKey } from '../security/crypto.js';
 
@@ -5,40 +6,29 @@ const { Pool } = pg;
 
 export function createStore(connectionString = process.env.DATABASE_URL) {
   if (!connectionString) throw new Error('DATABASE_URL is required for persistent bot sessions');
-  const pool = new Pool({ connectionString, ssl: process.env.PGSSLMODE === 'disable' ? false : { rejectUnauthorized: false } });
+  const pool = new Pool({ connectionString, ssl: process.env.PGSSLMODE === 'disable' ? false : undefined });
 
   return {
     pool,
     async migrate() {
       await pool.query(`
         CREATE TABLE IF NOT EXISTS maker_customers (
-          id UUID PRIMARY KEY,
-          name TEXT NOT NULL,
-          api_key_hash TEXT UNIQUE NOT NULL,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+          id UUID PRIMARY KEY, name TEXT NOT NULL,
+          api_key_hash TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
         CREATE TABLE IF NOT EXISTS maker_bots (
-          id UUID PRIMARY KEY,
-          customer_id UUID NOT NULL REFERENCES maker_customers(id) ON DELETE CASCADE,
-          name TEXT NOT NULL,
-          phone_number TEXT,
-          status TEXT NOT NULL DEFAULT 'disconnected',
-          auth_creds TEXT,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+          id UUID PRIMARY KEY, customer_id UUID NOT NULL REFERENCES maker_customers(id) ON DELETE CASCADE,
+          name TEXT NOT NULL, phone_number TEXT, status TEXT NOT NULL DEFAULT 'disconnected',
+          auth_creds TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
         CREATE TABLE IF NOT EXISTS maker_auth_keys (
           bot_id UUID NOT NULL REFERENCES maker_bots(id) ON DELETE CASCADE,
-          key_id TEXT NOT NULL,
-          encrypted_value TEXT NOT NULL,
+          key_id TEXT NOT NULL, encrypted_value TEXT NOT NULL,
           PRIMARY KEY (bot_id, key_id)
         );
         CREATE TABLE IF NOT EXISTS maker_bot_logs (
-          id BIGSERIAL PRIMARY KEY,
-          bot_id UUID NOT NULL REFERENCES maker_bots(id) ON DELETE CASCADE,
-          level TEXT NOT NULL,
-          message TEXT NOT NULL,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+          id BIGSERIAL PRIMARY KEY, bot_id UUID NOT NULL REFERENCES maker_bots(id) ON DELETE CASCADE,
+          level TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
       `);
     },
@@ -54,7 +44,7 @@ export function createStore(connectionString = process.env.DATABASE_URL) {
     async createBot(customerId, name) {
       const id = crypto.randomUUID();
       await pool.query('INSERT INTO maker_bots(id,customer_id,name) VALUES($1,$2,$3)', [id, customerId, name]);
-      await this.log(id, 'info', 'Bot created; waiting for account-owner connection');
+      await this.log(id, 'info', 'Bot created; account owner must start pairing');
       return this.getBot(customerId, id);
     },
     async getBot(customerId, botId) {
@@ -69,31 +59,14 @@ export function createStore(connectionString = process.env.DATABASE_URL) {
       const { rows } = await pool.query("SELECT id,customer_id,name,phone_number,status FROM maker_bots WHERE status IN ('connected','connecting','pairing')");
       return rows;
     },
-    async updateBot(customerId, botId, fields) {
-      const allowed = ['status', 'phone_number'];
-      const sets = [];
-      const values = [customerId, botId];
-      for (const [key, value] of Object.entries(fields)) {
-        if (!allowed.includes(key)) continue;
-        values.push(value);
-        sets.push(`${key}=$${values.length}`);
-      }
-      if (!sets.length) return this.getBot(customerId, botId);
-      sets.push('updated_at=now()');
-      await pool.query(`UPDATE maker_bots SET ${sets.join(',')} WHERE customer_id=$1 AND id=$2`, values);
-      return this.getBot(customerId, botId);
-    },
     async updateBotInternal(botId, fields) {
       const allowed = ['status', 'phone_number', 'auth_creds'];
-      const sets = [];
-      const values = [botId];
+      const sets = ['updated_at=now()']; const values = [botId];
       for (const [key, value] of Object.entries(fields)) {
         if (!allowed.includes(key)) continue;
         values.push(key === 'auth_creds' && value !== null ? encryptSessionValue(value) : value);
         sets.push(`${key}=$${values.length}`);
       }
-      if (!sets.length) return;
-      sets.push('updated_at=now()');
       await pool.query(`UPDATE maker_bots SET ${sets.join(',')} WHERE id=$1`, values);
     },
     async getAuthCreds(botId) {
@@ -112,18 +85,15 @@ export function createStore(connectionString = process.env.DATABASE_URL) {
         await client.query('BEGIN');
         for (const [type, values] of Object.entries(data)) for (const [id, value] of Object.entries(values ?? {})) {
           const keyId = `${type}:${id}`;
-          if (value === null || value === undefined) {
-            await client.query('DELETE FROM maker_auth_keys WHERE bot_id=$1 AND key_id=$2', [botId, keyId]);
-          } else {
+          if (value == null) await client.query('DELETE FROM maker_auth_keys WHERE bot_id=$1 AND key_id=$2', [botId, keyId]);
+          else {
             const encrypted = encryptSessionValue(JSON.stringify(value));
             await client.query(`INSERT INTO maker_auth_keys(bot_id,key_id,encrypted_value) VALUES($1,$2,$3) ON CONFLICT(bot_id,key_id) DO UPDATE SET encrypted_value=EXCLUDED.encrypted_value`, [botId, keyId, encrypted]);
           }
         }
         await client.query('COMMIT');
-      } catch (error) {
-        await client.query('ROLLBACK');
-        throw error;
-      } finally { client.release(); }
+      } catch (error) { await client.query('ROLLBACK'); throw error; }
+      finally { client.release(); }
     },
     async log(botId, level, message) {
       await pool.query('INSERT INTO maker_bot_logs(bot_id,level,message) VALUES($1,$2,$3)', [botId, level, String(message).slice(0, 1000)]);

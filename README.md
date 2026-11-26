@@ -1,112 +1,83 @@
-# MAKER BOT — multi-account WhatsApp automation
+# MAKER BOT — Baileys multi-session platform
 
-Self-hosted Node.js bot platform. **Baileys is the primary WhatsApp Web connector**; Cloud API is not required for pairing. Each account owner must explicitly initiate linking from their authenticated customer API key.
+MAKER BOT is a self-hosted Node.js WhatsApp Web platform using Baileys for owner-authorized accounts.
 
-## Implemented engine
+## Implemented
 
-- Baileys connector with real QR events and phone-number pairing code requests (not fake QR/session data).
-- Unique customer, bot, and session IDs.
-- PostgreSQL storage for customers, bot status/logs, credentials and Signal keys.
-- AES-256-GCM encryption for persisted auth credentials and key values.
-- API-key authentication and tenant-scoped bot operations.
-- Owner-initiated connect, pairing, status, disconnect/logout, reconnect and delete endpoints.
-- Socket.IO connection events scoped to the authenticated customer.
-- Recursive plugin discovery, aliases, categories, permissions, usage and isolated load failures.
-- Customer-controlled deployment with Docker/Render/Railway/VPS templates.
+- Real Baileys QR and phone pairing initiation.
+- Unique customer, bot and session IDs.
+- PostgreSQL persistence and AES-256-GCM encrypted auth credentials.
+- Tenant API-key authentication and customer-scoped operations.
+- Socket.IO live QR and connection updates.
+- Recursive plugin discovery and command dispatch.
+- Render, Railway and Docker/VPS deployment configurations.
+- Disconnect, logout and delete with stored-state cleanup.
 
-## Important constraints
+## Setup
 
-- Baileys is an unofficial WhatsApp Web integration. Review WhatsApp terms and Baileys' own documentation; use only accounts you own or are authorized to manage. WhatsApp may restrict or log out unofficial clients.
-- QR and pairing codes grant access to the account. Only the account owner should scan/enter them. They are returned only to an authenticated tenant and are short-lived in application memory.
-- This project does not claim that the full deployment has been run against a live WhatsApp account. Live pairing needs a configured PostgreSQL database, encryption key, internet access and an owner-controlled device.
-- Plugins are trusted server-side code and can access process resources; do not install untrusted plugin files.
-
-## Requirements and setup
-
-Node.js 20+ and PostgreSQL 14+.
+Node.js 20+, PostgreSQL 14+
 
 ```sh
 npm install
 cp .env.example .env
-# Set DATABASE_URL, MASTER_API_KEY and SESSION_ENCRYPTION_KEY
 npm test
 npm start
 ```
 
-Generate secrets:
+Generate a 32-byte encryption key:
 
 ```sh
-openssl rand -base64 32  # SESSION_ENCRYPTION_KEY (exactly 32 decoded bytes)
-openssl rand -hex 32     # MASTER_API_KEY
+openssl rand -base64 32
 ```
 
-Create a customer using the master key:
+Set `DATABASE_URL`, `SESSION_ENCRYPTION_KEY` and `MASTER_API_KEY`. `DATABASE_URL` enables the server; without it, `/health` and plugin APIs run but bot APIs return storage-not-configured.
+
+## Customer API
+
+Create a customer using the master key, then retain the returned API key. Use it as `Authorization: Bearer <key>`.
 
 ```sh
 curl -X POST http://localhost:3000/api/admin/customers \
-  -H 'content-type: application/json' -H "x-master-key: $MASTER_API_KEY" \
+  -H 'x-master-key: YOUR_MASTER_API_KEY' -H 'content-type: application/json' \
   -d '{"name":"MAKER BOY"}'
+
+curl -X POST http://localhost:3000/api/bots \
+  -H 'Authorization: Bearer CUSTOMER_API_KEY' -H 'content-type: application/json' \
+  -d '{"name":"My Bot"}'
+
+curl -X POST http://localhost:3000/api/bots/BOT_ID/connect \
+  -H 'Authorization: Bearer CUSTOMER_API_KEY'
 ```
 
-Save the returned API key securely; it is shown once. Use it as `Authorization: Bearer <customer-api-key>`.
-
-## Connect an account you own
-
-Create a bot, then explicitly begin QR linking:
+For pairing by phone number:
 
 ```sh
-curl -X POST http://localhost:3000/api/bots -H "Authorization: Bearer $CUSTOMER_API_KEY" \
-  -H 'content-type: application/json' -d '{"name":"My MAKER BOT"}'
-
-curl -X POST http://localhost:3000/api/bots/BOT_UUID/connect \
-  -H "Authorization: Bearer $CUSTOMER_API_KEY"
+curl -X POST http://localhost:3000/api/bots/BOT_ID/pairing-code \
+  -H 'Authorization: Bearer CUSTOMER_API_KEY' -H 'content-type: application/json' \
+  -d '{"phoneNumber":"255700000000"}'
 ```
 
-Read `GET /api/bots/BOT_UUID` to retrieve a short-lived QR data URL, or listen for authenticated Socket.IO `bot:update` event `qr`. To request phone pairing, explicitly post the account owner's international number to `POST /api/bots/BOT_UUID/pairing-code` with JSON `{"phoneNumber":"<country-code-and-number>"}`. Complete the displayed code in WhatsApp's Linked Devices flow. Do not share QR codes or pairing codes.
+Do not expose pairing materials publicly. The account owner must complete the QR/pairing action in WhatsApp's Linked Devices flow.
 
-Delete a bot using `DELETE /api/bots/BOT_UUID`; this logs out and removes encrypted auth state, keys and logs.
+## Plugins
 
-## API summary
-
-- `POST /api/admin/customers` — provision a tenant, protected by `x-master-key`.
-- `POST /api/bots`, `GET /api/bots` — create/list own bots.
-- `POST /api/bots/:id/connect` — real QR login initiated by owner.
-- `POST /api/bots/:id/pairing-code` — owner-initiated phone pairing.
-- `GET /api/bots/:id` — status plus short-lived pairing material.
-- `POST /api/bots/:id/reconnect`, `POST /api/bots/:id/disconnect`.
-- `DELETE /api/bots/:id` — logout and delete persisted state.
-- `GET /api/bots/:id/logs` — tenant-scoped logs.
-- `GET /api/plugins`, `GET /health`.
-
-All customer endpoints require a tenant API key. Bot reads, logs and mutations use customer ID in the database predicate to prevent cross-tenant access. Keep the master key and customer keys private, enforce HTTPS at the hosting layer, and restrict dashboard/API origin.
-
-## Add a plugin
-
-Add a trusted JavaScript file under `src/plugins/` or a category subdirectory. Restart the service to load it.
+Place trusted JavaScript plugins under `src/plugins/`, including category subdirectories:
 
 ```js
-export default {
-  name: 'custom',
-  commands: [{
-    name: 'hello', aliases: ['hi'], category: 'general',
-    description: 'Reply with a greeting', usage: '!hello',
-    async execute({ sender }) { return `Hello ${sender}`; },
-  }],
-};
+export default { name: 'custom', commands: [{
+  name: 'hello', aliases: ['hi'], category: 'general',
+  description: 'Greeting', usage: '!hello',
+  async execute({ args }) { return `Hello ${args.join(' ')}`; }
+}] };
 ```
 
-## Deployments
+Restart the process after adding or changing plugins.
 
-- **Docker/VPS:** `docker compose up -d --build`; mount a persistent database volume or use managed PostgreSQL.
-- **Render:** use `render.yaml`, configure secrets, and attach PostgreSQL. Use a persistent instance for long-lived WebSocket connections.
-- **Railway:** use `railway.json`, add PostgreSQL, set the same environment variables and deploy the Dockerfile.
+## Deployment
 
-Keep `SESSION_ENCRYPTION_KEY` stable. If it is lost, encrypted sessions cannot be restored. Back up PostgreSQL securely. Do not run multiple replicas without a distributed socket/session ownership strategy; this MVP expects one application worker.
+- `docker-compose.yml` runs app and PostgreSQL.
+- `render.yaml` adds a Docker web service and PostgreSQL database.
+- `railway.json` deploys the Dockerfile; add PostgreSQL and set secrets.
+- On VPS, run Docker Compose behind HTTPS and use a persistent database volume.
 
-## Optional Cloud API
-
-Cloud API can be added as a separate connector later; it is not needed for this Baileys engine. No Meta App Secret or Phone Number ID is required for Baileys account pairing.
-
-## Tests
-
-`npm test` covers encryption, plugin loading/dispatch, ownership guards and API route behavior. Live WhatsApp pairing cannot be tested without an owner device and valid network access.
+Keep `SESSION_ENCRYPTION_KEY` stable. Back up PostgreSQL securely. Live WhatsApp behavior is subject to WhatsApp terms and restrictions.

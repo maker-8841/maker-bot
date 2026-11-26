@@ -2,7 +2,7 @@
   "name": "maker-bot",
   "version": "3.0.0",
   "private": true,
-  "description": "MAKER BOT multi-session WhatsApp Web platform using Baileys",
+  "description": "MAKER BOT multi-session WhatsApp Web platform",
   "type": "module",
   "main": "src/server.js",
   "scripts": { "start": "node src/server.js", "dev": "node --watch src/server.js", "test": "node --test" },

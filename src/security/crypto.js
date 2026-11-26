@@ -13,7 +13,7 @@ function getKey() {
 export function encryptSessionValue(value) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv(ALGORITHM, getKey(), iv);
-  const ciphertext = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
+  const ciphertext = Buffer.concat([cipher.update(String(value), 'utf8'), cipher.final()]);
   return [iv, cipher.getAuthTag(), ciphertext].map(part => part.toString('base64')).join('.');
 }
 
