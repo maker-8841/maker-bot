@@ -15,7 +15,6 @@ app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(here, '../public');
-app.use('/assets', express.static(path.join(publicDir, 'assets'), { fallthrough: false, maxAge: '1d' }));
 const { registry: plugins, errors: pluginErrors } = await loadPlugins(path.join(here, 'plugins'));
 export const httpServer = createServer(app);
 export const io = new SocketIOServer(httpServer, { cors: { origin: process.env.PUBLIC_ORIGIN?.split(',') ?? false } });
