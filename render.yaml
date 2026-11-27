@@ -2,7 +2,7 @@ services:
   - type: web
     name: maker-bot
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -12,14 +12,12 @@ services:
           name: maker-bot-db
           property: connectionString
       - key: MASTER_API_KEY
-        sync: false
+        generateValue: true
       - key: SESSION_ENCRYPTION_KEY
-        sync: false
-      - key: PUBLIC_ORIGIN
-        sync: false
+        generateValue: true
 
 databases:
   - name: maker-bot-db
-    plan: basic-256mb
+    plan: free
     databaseName: maker_bot
     user: maker_bot
