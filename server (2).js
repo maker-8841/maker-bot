@@ -32,13 +32,25 @@ const mediaUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize
   cb(valid ? null : new Error('Only image or MP3 media is accepted'), valid);
 } });
 
+async function customerForLoginToken(token) {
+  if (!token || !store) return null;
+  const existing = await store.customerForApiKey(token);
+  if (existing) return existing;
+
+  // The owner logs in with MASTER_API_KEY. Create one private owner workspace on first login.
+  const expected = Buffer.from(process.env.MASTER_API_KEY ?? '');
+  const supplied = Buffer.from(token);
+  if (!expected.length || expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied)) return null;
+  return store.createCustomer('MAKER BOT Admin', token);
+}
+
 async function requireCustomer(req, res, next) {
   try {
     if (!store) return res.status(503).json({ error: 'Persistent PostgreSQL storage is not configured' });
-    const token = req.get('authorization')?.replace(/^Bearer\s+/i, '');
-    if (!token) return res.status(401).json({ error: 'Bearer API key required' });
-    const customer = await store.customerForApiKey(token);
-    if (!customer) return res.status(401).json({ error: 'Invalid API key' });
+    const token = req.get('authorization')?.replace(/^Bearer\\s+/i, '');
+    if (!token) return res.status(401).json({ error: 'Admin secret key required' });
+    const customer = await customerForLoginToken(token);
+    if (!customer) return res.status(401).json({ error: 'Admin secret key si sahihi' });
     req.customer = customer;
     return next();
   } catch (error) { return next(error); }
@@ -53,8 +65,8 @@ io.use(async (socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
     if (!store || !token) return next(new Error('Authentication required'));
-    const customer = await store.customerForApiKey(token);
-    if (!customer) return next(new Error('Invalid API key'));
+    const customer = await customerForLoginToken(token);
+    if (!customer) return next(new Error('Invalid admin secret key'));
     socket.data.customerId = customer.id;
     return next();
   } catch (error) { return next(error); }
