@@ -59,8 +59,3 @@ Admin can upload an MP3 under Admin media/settings. Browsers generally block aut
 
 ## Render Free plan warning
 The included Blueprint uses free web and Postgres instances for a trial deployment. Render free web services can spin down after 15 minutes idle, and free Render Postgres databases expire after 30 days. Do not use this free database for long-term WhatsApp sessions or production customer data. Upgrade or connect a durable external PostgreSQL database before real customer use. See `MWONGOZO-WA-KUDEPLOY-RENDER.md` for the Swahili deployment steps.
-
-
-## API Key TEST
-
-Baada ya deploy, fuata `MWONGOZO-WA-API-KEY-TEST.md` kupata `MASTER_API_KEY` kutoka Render na kutengeneza API key ya mteja (`mb_...`) kupitia Admin.

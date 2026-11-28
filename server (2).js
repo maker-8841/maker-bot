@@ -149,29 +149,8 @@ app.get('/api/bots/:id/logs', requireCustomer, async (req, res, next) => { try {
 
 app.use((error, _req, res, _next) => { console.error('MAKER BOT request failed:', error.message); res.status(500).json({ error: 'Internal server error' }); });
 const port = Number(process.env.PORT ?? 3000);
-let started = false;
-
-export async function startServer() {
-  if (started) return httpServer;
-  started = true;
-  await new Promise((resolve, reject) => {
-    httpServer.once('error', reject);
-    httpServer.listen(port, '0.0.0.0', () => {
-      httpServer.removeListener('error', reject);
-      console.log(`MAKER BOT listening on ${port}; engine=Baileys; plugins=${plugins.size}`);
-      resolve();
-    });
-  });
-  const shutdown = async () => {
-    await manager?.stop();
-    await store?.close();
-    httpServer.close(() => process.exit(0));
-  };
-  process.once('SIGINT', shutdown);
-  process.once('SIGTERM', shutdown);
-  return httpServer;
-}
-
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(here, 'server.js')) {
-  await startServer();
+  httpServer.listen(port, '0.0.0.0', () => console.log(`MAKER BOT listening on ${port}; engine=Baileys; plugins=${plugins.size}`));
+  const shutdown = async () => { await manager?.stop(); await store?.close(); httpServer.close(() => process.exit(0)); };
+  process.once('SIGINT', shutdown); process.once('SIGTERM', shutdown);
 }
