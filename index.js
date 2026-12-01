@@ -1,2 +1,2 @@
-import { startServer } from './src/server.js';
+import { startServer } from './server.js';
 await startServer();
