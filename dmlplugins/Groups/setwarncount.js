@@ -1,0 +1,29 @@
+const { setWarnLimit, getWarnLimit } = require('../../Database/config');
+  const middleware = require('../../utils/botUtil/middleware');
+  const { getFakeQuoted } = require('../../lib/fakeQuoted');
+  module.exports = async (context) => {
+      await middleware(context, async () => {
+          const { client, m, body } = context;
+          const fq = getFakeQuoted(m);
+          const fmt = (msg) => `╔═✦「 Maker-Bot 」✦═╗\n   ║  SET WARN LIMIT \n║  • \n║  • ${msg}\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`;
+          const current = await getWarnLimit(m.chat);
+          const rawInput = body.trim().split(/\s+/).slice(1).join('').replace(/[^0-9]/g, '');
+          if (!rawInput) {
+              return await client.sendMessage(m.chat, {
+                  text: fmt(`Current warn limit for this group: *${current}*\n║  • \n║  • Usage: .setwarncount <number>\n║  • Example: .setwarncount 5\n║  • \n║  • When a user hits the limit\n║  • they get kicked automatically. 😈\n║  • Min: 1 — Max: 10`)
+              }, { quoted: fq });
+          }
+          const num = parseInt(rawInput, 10);
+          if (isNaN(num) || num < 1 || num > 10) {
+              return await client.sendMessage(m.chat, { text: fmt('Give me a number between 1 and 10. Is that too hard? 🙄') }, { quoted: fq });
+          }
+          if (num === current) {
+              return await client.sendMessage(m.chat, { text: fmt(`Warn limit is already *${current}*. Pay attention. 😒`) }, { quoted: fq });
+          }
+          await setWarnLimit(m.chat, num);
+          await client.sendMessage(m.chat, {
+              text: fmt(`✅ Warn limit updated to *${num}*.\n║  • Members now get kicked after ${num} warns. 😈`)
+          }, { quoted: fq });
+      });
+  };
+  
