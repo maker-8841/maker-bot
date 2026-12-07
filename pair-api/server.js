@@ -19,6 +19,8 @@ const reconnectLimit = Number.parseInt(process.env.PAIR_MAX_RECONNECTS || '5', 1
 const records = new Map();
 const sockets = new Map();
 const starting = new Set();
+// Import tokens are deliberately process-memory-only. Their SHA-256 digests are persisted.
+const importTokens = new Map();
 const app = express();
 const origins = (process.env.ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean);
 
@@ -46,16 +48,21 @@ const statusLimit = rateLimit({
   standardHeaders: 'draft-7', legacyHeaders: false,
 });
 
+// Explicit allowlist prevents accidental publication of tokens, digests, phone numbers,
+// filesystem paths, or future internal fields.
+const PUBLIC_FIELDS = ['sessionId', 'status', 'method', 'connected', 'createdAt', 'updatedAt', 'pairingCode', 'qr', 'error', 'reconnectAttempts', 'importMessageSent'];
 function publicRecord(record) {
-  const { importTokenDigest: _secret, phoneNumber: _phone, authPath: _path, ...safe } = record;
-  return safe;
+  return Object.fromEntries(PUBLIC_FIELDS.filter(key => record[key] !== undefined).map(key => [key, record[key]]));
 }
 
+// Persist an explicit allowlist. Never serialize the live object, which may contain secrets.
+const PERSISTED_FIELDS = ['sessionId', 'phoneNumber', 'method', 'status', 'connected', 'createdAt', 'updatedAt', 'importTokenDigest', 'importMessageSent', 'reconnectAttempts', 'pairingCode', 'qr', 'error'];
 async function persist(record) {
   record.updatedAt = new Date().toISOString();
+  const persisted = Object.fromEntries(PERSISTED_FIELDS.filter(key => record[key] !== undefined).map(key => [key, record[key]]));
   const file = path.join(record.authPath, 'record.json');
-  const temp = `${file}.tmp`;
-  await fs.writeFile(temp, JSON.stringify(record), { mode: 0o600 });
+  const temp = `${file}.${newSessionId()}.tmp`;
+  await fs.writeFile(temp, JSON.stringify(persisted), { mode: 0o600, flag: 'wx' });
   await fs.rename(temp, file);
 }
 
@@ -70,12 +77,17 @@ function disconnectSocket(id, reason) {
 
 async function sendImportDetails(record, socket) {
   if (record.importMessageSent) return;
+  const importToken = importTokens.get(record.sessionId);
+  // After restart the token is intentionally unavailable in memory. The original token
+  // remains valid because its digest is persisted, so never invent or resend a token.
+  if (!importToken) return;
   const prefix = process.env.PAIRING_MESSAGE || 'MAKER-BOT linked successfully.';
-  const text = `${prefix}\n\nSession ID: ${record.sessionId}\nPAIR_API_TOKEN: ${record.importToken}\n\nKeep this token private. Configure SESSION with the Session ID, PAIR_API_URL with this API origin, and PAIR_API_TOKEN with the token to import the complete session into MAKER-BOT.`;
+  const text = `${prefix}\n\nSession ID: ${record.sessionId}\nPAIR_API_TOKEN: ${importToken}\n\nKeep this token private. Configure SESSION with the Session ID, PAIR_API_URL with this API origin, and PAIR_API_TOKEN with the token to import the complete session into MAKER-BOT.`;
   await socket.sendMessage(`${record.phoneNumber}@s.whatsapp.net`, { text });
   record.importMessageSent = true;
+  // Persist only the digest and other safe metadata; the raw token stays memory-only.
   await persist(record);
-  record.importToken = undefined;
+  importTokens.delete(record.sessionId);
 }
 
 function setupSocket(record, { pairing = false } = {}) {
@@ -119,14 +131,15 @@ function setupSocket(record, { pairing = false } = {}) {
           record.status = 'connected';
           record.error = undefined;
           record.qr = undefined;
+          record.reconnectAttempts = 0;
           try {
             const me = socket.user?.id?.split(':')[0]?.split('@')[0];
             if (me) record.phoneNumber = me;
-            if (!record.importMessageSent && record.importToken) await sendImportDetails(record, socket);
+            if (!record.importMessageSent) await sendImportDetails(record, socket);
             await persist(record);
           } catch (error) {
             logger.error({ id: record.sessionId, err: error }, 'Connected, but could not deliver import details');
-            record.error = 'Connected, but sending the secure import details failed. Retry by reconnecting this session.';
+            record.error = 'Connected, but could not deliver import details. Auth files were retained.';
             await persist(record);
           }
         }
@@ -194,13 +207,14 @@ app.post('/api/pair', pairLimit, async (req, res, next) => {
     const record = {
       sessionId, phoneNumber, method, status: 'pairing', connected: false,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-      authPath, importTokenDigest: tokenDigest(importToken), importToken,
+      authPath, importTokenDigest: tokenDigest(importToken),
       importMessageSent: false, reconnectAttempts: 0,
     };
     records.set(sessionId, record);
+    importTokens.set(sessionId, importToken);
     await persist(record);
     setupSocket(record, { pairing: true });
-    // Pairing code generation may take several seconds; wait briefly for it while retaining API responsiveness.
+    // Pairing code generation may take several seconds; wait briefly while retaining API responsiveness.
     const until = Date.now() + 8_000;
     while (method === 'code' && !record.pairingCode && record.status !== 'failed' && Date.now() < until) {
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -235,7 +249,6 @@ app.get('/api/session/:sessionId/auth', async (req, res) => {
     for (const entry of entries) {
       if (!entry.isFile() || entry.name === 'record.json' || !/^[a-zA-Z0-9._-]+\.json$/.test(entry.name)) continue;
       const contents = await fs.readFile(path.join(record.authPath, entry.name), 'utf8');
-      JSON.parse(contents);
       files[entry.name] = JSON.parse(contents);
     }
     if (!files['creds.json']) return res.status(409).json({ error: 'Credentials are not ready for import yet.' });
@@ -260,15 +273,25 @@ async function restoreSessions() {
     const authPath = path.join(sessionsDir, entry.name);
     try {
       const record = JSON.parse(await fs.readFile(path.join(authPath, 'record.json'), 'utf8'));
-      if (record.sessionId !== entry.name || !record.importTokenDigest) continue;
+      if (record.sessionId !== entry.name || !/^[a-f0-9]{64}$/i.test(record.importTokenDigest || '')) continue;
       record.authPath = authPath;
-      // A token cannot be recovered or re-disclosed after restart. Existing tokens remain usable, but are never logged or re-sent.
-      record.importToken = undefined;
+      // There is intentionally no recoverable plaintext token. The user's original token
+      // continues to authenticate against the persisted digest after restart.
       records.set(record.sessionId, record);
-      const creds = JSON.parse(await fs.readFile(path.join(authPath, 'creds.json'), 'utf8'));
-      if (creds.registered && record.status !== 'logged_out') setupSocket(record);
+      let registered = false;
+      try {
+        const creds = JSON.parse(await fs.readFile(path.join(authPath, 'creds.json'), 'utf8'));
+        registered = Boolean(creds.registered);
+      } catch {
+        // An interrupted/incomplete pairing may not yet have creds.json. Keep every file
+        // and restart Baileys with a fresh multi-file state; do not remove the session.
+      }
+      if (record.status !== 'logged_out' && record.status !== 'failed') {
+        setupSocket(record, { pairing: !registered });
+      }
     } catch (error) {
-      logger.warn({ id: entry.name, err: error }, 'Session metadata/auth unavailable; preserving files without reconnecting');
+      // Malformed metadata does not authorize deleting possibly valid authentication files.
+      logger.warn({ id: entry.name, err: error }, 'Session metadata unavailable; preserving files without reconnecting');
     }
   }
 }
@@ -291,4 +314,4 @@ async function start() {
 }
 
 if (require.main === module) start().catch(error => { logger.fatal(error); process.exit(1); });
-module.exports = { app, start, restoreSessions };
+module.exports = { app, start, restoreSessions, records, importTokens, publicRecord, persist };
