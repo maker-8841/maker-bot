@@ -1,0 +1,55 @@
+{
+  "name": "maker-bot",
+  "version": "2.0.0",
+  "description": "Maker-Bot — a lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "postinstall": "node patch-baileys.js"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@octokit/rest": "^22.0.0",
+    "@vitalets/google-translate-api": "^9.2.0",
+    "@whiskeysockets/baileys": "github:MLILA17/Dml-Baileys1.git",
+    "acrcloud": "^1.2.0",
+    "async": "^3.2.5",
+    "awesome-phonenumber": "^6.2.0",
+    "axios": "latest",
+    "badadvice": "latest",
+    "chalk": "^4.1.2",
+    "cheerio": "^1.0.0",
+    "compile-run": "latest",
+    "express": "^4.21.0",
+    "file-type": "^16.5.4",
+    "fluent-ffmpeg": "^2.1.2",
+    "form-data": "latest",
+    "google-tts-api": "^2.0.2",
+    "human-readable": "^0.2.1",
+    "jimp": "latest",
+    "lodash": "^4.17.21",
+    "luxon": "^3.5.0",
+    "moment-timezone": "^0.5.46",
+    "node-fetch": "^2.7.0",
+    "node-webpmux": "^3.1.7",
+    "performance-now": "^2.1.0",
+    "pino": "^8.19.0",
+    "wa-sticker-formatter": "^4.4.4",
+    "wikipedia": "^2.1.2",
+    "yt-search": "^2.10.4",
+    "ytdl-core": "^4.11.5",
+    "qrcode": "^1.5.4",
+    "cookie": "^0.7.0",
+    "qs": "^6.13.0",
+    "pg": "^8.13.3"
+  },
+  "optionalDependencies": {
+    "bufferutil": "^4.0.8",
+    "better-sqlite3": "^12.8.0",
+    "canvas": "^2.11.2",
+    "canvacord": "^5.4.10"
+  }
+}
