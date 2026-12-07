@@ -1,0 +1,97 @@
+const { randomUUID } = require('crypto');
+  const { getFakeQuoted } = require('../../lib/fakeQuoted');
+  module.exports = {
+      name: 'tesq',
+      alias: ['fakeai', 'metaai', 'aicode'],
+      description: 'Send a fake Meta AI styled message with code block',
+      run: async (context) => {
+          const { client, m, text, sendJson } = context;
+          const fq = getFakeQuoted(m);
+          const msgText = text || 'HACKED BY Maker-Bot 💀';
+          const intro = `*Maker-Bot AI*\n   Here's what I found:\n   \n   `;
+          const unifiedData = Buffer.from(JSON.stringify({
+              response_id: randomUUID(),
+              sections: [
+                  {
+                      view_model: {
+                          primitive: {
+                              text: intro,
+                              __typename: 'GenAIMarkdownTextUXPrimitive'
+                          },
+                          __typename: 'GenAISingleLayoutViewModel'
+                      }
+                  },
+                  {
+                      view_model: {
+                          primitive: {
+                              language: 'javascript',
+                              code_blocks: [
+                                  { content: 'console.log(', type: 'DEFAULT' },
+                                  { content: `"${msgText}"`, type: 'STR' },
+                                  { content: ');', type: 'DEFAULT' }
+                              ],
+                              __typename: 'GenAICodeUXPrimitive'
+                          },
+                          __typename: 'GenAISingleLayoutViewModel'
+                      }
+                  }
+              ]
+          })).toString('base64');
+          const msgContent = {
+              messageContextInfo: {
+                  botMetadata: {
+                      modelMetadata: {},
+                      progressIndicatorMetadata: {},
+                      imagineMetadata: {},
+                      memoryMetadata: {},
+                      richResponseSourcesMetadata: {},
+                      botAgeCollectionMetadata: {},
+                      unifiedResponseMutation: {}
+                  }
+              },
+              botForwardedMessage: {
+                  message: {
+                      richResponseMessage: {
+                          messageType: 'AI_RICH_RESPONSE_TYPE_STANDARD',
+                          submessages: [
+                              {
+                                  messageType: 'AI_RICH_RESPONSE_TEXT',
+                                  messageText: intro
+                              },
+                              {
+                                  messageType: 'AI_RICH_RESPONSE_CODE',
+                                  codeMetadata: {
+                                      codeLanguage: 'javascript',
+                                      codeBlocks: [
+                                          { highlightType: 'AI_RICH_RESPONSE_CODE_HIGHLIGHT_DEFAULT', codeContent: 'console.log(' },
+                                          { highlightType: 'AI_RICH_RESPONSE_CODE_HIGHLIGHT_STRING', codeContent: `"${msgText}"` },
+                                          { highlightType: 'AI_RICH_RESPONSE_CODE_HIGHLIGHT_DEFAULT', codeContent: ');' }
+                                      ]
+                                  }
+                              }
+                          ],
+                          unifiedResponse: { data: unifiedData },
+                          contextInfo: {
+                              forwardingScore: 743,
+                              isForwarded: true,
+                              forwardedAiBotMessageInfo: { botJid: '867051314767696@bot' },
+                              pairedMediaType: 'NOT_PAIRED_MEDIA',
+                              forwardOrigin: 'META_AI',
+                              botMessageSharingInfo: {
+                                  botEntryPointOrigin: 'FAVICON',
+                                  forwardScore: 743
+                              }
+                          }
+                      }
+                  }
+              }
+          };
+          try {
+              await sendJson(client, m.chat, msgContent, { quoted: fq });
+          } catch (err) {
+              console.error('tesq error:', err?.message);
+              await m.reply(`╔═✦「 Maker-Bot 」✦═╗\n   ║  DML AI \n║  • \n║  • ${msgText}\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`);
+          }
+      }
+  };
+  
