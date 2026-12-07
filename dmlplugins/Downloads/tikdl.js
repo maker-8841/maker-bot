@@ -1,0 +1,29 @@
+const fetch = require('node-fetch');
+  const { getFakeQuoted } = require('../../lib/fakeQuoted');
+    const NEXRAY = 'https://api.nexray.web.id/downloader/tiktok?url=';
+    module.exports = async (context) => {
+        const { client, m, text, prefix } = context;
+        const fq = getFakeQuoted(m);
+        if (!text) return m.reply(`╔═✦「 Maker-Bot 」✦═╗\n║  • Example: ${prefix}tiktok https://vt.tiktok.com/xxx\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`);
+        if (!text.includes('tiktok.com')) return m.reply('╔═✦「 Maker-Bot 」✦═╗\n║  • That\'s not a TikTok link.\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot');
+        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.key } });
+        try {
+            const r = await fetch(NEXRAY + encodeURIComponent(text.trim()), { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 20000 });
+            const d = await r.json();
+            if (!d.status || !d.result) throw new Error('API failed');
+            const { title, duration, data: videoUrl, cover, stats, author } = d.result;
+            if (!videoUrl) throw new Error('No video URL returned');
+            const dlRes = await fetch(videoUrl, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 40000 });
+            if (!dlRes.ok) throw new Error('Download failed: ' + dlRes.status);
+            const buf = Buffer.from(await dlRes.arrayBuffer());
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.key } });
+            const views = stats?.views || 'N/A';
+            const likes = stats?.likes || 'N/A';
+            const cap = `╔═✦「 Maker-Bot 」✦═╗\n   ║  TikTok DL \n║  • ${title || 'TikTok Video'}\n║  • 👤 ${author?.nickname || 'Unknown'}\n║  • ⏱ ${duration || 'N/A'}\n║  • 👁 ${views} views | ❤️ ${likes} likes\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`;
+            await client.sendMessage(m.chat, { video: buf, caption: cap, mimetype: 'video/mp4', gifPlayback: false }, { quoted: fq });
+        } catch (e) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.key } });
+            m.reply(`╔═✦「 Maker-Bot 」✦═╗\n║  • Failed: ${e.message}\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`);
+        }
+    };
+    
