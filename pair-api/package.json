@@ -1,0 +1,20 @@
+{
+  "name": "maker-bot-pair-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone WhatsApp pairing API for MAKER-BOT",
+  "main": "server.js",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "github:MLILA17/Dml-Baileys1.git",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.5.0",
+    "pino": "^8.19.0",
+    "qrcode": "^1.5.4"
+  }
+}
