@@ -1,0 +1,83 @@
+const axios = require('axios');
+  const FormData = require('form-data');
+  const { getFakeQuoted } = require('../../lib/fakeQuoted');
+  async function uploadToCatbox(buffer) {
+      const form = new FormData();
+      form.append('reqtype', 'fileupload');
+      form.append('fileToUpload', buffer, { filename: 'image.png' });
+      const response = await axios.post(
+          'https://catbox.moe/user/api.php',
+          form,
+          {
+              headers: form.getHeaders(),
+          }
+      );
+      const text = response.data;
+      if (!text.includes('catbox')) {
+          throw new Error('Upload failed');
+      }
+      return text.trim();
+  }
+  module.exports = async (context) => {
+      const { client, m, text } = context;
+      const fq = getFakeQuoted(m);
+      if (!text && !m.quoted && !(m.mtype === 'imageMessage' && m.body.includes('.remini'))) {
+          return m.reply(`╔═✦「 Maker-Bot 」✦═╗\n   ║  Mɪssɪɴɢ Iᴍᴀɢᴇ \n║  • \n║  • Give me an image you dumbass\n║  • Example: .remini https://image.com/trash.png\n║  • Or reply to an image\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`);
+      }
+      let imageUrl = text;
+      if ((!text || text === '.remini') && m.quoted && m.quoted.mtype === 'imageMessage') {
+          try {
+              const buffer = await client.downloadMediaMessage(m.quoted);
+              imageUrl = await uploadToCatbox(buffer);
+          } catch (uploadError) {
+              console.error(`Upload failed: ${uploadError.message}`);
+              return m.reply(`╔═✦「 Maker-Bot 」✦═╗\n   ║  Uᴘʟᴏᴀᴅ Fᴀɪʟᴇᴅ \n║  • \n║  • Can't upload your shitty image\n║  • Try again, idiot\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`);
+          }
+      }
+      if (m.mtype === 'imageMessage' && m.body.includes('.remini')) {
+          try {
+              const buffer = await client.downloadMediaMessage(m);
+              imageUrl = await uploadToCatbox(buffer);
+          } catch (uploadError) {
+              console.error(`Upload failed: ${uploadError.message}`);
+              return m.reply(`╔═✦「 Maker-Bot 」✦═╗\n   ║  Uᴘʟᴏᴀᴅ Fᴀɪʟᴇᴅ \n║  • \n║  • Can't upload your shitty image\n║  • Try again, idiot\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`);
+          }
+      }
+      if (!imageUrl || imageUrl === '.remini') {
+          return m.reply(`╔═✦「 Maker-Bot 」✦═╗\n   ║  Nᴏ Iᴍᴀɢᴇ \n║  • \n║  • No valid image, you clueless twat\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`);
+      }
+      try {
+          await client.sendMessage(m.chat, { react: { text: '⌛', key: m.key } });
+          const encodedUrl = encodeURIComponent(imageUrl);
+          const apiUrl = `https://api.deline.web.id/tools/hd?url=${encodedUrl}`;
+          const response = await axios.get(apiUrl, {
+              responseType: 'arraybuffer',
+              headers: {
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                  'Accept': 'image/*'
+              }
+          });
+          if (!response.data || response.data.length < 1000) {
+              throw new Error('API returned empty image');
+          }
+          await client.sendMessage(m.chat, { react: { text: '✅', key: m.key } });
+          await client.sendMessage(
+              m.chat,
+              {
+                  image: response.data,
+                  caption: `╔═✦「 Maker-Bot 」✦═╗\n   ║  Eɴʜᴀɴᴄᴇᴅ Iᴍᴀɢᴇ \n║  • \n║  • Your shitty image is now HD.\n║  • Still looks like garbage though.\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`
+              },
+              { quoted: fq }
+          );
+      } catch (error) {
+          console.error(`Remini error: ${error.message}`);
+          await client.sendMessage(m.chat, { react: { text: '❌', key: m.key } });
+          let errorMsg = 'Shit broke. Try again later.';
+          if (error.response?.status === 404) {
+              errorMsg = 'API not found. Maybe your image URL is trash.';
+          } else if (error.message.includes('timeout')) {
+              errorMsg = 'API timed out. Too busy fixing your ugly image.';
+          }
+          await m.reply(`╔═✦「 Maker-Bot 」✦═╗\n   ║  Fᴀɪʟᴇᴅ \n║  • \n║  • ${errorMsg}\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`);
+      }
+  };
