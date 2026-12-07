@@ -15,7 +15,7 @@ const { getFakeQuoted } = require('../../lib/fakeQuoted');
   .join('');
   };
   try {
-  const repoUrl = 'https://api.github.com/repos/MLILA17/Maker-Bot';
+  const repoUrl = 'https://api.github.com/repos/maker-8841/maker-bot';
   const response = await fetch(repoUrl);
   const repoData = await response.json();
   if (!response.ok) {
@@ -34,7 +34,7 @@ const { getFakeQuoted } = require('../../lib/fakeQuoted');
   const replyText = `╔═✦「 Maker-Bot 」✦═╗
   ║  Repository 
 ║  •   ├ Link:
-║  • htpps://github.com/MLILA17/Maker-Bot
+║  • htpps://github.com/maker-8841/maker-bot
 ║  •   ├ Stars : ${repoInfo.stars}
 ║  • Forks : ${repoInfo.forks}
 ║  • Created : ${createdDate}
@@ -55,7 +55,7 @@ const { getFakeQuoted } = require('../../lib/fakeQuoted');
         showAdAttribution: false,
         title: `${botname}`,
         body: `Don't fuck this up.`,
-        sourceUrl: `htpps://github.com/MLILA17/Maker-Bot`,
+        sourceUrl: `htpps://github.com/maker-8841/maker-bot`,
         mediaType: 1,
         renderLargerThumbnail: true
       }
