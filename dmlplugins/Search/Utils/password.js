@@ -1,0 +1,32 @@
+const { generateWAMessageFromContent, proto } = require('@whiskeysockets/baileys');
+    const { getFakeQuoted } = require('../../lib/fakeQuoted');
+    module.exports = {
+        name: 'password',
+        aliases: ['genpass', 'passgen', 'strongpass'],
+        description: 'Generate a strong random password',
+        run: async (context) => {
+            const { client, m, text } = context;
+            const fq = getFakeQuoted(m);
+            const len = Math.min(Math.max(parseInt(text || '16') || 16, 8), 64);
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
+            let pass = '';
+            for (let i = 0; i < len; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+            const resultText = `╔═✦「 Maker-Bot 」✦═╗\n   ║  Pᴀssᴡᴏʀᴅ Gᴇɴ \n║  • \n║  • 🔐 Length: ${len} chars\n║  • \n║  • ${pass}\n║  • \n║  • Save it. I won't regenerate it for you.\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`;
+            try {
+                const msg = await generateWAMessageFromContent(m.chat, proto.Message.fromObject({
+                    interactiveMessage: {
+                        body: { text: resultText },
+                        footer: { text: '' },
+                        nativeFlowMessage: {
+                            buttons: [{ name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: '📋 Copy Password', copy_code: pass }) }],
+                            messageParamsJson: ''
+                        }
+                    }
+                }), { quoted: fq, userJid: client.user.id });
+                await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
+            } catch {
+                await client.sendMessage(m.chat, { text: resultText }, { quoted: fq });
+            }
+        }
+    };
+    

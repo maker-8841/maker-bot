@@ -1,0 +1,58 @@
+const { getSettings, getGroupSettings, updateGroupSetting } = require('../../Database/config');
+  const ownerMiddleware = require('../../utils/botUtil/Ownermiddleware');
+  const { getFakeQuoted } = require('../../lib/fakeQuoted');
+  module.exports = async (context) => {
+    await ownerMiddleware(context, async () => {
+      const { client, m, args, prefix } = context;
+      const fq = getFakeQuoted(m);
+      const value = args[0]?.toLowerCase();
+      const jid = m.chat;
+      const formatStylishReply = (title, message) => {
+        return `╔═✦「 Maker-Bot 」✦═╗\n   ║  ${title} \n║  • \n║  • ${message}\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`;
+      };
+      if (!jid.endsWith('@g.us')) {
+        return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "Yo, dumbass, this command's for groups only. Get lost.") }, { quoted: fq });
+      }
+      try {
+        const settings = await getSettings();
+        if (!settings) {
+          return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "Database is fucked, no settings found. Fix it, loser.") }, { quoted: fq });
+        }
+        let groupSettings = await getGroupSettings(jid);
+        if (!groupSettings) {
+          return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "No group settings found. Database's acting up, try again.") }, { quoted: fq });
+        }
+        let isEnabled = groupSettings?.antiforeign === true;
+        const Myself = await client.decodeJid(client.user.id);
+        const groupMetadata = await client.groupMetadata(m.chat);
+        const userAdmins = groupMetadata.participants.filter(p => p.admin !== null).map(p => p.id);
+        const isBotAdmin = userAdmins.includes(Myself);
+        if (value === 'on' || value === 'off') {
+          if (!isBotAdmin) {
+            return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "Make me an admin first, you clown. Can't touch antiforeign without juice.") }, { quoted: fq });
+          }
+          const action = value === 'on';
+          if (isEnabled === action) {
+            return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", `Antiforeign's already ${value.toUpperCase()}, genius. Stop wasting my time.`) }, { quoted: fq });
+          }
+          await updateGroupSetting(jid, 'antiforeign', action);
+          await client.sendMessage(m.chat, { react: { text: '⚙️', key: m.key } });
+          return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", `Antiforeign's now ${value.toUpperCase()}. Foreigners better watch out or get yeeted!`) }, { quoted: fq });
+        }
+        const buttons = [
+          { buttonId: `${prefix}antiforeign on`, buttonText: { displayText: "ON" }, type: 1 },
+          { buttonId: `${prefix}antiforeign off`, buttonText: { displayText: "OFF" }, type: 1 },
+        ];
+        await client.sendMessage(m.chat, {
+          text: formatStylishReply("ANTIFOREIGN", `Antiforeign's ${isEnabled ? 'ON' : 'OFF'} in this group, dipshit. Pick a vibe!`),
+          buttons,
+          headerType: 1,
+          viewOnce: true,
+        }, { quoted: fq });
+      } catch (error) {
+        console.error('[Antiforeign] Error in command:', error);
+        await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "Shit broke, couldn't mess with antiforeign. Database or something's fucked. Try later.") }, { quoted: fq });
+      }
+    });
+  };
+  
