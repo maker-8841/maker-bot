@@ -1,7 +1,24 @@
 
-<p align="center">
-<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=22&pause=1000&color=00FF66&center=true&vCenter=true&width=700&lines=WhatsApp+Automation+by+MAKER;Created+by+MAKER;Welcome+to+MAKER-BOT;Smart+%E2%80%A2+Fast+%E2%80%A2+Reliable;Your+WhatsApp%2C+Your+Control!" />
+<div align="center">
+
+<h1 style="font-size:60px; color:#39FF14;">
+  MAKER-BOT
+</h1>
+
+<img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=900&size=32&duration=2500&pause=800&color=39FF14&center=true&vCenter=true&width=850&lines=SYSTEM+ONLINE;NEON+CYBER+TECHNOLOGY;WHATSAPP+AUTOMATION+BY+MAKER;SMART+%E2%80%A2+FAST+%E2%80%A2+POWERFUL;MAKER-BOT+IS+READY!" />
+
+<h2>⚡ SYSTEM STATUS: ACTIVE ⚡</h2>
+
+<p>
+  <b>ADVANCED WHATSAPP AUTOMATION</b>
 </p>
+
+<p>
+  CREATED BY MAKER | POWERED BY INNOVATION
+</p>
+
+</div>
+
 
 <p align="center">
 <img src="./MAKER-BOT-banner.png" width="100%">
