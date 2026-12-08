@@ -49,13 +49,20 @@ const {
   process.on("unhandledRejection", (reason) => {
     const msg = reason?.message || String(reason || '');
     // Baileys protocol noise — do not spam logs
-    if (/bad-request|rate-overlimit|not-authorized|forbidden|timed out|Timeout|Connection Closed|closed|ECONNRESET|socket hang up/i.test(msg)) {
+    if (/bad-request|rate-overlimit|not-authorized|forbidden|timed out|Timeout|Connection Closed|closed|ECONNRESET|socket hang up|No sessions|item-not-found|conflict/i.test(msg)) {
       return;
     }
     console.log('❌ [UNHANDLED REJECTION]:', msg);
   });
   process.on("uncaughtException", (error) => {
-    console.log('❌ [UNCAUGHT EXCEPTION]:', error?.message || String(error));
+    const msg = error?.message || String(error || '');
+    if (/bad-request|rate-overlimit|not-authorized|ECONNRESET|socket hang up/i.test(msg)) return;
+    console.log('❌ [UNCAUGHT EXCEPTION]:', msg);
+  });
+  // Baileys often rejects then attaches .catch on next tick → Node emits this warning
+  process.on("warning", (w) => {
+    if (w && w.name === "PromiseRejectionHandledWarning") return;
+    if (w && /ExperimentalWarning|DEP0/i.test(String(w))) return;
   });
   function invalidateSettingsCache() {
     try { invalidateSettings(); } catch (e) {}
@@ -279,12 +286,14 @@ const {
       storeWriteInterval = setInterval(() => { try { store.writeToFile("store.json"); } catch (e) {} }, 300000);
       if (autobio) {
         autobioInterval = setInterval(() => {
-          try {
-            const date = new Date();
-            const statusText = `${botname} is active 24/7 | ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })}`;
-            Promise.resolve(client.updateProfileStatus(statusText)).catch(() => {});
-          } catch (e) {}
-        }, 15 * 60 * 1000); // every 15 min — 60s causes WhatsApp bad-request rate limits
+          (async () => {
+            try {
+              const date = new Date();
+              const statusText = `${botname} is active 24/7 | ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })}`;
+              await client.updateProfileStatus(statusText);
+            } catch (e) {}
+          })();
+        }, 15 * 60 * 1000); // every 15 min — avoids WhatsApp rate limits
       }
       const processedCalls = new Set();
       processedCallsInterval = setInterval(() => { processedCalls.clear(); }, 10 * 60 * 1000);
@@ -367,14 +376,15 @@ const {
             if (isStealthOn) return;
             // Fire-and-forget read + presence (do not block command path)
             setImmediate(() => {
-              client.readMessages([mek.key]).catch(() => {});
-              if (remoteJid.endsWith('@s.whatsapp.net') && presence) {
+              (async () => {
+                try { await client.readMessages([mek.key]); } catch {}
+                if (!remoteJid.endsWith('@s.whatsapp.net') || !presence) return;
                 try {
-                  if (presence === 'typing') client.sendPresenceUpdate("composing", remoteJid).catch(() => {});
-                  else if (presence === 'recording') client.sendPresenceUpdate("recording", remoteJid).catch(() => {});
-                  else if (presence === 'online') client.sendPresenceUpdate("available", remoteJid).catch(() => {});
-                } catch (error) {}
-              }
+                  if (presence === 'typing') await client.sendPresenceUpdate("composing", remoteJid);
+                  else if (presence === 'recording') await client.sendPresenceUpdate("recording", remoteJid);
+                  else if (presence === 'online') await client.sendPresenceUpdate("available", remoteJid);
+                } catch {}
+              })();
             });
             if (!client.public && !mek.key.fromMe) return;
             if (mek.message?.listResponseMessage) {
@@ -520,7 +530,7 @@ const {
         }
         try { await connectionHandler(client, update, startDml); } catch (error) {}
       });
-      client.sendText = (jid, text, quoted = "", options) => client.sendMessage(jid, { text, ...options }, { quoted });
+      client.sendText = (jid, text, quoted = "", options) => client.sendMessage(jid, { text, ...options }, { quoted }).catch(() => null);
       client.downloadMediaMessage = async (message) => {
         let mime = (message.msg || message).mimetype || '';
         let messageType = message.mtype ? message.mtype.replace(/Message/gi, '') : mime.split('/')[0];
