@@ -1,26 +1,15 @@
 
 <div align="center">
 
-<h2>『 🔥 MAKER-BOT 🔥 』</h2>
+<h2>『 MAKER-BOT 』</h2>
 
-<p>◆ SYSTEM ONLINE ◆</p>
+<img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=700&size=17&duration=2200&pause=700&color=39FF14&center=true&vCenter=true&width=430&height=28&lines=◈+SYSTEM+ONLINE+◈;◆+SYSTEM+STATUS%3A+ACTIVE+◆" />
 
-<p>╔════════════════════════════╗</p>
+<img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=600&size=15&duration=2500&pause=800&color=00E5FF&center=true&vCenter=true&width=430&height=25&lines=WHATSAPP+AUTOMATION+BY+MAKER;SMART+%E2%80%A2+FAST+%E2%80%A2+POWERFUL" />
 
-<h3>◈ SYSTEM STATUS: ACTIVE ◈</h3>
-
-<p>◆ WHATSAPP AUTOMATION BY MAKER ◆</p>
-
-<h3>⚙ SMART • FAST • POWERFUL ⚙</h3>
-
-<p>╚════════════════════════════╝</p>
-
-<h3>🚀 THE FUTURE IS HERE 🚀</h3>
-
-<p><b>CREATED BY MAKER | POWERED BY INNOVATION</b></p>
+<img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=600&size=15&duration=2500&pause=900&color=B68AFF&center=true&vCenter=true&width=430&height=25&lines=THE+FUTURE+IS+HERE;POWERED+BY+INNOVATION" />
 
 </div>
-
 
 <p align="center">
 <img src="./MAKER-BOT-banner.png" width="100%">
