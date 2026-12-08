@@ -1,3 +1,8 @@
+
+<p align="center">
+<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=22&pause=1000&color=00FF66&center=true&vCenter=true&width=700&lines=WhatsApp+Automation+by+MAKER;Created+by+MAKER;Welcome+to+MAKER-BOT;Smart+%E2%80%A2+Fast+%E2%80%A2+Reliable;Your+WhatsApp%2C+Your+Control!" />
+</p>
+
 <p align="center">
 <img src="./MAKER-BOT-banner.png" width="100%">
 </p>
