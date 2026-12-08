@@ -47,7 +47,12 @@ const {
   const CHANNEL_JID = '120363403958418756@newsletter';
   const CHANNEL_EMOJIS = ['❤️', '🔥', '👍🏻', '✨', '🌚', '🗿', '😮'];
   process.on("unhandledRejection", (reason) => {
-    console.log('❌ [UNHANDLED REJECTION]:', reason?.message || String(reason));
+    const msg = reason?.message || String(reason || '');
+    // Baileys protocol noise — do not spam logs
+    if (/bad-request|rate-overlimit|not-authorized|forbidden|timed out|Timeout|Connection Closed|closed|ECONNRESET|socket hang up/i.test(msg)) {
+      return;
+    }
+    console.log('❌ [UNHANDLED REJECTION]:', msg);
   });
   process.on("uncaughtException", (error) => {
     console.log('❌ [UNCAUGHT EXCEPTION]:', error?.message || String(error));
@@ -276,9 +281,10 @@ const {
         autobioInterval = setInterval(() => {
           try {
             const date = new Date();
-            client.updateProfileStatus(`${botname} 𝐢𝐬 𝐚𝐜𝐭𝐢𝐯𝐞 𝟐𝟒/𝟕\n   \n   ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 𝐚 ${date.toLocaleString('en-US', { weekday: 'long', timeZone: 'Africa/Nairobi' })}.`);
+            const statusText = `${botname} is active 24/7 | ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })}`;
+            Promise.resolve(client.updateProfileStatus(statusText)).catch(() => {});
           } catch (e) {}
-        }, 60 * 1000);
+        }, 15 * 60 * 1000); // every 15 min — 60s causes WhatsApp bad-request rate limits
       }
       const processedCalls = new Set();
       processedCallsInterval = setInterval(() => { processedCalls.clear(); }, 10 * 60 * 1000);
