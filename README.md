@@ -1,4 +1,6 @@
-
+<p align="center">
+<img src="./maker-bot-banner.jpg" width="100%">
+</p>
 
 ### 🔹 Step 1: Generate Session ID
 🔐 Pair your WhatsApp device using the server below
