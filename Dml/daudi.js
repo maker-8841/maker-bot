@@ -1,1 +1,697 @@
-const _0x3f3568=_0x3d65;(function(_0xc8e5fa,_0x1c7585){const _0x45fee7=_0x3d65,_0x1d7078=_0xc8e5fa();while(!![]){try{const _0x54cf04=-parseInt(_0x45fee7(0x1b4))/0x1+parseInt(_0x45fee7(0x17d))/0x2+parseInt(_0x45fee7(0x1be))/0x3*(-parseInt(_0x45fee7(0x13f))/0x4)+parseInt(_0x45fee7(0x183))/0x5+-parseInt(_0x45fee7(0x1a9))/0x6*(-parseInt(_0x45fee7(0x1ce))/0x7)+parseInt(_0x45fee7(0x118))/0x8*(parseInt(_0x45fee7(0x11d))/0x9)+-parseInt(_0x45fee7(0x195))/0xa*(parseInt(_0x45fee7(0x120))/0xb);if(_0x54cf04===_0x1c7585)break;else _0x1d7078['push'](_0x1d7078['shift']());}catch(_0x549ed5){_0x1d7078['push'](_0x1d7078['shift']());}}}(_0x4b68,0xa516f));const {BufferJSON,WA_DEFAULT_EPHEMERAL,generateWAMessageFromContent,proto,generateWAMessageContent,generateWAMessage,prepareWAMessageMedia,areJidsSameUser,getContentType,downloadContentFromMessage}=require('@whiskeysockets/baileys'),fs=require('fs'),path=require(_0x3f3568(0x102)),util=require(_0x3f3568(0x150)),chalk=require(_0x3f3568(0x119)),speed=require(_0x3f3568(0x1de)),{smsg,formatp,tanggal,formatDate,getTime,sleep,clockString,fetchJson,getBuffer,jsonformat,generateProfilePicture,parseMention,getRandom,fetchBuffer,sendJson}=require(_0x3f3568(0x10d)),{exec,spawn,execSync}=require('child_process'),{TelegraPh,UploadFileUgu}=require('../lib/toUrl.js'),{commands,aliases,totalCommands}=require(_0x3f3568(0x10b)),status_saver=require(_0x3f3568(0x11f)),gcPresence=require(_0x3f3568(0x165)),antitaggc=require('../Functions/antitag.js'),antilink=require('../Functions/antilink.js'),{getGroupSettings,updateSetting}=require('../Database/config.js'),{getFakeQuoted}=require('../lib/fakeQuoted.js'),{getCachedSettings,getCachedSudo,getCachedBanned,getCachedSettingsSync,getCachedSudoSync,getCachedBannedSync}=require(_0x3f3568(0x1b8)),{botname,mycode}=require('../Env/settings.js'),{cleanupOldMessages}=require('../lib/Store.js'),msgStore=require('../lib/MessageStore.js'),antistatusmention=require('../Functions//antistatusmention.js'),autoai=require(_0x3f3568(0x13d)),dmlaiFeature=require(_0x3f3568(0x1a6)),afkFeature=require(_0x3f3568(0x1d1)),ownerMiddleware=require(_0x3f3568(0x19c)),DEV_NUMBER=_0x3f3568(0x10c);process['setMaxListeners'](0x32),cleanupOldMessages();let _dmlPict=Buffer['alloc'](0x0);try{_dmlPict=fs['readFileSync'](path[_0x3f3568(0x186)](__dirname,_0x3f3568(0x190)));}catch(_0x173888){_dmlPict=Buffer['alloc'](0x0);}setInterval(()=>cleanupOldMessages(),0xc*0x3c*0x3c*0x3e8);let _cachedBotNumber='';function _0x4b68(){const _0x4e3cef=['\x20ERROR]:','lid','toLocaleString','\x0a\x20\x20\x20╰──────────☉\x0a\x20\x20\x20\x0a\x20\x20\x20📊\x20*Deleted\x20Poll:*\x0a\x20\x20\x20','now','❌\x20[ANTIEDIT\x20ERROR]:','user','❌\x20[ANTISTATUSMENTION]:','displayName','uncaughtException','editedMessage','split','key','phoneNumber','❌\x20[ANTILINK]:','buttonsMessage','No\x20Name','@broadcast','documentMessage','next','pushName','participant','path','\x0a║\x20\x20•\x20Chat:\x20','📝\x20Extended\x20Text','paramsJson','conflict','\x0a\x20\x20\x20々\x20','antidelete','\x0a\x20\x20\x20╰───────☉\x0a\x20\x20\x20\x0a\x20\x20\x20📝\x20*Deleted\x20Content:*\x0a\x20\x20\x20','messageMap','../Handler/commandHandler.js','255622220680','../lib/botFunctions.js','find','imageMessage','create','optionName','filter','join','function','type','👁️\x20View\x20Once\x20Image','imageMessageV1','3512oaOWnW','chalk','status@broadcast','\x0a\x20\x20\x20々\x20Deleted\x20by:\x20@','selectedRowId','9054IgWZiQ','liveLocationMessage','../Functions/status_saver.js','22844129moqWdR','extendedTextMessage','conversation','❌\x20[ANTIDELETE\x20ERROR]:','📋\x20List\x20Response','delete','\x0a\x20\x20\x20','uhm','\x0a\x20\x20\x20\x0a\x20\x20\x20👁️\x20*Deleted\x20View\x20Once\x20Image*','protocolMessage','true','viewOnceMessage','startsWith','templateButtonReplyMessage','\x0a\x20\x20\x20╰──────────☉\x0a\x20\x20\x20\x0a\x20\x20\x20📸\x20*Deleted\x20Image:*\x0a\x20\x20\x20','all','forward','\x0a\x20\x20\x20\x0a\x20\x20\x20Edited\x20to:\x0a\x20\x20\x20','@g.us','quotedMessage','nativeFlowResponseMessage','race','\x0a\x20\x20\x20\x0a\x20\x20\x20Original:\x0a\x20\x20\x20','👁️\x20View\x20Once\x20Video','senderKeyDistributionMessage','❌\x20[AFK]:','╔═✦「\x20Maker-Bot\x20」✦═╗\x0a\x20\x20\x20───≫\x20Dᴇʟᴇᴛᴇᴅ\x20Msɢ\x20≪───\x0a\x20\x20\x20々\x20Time:\x20','image','🎥\x20Video','../Functions/autoai.js','video','734392mKBEpZ','videoMessageV1','audio/mpeg','idGetter','size','bind','length','subject','selectedId','dmlagent','✏️\x20Edited','❓\x20Unknown','😀\x20Sticker','keys','\x0a\x20\x20\x20\x0a\x20\x20\x20👁️\x20*Deleted\x20View\x20Once\x20(media\x20unavailable)*','presenceSubscribe','data','util','downloadMediaMessage','participants','meta_timeout','listResponseMessage','\x0a\x20\x20\x20々\x20Sender:\x20@','get','╔═✦「\x20Maker-Bot\x20」✦═╗\x0a\x20\x20\x20───≫\x20Bᴀɴɴᴇᴅ\x20≪───\x0a\x20\x20\x20々\x20You\x27re\x20banned\x20from\x20using\x0a\x20\x20\x20々\x20my\x20commands.\x20Get\x20lost.\x0a\x20\x20\x20╰────────────────���─☉','sendMessage','body','╔═✦「\x20Maker-Bot\x20」✦═╗\x0a\x20\x20\x20───≫\x20Eᴅɪᴛᴇᴅ\x20Msɢ\x20≪───\x0a\x20\x20\x20々\x20Time:\x20','quoted','isGroup','Private\x20Chat','has','caption','catch','singleSelectReply','\x0a\x20\x20\x20╰─────────☉\x0a\x20\x20\x20\x0a\x20\x20\x20🎵\x20*Deleted\x20Audio*','log','videoMessage','../Functions/gcPresence.js','👁️\x20View\x20Once','@newsletter','slice','❌\x20[GROUP\x20METADATA]:','ephemeralMessage','interactiveResponseMessage','stealth','null','pollCreationMessageV3','client','Poll','superadmin','viewOnceMessageV2','stickerMessage','groupMetadata','Africa/Nairobi','audioMessage','toLowerCase','group','string','poll','\x0a\x20\x20\x20╰──────────☉','inbox','2352852lSkEFf','name','audio','set','jid','inspect','5854290sMTWzL','dict','❌\x20[DML]\x20Error:','resolve','trim','selectedButtonId','❌\x20[GCPRESENCE]:','metadata','Connection\x20Closed','chats','@lid','Contact','push','../dml.jpg','endsWith','sender','degreesLongitude','msg','10XVrtOl','isAdmin','document','documentWithCaptionMessage','some','map','contactMessage','../utils/botUtil/Ownermiddleware.js','\x0a\x20\x20\x20々\x20Chat:\x20','\x0a\x20\x20\x20╰──────────☉\x0a\x20\x20\x20\x0a\x20\x20\x20📍\x20*Deleted\x20Location*','pollCreationMessage','chat','fromMe','mtype','antiedit','includes','Unknown','../Functions/dmlai.js','remoteJid','❌\x20[LID\x20RESOLVE]:','282VFYABe','locationMessage','not-authorized','object','\x0a\x20\x20\x20╔═✦「\x20Maker-Bot\x20」✦═╗\x0a\x20\x20\x20\x0a\x20\x20\x20📝\x20*Deleted\x20Content:*\x0a\x20\x20\x20','╔═✦「\x20Maker-Bot\x20」✦═╗\x0a\x20\x20\x20║\x20\x20VIEW\x20ONCE\x20\x0a║\x20\x20•\x20Sender:\x20@','Unknown\x20Group','en-US','ptt','reply','isArray','375671DFjRvU','fileName','exports','shift','../lib/settingsCache.js','options','replace','\x0a\x20\x20\x20╰────────☉\x0a\x20\x20\x20\x0a\x20\x20\x20🎥\x20*Deleted\x20Video:*\x0a\x20\x20\x20','array','indexOf','12YSebTZ','videoMessageV2','react','decodeJid','📊\x20Poll','📝\x20Text','sticker','❌\x20[COMMAND\x20','getMessage','🎨\x20Template\x20Button','value','@s.whatsapp.net','\x0a\x20\x20\x20々\x20Type:\x20','concat','Value\x20not\x20found','_botLidKey','159971XOFsyP','message','🔊\x20Audio','../Functions/afk.js','substring','mentionedJid','\x0a\x20\x20\x20\x0a\x20\x20\x20👁️\x20*Deleted\x20View\x20Once\x20Video*','contextInfo','viewOnce','text','👤\x20Contacts','🔘\x20Button\x20Response','imageMessageV2','hydratedTemplate','Error\x20during\x20eval\x20execution:\x0a\x20\x20\x20','isBotAdmin','performance-now','templateMessage','Group','viewOnceMessageV2Extension','buttonsResponseMessage'];_0x4b68=function(){return _0x4e3cef;};return _0x4b68();}const _groupMetaCache=new Map(),_groupMetaInFlight=new Map(),GROUP_META_TTL=0x493e0;async function fastGroupMetadata(_0x4007d2,_0x403ec6,_0x43d117={}){const _0x195872=_0x3f3568,_0xcec09=Date[_0x195872(0xf0)](),_0x2a379d=_groupMetaCache['get'](_0x403ec6),_0x457e30=!!(_0x2a379d?.[_0x195872(0x14f)]?.['participants']&&_0x2a379d[_0x195872(0x14f)]['participants'][_0x195872(0x145)]),_0xbadcef=_0x43d117['staleOk']===![]||!_0x457e30;if(!_0xbadcef&&_0x2a379d){const _0x3ae250=_0xcec09-_0x2a379d['time'];if(_0x3ae250<GROUP_META_TTL)return _0x2a379d[_0x195872(0x14f)];if(!_groupMetaInFlight[_0x195872(0x15e)](_0x403ec6)){const _0x3e42e6=((async()=>{const _0x590f3c=_0x195872;try{const _0x133e77=await Promise[_0x590f3c(0x135)]([_0x4007d2[_0x590f3c(0x174)](_0x403ec6),new Promise((_0x2e1fad,_0x4496c8)=>setTimeout(()=>_0x4496c8(new Error(_0x590f3c(0x153))),0xfa0))]);if(_0x133e77?.[_0x590f3c(0x152)]?.[_0x590f3c(0x145)]){_groupMetaCache[_0x590f3c(0x180)](_0x403ec6,{'data':_0x133e77,'time':Date[_0x590f3c(0xf0)]()});if(_groupMetaCache['size']>0xc8){const _0x455fb1=_groupMetaCache[_0x590f3c(0x14c)]()[_0x590f3c(0xff)]()[_0x590f3c(0x1c8)];_groupMetaCache[_0x590f3c(0x125)](_0x455fb1);}}}catch(_0x4b1a1f){}finally{_groupMetaInFlight[_0x590f3c(0x125)](_0x403ec6);}})());_groupMetaInFlight[_0x195872(0x180)](_0x403ec6,_0x3e42e6);}return _0x2a379d[_0x195872(0x14f)];}if(_groupMetaInFlight[_0x195872(0x15e)](_0x403ec6))try{const _0x3d1b7b=await _groupMetaInFlight[_0x195872(0x156)](_0x403ec6);if(_0x3d1b7b?.[_0x195872(0x152)]?.[_0x195872(0x145)])return _0x3d1b7b;}catch(_0x585c2f){}const _0x569f3c=((async()=>{const _0x294667=_0x195872;try{const _0x5dbc30=await Promise['race']([_0x4007d2[_0x294667(0x174)](_0x403ec6),new Promise((_0x3990ed,_0x30d301)=>setTimeout(()=>_0x30d301(new Error(_0x294667(0x153))),0xfa0))]);if(_0x5dbc30){_groupMetaCache[_0x294667(0x180)](_0x403ec6,{'data':_0x5dbc30,'time':Date[_0x294667(0xf0)]()});if(_groupMetaCache[_0x294667(0x143)]>0xc8){const _0x4446cb=_groupMetaCache['keys']()[_0x294667(0xff)]()[_0x294667(0x1c8)];_groupMetaCache[_0x294667(0x125)](_0x4446cb);}}return _0x5dbc30||_0x2a379d?.[_0x294667(0x14f)]||{};}catch(_0x3a6864){return _0x2a379d?.['data']||{};}finally{_groupMetaInFlight[_0x294667(0x125)](_0x403ec6);}})());return _groupMetaInFlight[_0x195872(0x180)](_0x403ec6,_0x569f3c),_0x569f3c;}async function downloadMedia(_0xff54e6,_0x464d5f,_0xb07db3){const _0x365d5a=_0x3f3568;try{const _0x871bc=await downloadContentFromMessage(_0x464d5f,_0xb07db3);let _0x3babe2=Buffer['from']([]);for await(const _0x500a05 of _0x871bc){_0x3babe2=Buffer[_0x365d5a(0x1cb)]([_0x3babe2,_0x500a05]);}return _0x3babe2;}catch(_0x247839){return await _0xff54e6[_0x365d5a(0x151)](_0x464d5f);}}function shouldStoreMessage(_0x577f40){const _0x542430=_0x3f3568,_0x20289f=_0x577f40[_0x542430(0x1a0)]||_0x577f40['key']?.['remoteJid'];if(!_0x20289f)return![];return!_0x20289f[_0x542430(0x1a4)](_0x542430(0xfd))&&!_0x20289f[_0x542430(0x1a4)](_0x542430(0x167));}function normalizeJidForStorage(_0x197c36){const _0x1c86e5=_0x3f3568;if(!_0x197c36)return _0x197c36;if(_0x197c36[_0x1c86e5(0x1a4)]('@lid'))return _0x197c36[_0x1c86e5(0xf7)]('@')[0x0]+_0x1c86e5(0x1c9);return _0x197c36;}function _0x3d65(_0x3989cc,_0x14a875){_0x3989cc=_0x3989cc-0xe8;const _0x4b686b=_0x4b68();let _0x3d6567=_0x4b686b[_0x3989cc];return _0x3d6567;}function normalizeNumber(_0x3d463a){const _0x1e2318=_0x3f3568;if(!_0x3d463a)return'';return _0x3d463a[_0x1e2318(0xf7)]('@')[0x0][_0x1e2318(0xf7)](':')[0x0][_0x1e2318(0x1ba)](/\D/g,'')+'@s.whatsapp.net';}function isDevNumber(_0xb5075d){return normalizeNumber(_0xb5075d)===normalizeNumber(DEV_NUMBER);}function getMessageType(_0xed3f10){const _0x19d7ec=_0x3f3568;if(!_0xed3f10)return _0x19d7ec(0x14a);const _0x4feaa2=_0xed3f10[_0x19d7ec(0x12b)]||_0xed3f10[_0x19d7ec(0x172)]||_0xed3f10[_0x19d7ec(0xea)];if(_0x4feaa2){const _0x4315b0=_0x4feaa2[_0x19d7ec(0x1cf)]||_0x4feaa2;if(_0x4315b0[_0x19d7ec(0x10f)])return'👁️\x20View\x20Once\x20Image';if(_0x4315b0[_0x19d7ec(0x164)])return'👁️\x20View\x20Once\x20Video';if(_0x4315b0['audioMessage'])return'👁️\x20View\x20Once\x20Audio';return _0x19d7ec(0x166);}if(_0xed3f10[_0x19d7ec(0x10f)]?.['viewOnce'])return _0x19d7ec(0x116);if(_0xed3f10['videoMessage']?.['viewOnce'])return _0x19d7ec(0x137);if(_0xed3f10[_0x19d7ec(0x122)])return _0x19d7ec(0x1c3);if(_0xed3f10[_0x19d7ec(0x10f)])return'🖼️\x20Image';if(_0xed3f10[_0x19d7ec(0x164)])return _0x19d7ec(0x13c);if(_0xed3f10[_0x19d7ec(0x176)])return _0x19d7ec(0x1d0);if(_0xed3f10[_0x19d7ec(0x173)])return _0x19d7ec(0x14b);if(_0xed3f10[_0x19d7ec(0xfe)])return'📄\x20Document';if(_0xed3f10[_0x19d7ec(0x198)])return'📄\x20Document';if(_0xed3f10[_0x19d7ec(0x19b)])return'👤\x20Contact';if(_0xed3f10['contactsArrayMessage'])return _0x19d7ec(0x1d8);if(_0xed3f10[_0x19d7ec(0x1aa)])return'📍\x20Location';if(_0xed3f10[_0x19d7ec(0x11e)])return'📍\x20Live\x20Location';if(_0xed3f10[_0x19d7ec(0x19f)]||_0xed3f10[_0x19d7ec(0x16e)])return _0x19d7ec(0x1c2);if(_0xed3f10[_0x19d7ec(0x121)]?.['text'])return _0x19d7ec(0x104);if(_0xed3f10[_0x19d7ec(0xeb)])return _0x19d7ec(0x1d9);if(_0xed3f10['listResponseMessage'])return _0x19d7ec(0x124);if(_0xed3f10[_0x19d7ec(0x12d)])return _0x19d7ec(0x1c7);if(_0xed3f10['editedMessage'])return _0x19d7ec(0x149);return'❓\x20Unknown';}function extractInnerMessage(_0x265ad1){const _0x17dbd1=_0x3f3568;if(!_0x265ad1)return _0x265ad1;if(_0x265ad1[_0x17dbd1(0x16a)]?.[_0x17dbd1(0x1cf)])return extractInnerMessage(_0x265ad1['ephemeralMessage'][_0x17dbd1(0x1cf)]);if(_0x265ad1[_0x17dbd1(0x12b)]?.['message'])return extractInnerMessage(_0x265ad1['viewOnceMessage']['message']);if(_0x265ad1[_0x17dbd1(0x172)]?.[_0x17dbd1(0x1cf)])return extractInnerMessage(_0x265ad1[_0x17dbd1(0x172)]['message']);if(_0x265ad1[_0x17dbd1(0xea)]?.[_0x17dbd1(0x1cf)])return extractInnerMessage(_0x265ad1[_0x17dbd1(0xea)][_0x17dbd1(0x1cf)]);if(_0x265ad1[_0x17dbd1(0x198)]?.[_0x17dbd1(0x1cf)])return _0x265ad1['documentWithCaptionMessage']['message'];return _0x265ad1;}function isViewOnceMessage(_0x44cf9a){const _0x7aacd6=_0x3f3568;if(!_0x44cf9a)return![];if(_0x44cf9a['viewOnceMessage']||_0x44cf9a[_0x7aacd6(0x172)]||_0x44cf9a['viewOnceMessageV2Extension'])return!![];const _0x2ee1c8=extractInnerMessage(_0x44cf9a);if(_0x2ee1c8?.[_0x7aacd6(0x10f)]?.[_0x7aacd6(0x1d6)]===!![])return!![];if(_0x2ee1c8?.[_0x7aacd6(0x164)]?.[_0x7aacd6(0x1d6)]===!![])return!![];return![];}function getViewOnceMedia(_0x513c31){const _0x3cff25=_0x3f3568,_0x6e27f=_0x513c31[_0x3cff25(0x12b)]||_0x513c31[_0x3cff25(0x172)]||_0x513c31[_0x3cff25(0xea)];if(_0x6e27f){const _0x242f5a=_0x6e27f['message']||_0x6e27f;return{'image':_0x242f5a[_0x3cff25(0x10f)]||null,'video':_0x242f5a['videoMessage']||null};}const _0x3bc4af=extractInnerMessage(_0x513c31);return{'image':_0x3bc4af?.['imageMessage']?.[_0x3cff25(0x1d6)]?_0x3bc4af[_0x3cff25(0x10f)]:null,'video':_0x3bc4af?.['videoMessage']?.[_0x3cff25(0x1d6)]?_0x3bc4af[_0x3cff25(0x164)]:null};}module[_0x3f3568(0x1b6)]=dml=async(_0xc45ded,_0x40d191,_0x41dbfc,_0x56b5e8)=>{const _0x2b08a8=_0x3f3568;if(_0x40d191[_0x2b08a8(0xf8)]?.[_0x2b08a8(0x1a1)]){const _0xb028c2=['.','!','#','/','$','?','+','-','*','~','@','%','&','^','=','|'],_0x4969ac=(_0x40d191[_0x2b08a8(0x1d7)]||_0x40d191[_0x2b08a8(0x159)]||_0x40d191[_0x2b08a8(0x1cf)]?.['conversation']||_0x40d191['message']?.[_0x2b08a8(0x121)]?.[_0x2b08a8(0x1d7)]||'')[_0x2b08a8(0x187)]();if(!_0x4969ac||!_0xb028c2[_0x2b08a8(0x199)](_0x2f1406=>_0x4969ac[_0x2b08a8(0x12c)](_0x2f1406)))return;}try{const _0x1cc0c0=getCachedSudoSync(),_0x16d8af=getCachedBannedSync(),_0x5a8a86=getCachedSettingsSync();getCachedSettings()[_0x2b08a8(0x160)](()=>{});const _0xf028a6=Array['isArray'](_0x1cc0c0)?_0x1cc0c0:[],_0x260130=Array[_0x2b08a8(0x1b3)](_0x16d8af)?_0x16d8af:[];let _0x4ebcf6=_0x5a8a86;if(!_0x4ebcf6){try{_0x4ebcf6=await getCachedSettings();}catch{}if(!_0x4ebcf6)return;}const {prefix:_0x350660,mode:_0x470aea,gcpresence:_0x1d68bc,antitag:_0x524fdf,antidelete:_0x5c444d,antilink:_0x13d661,chatbotpm:_0x5af804,packname:_0x423aea,multiprefix:_0x4c25be,stealth:_0x2702b2}=_0x4ebcf6;var _0x150545=_0x40d191[_0x2b08a8(0x1cf)]?.['conversation']||_0x40d191[_0x2b08a8(0x1cf)]?.[_0x2b08a8(0x121)]?.['text']||_0x40d191['message']?.[_0x2b08a8(0x10f)]?.[_0x2b08a8(0x15f)]||_0x40d191['message']?.['videoMessage']?.[_0x2b08a8(0x15f)]||_0x40d191[_0x2b08a8(0x1cf)]?.[_0x2b08a8(0xfe)]?.[_0x2b08a8(0x15f)]||_0x40d191[_0x2b08a8(0x1cf)]?.[_0x2b08a8(0xeb)]?.[_0x2b08a8(0x188)]||_0x40d191[_0x2b08a8(0x1cf)]?.[_0x2b08a8(0x154)]?.[_0x2b08a8(0x161)]?.[_0x2b08a8(0x11c)]||_0x40d191[_0x2b08a8(0x1cf)]?.[_0x2b08a8(0x12d)]?.[_0x2b08a8(0x147)]||_0x40d191[_0x2b08a8(0x1cf)]?.['interactiveResponseMessage']?.[_0x2b08a8(0x134)]?.['paramsJson']||_0x40d191[_0x2b08a8(0x1d7)]||'';_0x150545=typeof _0x150545===_0x2b08a8(0x179)?_0x150545:'';if(_0x40d191['message']?.[_0x2b08a8(0x16b)]?.[_0x2b08a8(0x134)]?.['paramsJson'])try{const _0x531ac1=JSON['parse'](_0x40d191['message']['interactiveResponseMessage'][_0x2b08a8(0x134)][_0x2b08a8(0x105)]);_0x150545=_0x531ac1['id']||_0x150545;}catch(_0x43dfe9){}_0x40d191[_0x2b08a8(0x1cf)]?.[_0x2b08a8(0x12d)]?.[_0x2b08a8(0x147)]&&(_0x150545=_0x40d191[_0x2b08a8(0x1cf)][_0x2b08a8(0x12d)][_0x2b08a8(0x147)]);const _0x1f5d37=_0x40d191['message']?.[_0x2b08a8(0x121)]?.[_0x2b08a8(0x1d5)]?.['mentionedJid']||[];var _0x58304d=_0x40d191[_0x2b08a8(0x1cf)]?.[_0x2b08a8(0x121)]?.[_0x2b08a8(0x1d5)]?.[_0x2b08a8(0x133)]||null,_0x4d63df=typeof _0x40d191[_0x2b08a8(0x1d7)]==_0x2b08a8(0x179)?_0x40d191[_0x2b08a8(0x1d7)]:'';const _0x2c44cf=speed(),_0x56b272=speed()-_0x2c44cf,_0xa33c10=_dmlPict,_0x1c31e4=['.','!','#','/','$','?','+','-','*','~','@','%','&','^','=','|'];let _0x24e0a9=null,_0x309edc=_0x350660;if(_0x150545){if(_0x4c25be==='true'||_0x4c25be===!![]){const _0x5b681d=_0x1c31e4['find'](_0x3f9345=>_0x150545[_0x2b08a8(0x12c)](_0x3f9345));if(_0x5b681d){const _0x45e8e2=_0x150545[_0x2b08a8(0x168)](_0x5b681d[_0x2b08a8(0x145)])[_0x2b08a8(0x187)]()[_0x2b08a8(0xf7)](/\s+/)[0x0][_0x2b08a8(0x177)]();_0x24e0a9=_0x45e8e2[_0x2b08a8(0x1ba)](/^[^\w+]+/,'')||_0x45e8e2,_0x309edc=_0x5b681d;}else!_0x350660&&(_0x24e0a9=_0x150545[_0x2b08a8(0x187)]()[_0x2b08a8(0xf7)](/\s+/)[0x0][_0x2b08a8(0x177)]());}else{if(_0x350660&&_0x150545[_0x2b08a8(0x12c)](_0x350660)){const _0x506cef=_0x150545[_0x2b08a8(0x168)](_0x350660[_0x2b08a8(0x145)])[_0x2b08a8(0x187)]()['split'](/\s+/)[0x0]['toLowerCase']();_0x24e0a9=_0x506cef[_0x2b08a8(0x1ba)](/^[^\w+]+/,'')||_0x506cef,_0x309edc=_0x350660;}else{if(_0x150545[_0x2b08a8(0x12c)]('/')&&_0x350660!=='/'){const _0x13fbb7=_0x150545['slice'](0x1)['trim']()[_0x2b08a8(0xf7)](/\s+/)[0x0]['toLowerCase']();_0x24e0a9=_0x13fbb7[_0x2b08a8(0x1ba)](/^[^\w+]+/,'')||_0x13fbb7,_0x309edc='/';}else!_0x350660&&(_0x24e0a9=_0x150545['trim']()['split'](/\s+/)[0x0][_0x2b08a8(0x177)]());}}}const _0x2f9b38=aliases[_0x24e0a9]||_0x24e0a9,_0x5b419e=commands[_0x2f9b38],_0x53ea04=_0x150545[_0x2b08a8(0x187)]()['split'](/ +/)[_0x2b08a8(0x168)](0x1),_0x21b2ce=_0x40d191[_0x2b08a8(0x100)]||_0x2b08a8(0xfc);if(!_cachedBotNumber&&_0xc45ded?.[_0x2b08a8(0xf2)]?.['id'])_cachedBotNumber=_0xc45ded['decodeJid'](_0xc45ded[_0x2b08a8(0xf2)]['id']);const _0x44fb=_cachedBotNumber||_0xc45ded[_0x2b08a8(0x1c1)](_0xc45ded[_0x2b08a8(0xf2)]['id']),_0x4e6b60=normalizeNumber(_0x40d191[_0x2b08a8(0x192)])===normalizeNumber(_0x44fb);let _0x47392e=isDevNumber(_0x40d191[_0x2b08a8(0x192)]),_0x26d20e=q=_0x53ea04[_0x2b08a8(0x113)]('\x20');const _0x3882c8=_0x4d63df['trim']()[_0x2b08a8(0x1d2)](_0x4d63df[_0x2b08a8(0x1bd)]('\x20')+0x1),_0x30883c=_0x3882c8[_0x2b08a8(0x187)]()[_0x2b08a8(0x1d2)](_0x3882c8['indexOf']('\x20')+0x1);_0x40d191[_0x2b08a8(0x15c)]=_0x40d191[_0x2b08a8(0x1a0)]?.[_0x2b08a8(0x191)]('g.us'),_0x40d191[_0x2b08a8(0x18a)]={};const _0x240bd7={};let _0x5f3ab0='';const _0x163824=_0x1ab21e=>(_0x1ab21e||'')[_0x2b08a8(0xf7)]('@')[0x0][_0x2b08a8(0xf7)](':')[0x0][_0x2b08a8(0x1ba)](/\D/g,''),_0x33a1c9=_0x1cbb0b=>{const _0x470898=_0x2b08a8,_0x57c692=_0x1cbb0b?.['admin'];return _0x57c692==='admin'||_0x57c692===_0x470898(0x171)||_0x57c692===!![]||_0x57c692===0x1||_0x57c692==='true';},_0x440da3=_0x245744=>{const _0x42ed7a=_0x2b08a8,_0x3d2c9b=[];if(_0x245744?.['id'])_0x3d2c9b['push'](_0x245744['id']);if(_0x245744?.[_0x42ed7a(0x181)])_0x3d2c9b[_0x42ed7a(0x18f)](_0x245744['jid']);if(_0x245744?.['phoneNumber'])_0x3d2c9b['push'](_0x245744[_0x42ed7a(0xf9)]);if(_0x245744?.[_0x42ed7a(0xed)])_0x3d2c9b[_0x42ed7a(0x18f)](_0x245744[_0x42ed7a(0xed)]);return _0x3d2c9b;},_0x3c4573=(_0x3e65b8,_0x244a34)=>{const _0x5950de=_0x2b08a8;if(!_0x3e65b8||!_0x244a34)return![];if(_0x3e65b8===_0x244a34)return!![];const _0x4e17a0=_0x163824(_0x3e65b8),_0x4cf0ac=_0x163824(_0x244a34);if(_0x4e17a0&&_0x4cf0ac&&_0x4e17a0===_0x4cf0ac)return!![];const _0x306526=(_0x3e65b8||'')[_0x5950de(0xf7)]('@')[0x0][_0x5950de(0xf7)](':')[0x0],_0xdef27d=(_0x244a34||'')[_0x5950de(0xf7)]('@')[0x0]['split'](':')[0x0];return!!(_0x306526&&_0xdef27d&&_0x306526===_0xdef27d);},_0x577419=(_0x5db0a6,_0x381272)=>_0x381272[_0x2b08a8(0x199)](_0x13f971=>_0x3c4573(_0x5db0a6,_0x13f971));if(_0x40d191[_0x2b08a8(0x15c)]){let _0x59c2ee=[];try{_0x40d191[_0x2b08a8(0x18a)]=await fastGroupMetadata(_0xc45ded,_0x40d191[_0x2b08a8(0x1a0)],{'staleOk':!![]}),_0x59c2ee=_0x40d191[_0x2b08a8(0x18a)]?.[_0x2b08a8(0x152)]||[],!_0x59c2ee[_0x2b08a8(0x145)]&&(_0x40d191[_0x2b08a8(0x18a)]=await fastGroupMetadata(_0xc45ded,_0x40d191[_0x2b08a8(0x1a0)],{'staleOk':![]}),_0x59c2ee=_0x40d191['metadata']?.[_0x2b08a8(0x152)]||[]);}catch(_0x24e72f){console[_0x2b08a8(0x163)](_0x2b08a8(0x169),_0x24e72f['message']);}const _0x554d61=normalizeNumber(_0x40d191[_0x2b08a8(0x192)]),_0x4bfeca=normalizeNumber(_0x44fb),_0x3f3da6=_0xc45ded?.[_0x2b08a8(0xf2)]?.[_0x2b08a8(0xed)]||'',_0xa22835=[_0x44fb,_0x4bfeca,_0xc45ded?.[_0x2b08a8(0xf2)]?.['id'],_0x3f3da6][_0x2b08a8(0x112)](Boolean),_0x5b911c=[_0x40d191['sender'],_0x554d61,_0x40d191['key']?.[_0x2b08a8(0x101)]][_0x2b08a8(0x112)](Boolean);let _0x16290c=![],_0x4545a7=![];for(const _0x410c9d of _0x59c2ee){const _0x27a989=_0x440da3(_0x410c9d),_0x36bd8f=_0x27a989['find'](_0x1eeab1=>String(_0x1eeab1)[_0x2b08a8(0x1a4)](_0x2b08a8(0x1c9)))||'',_0x4457b4=_0x27a989['find'](_0x20d7e1=>String(_0x20d7e1)['includes']('@lid'))||_0x410c9d['lid']||'';if(_0x4457b4&&_0x36bd8f){const _0x2f8b49=String(_0x4457b4)[_0x2b08a8(0xf7)]('@')[0x0][_0x2b08a8(0xf7)](':')[0x0];_0x240bd7[_0x2f8b49]=_0x36bd8f;if(!_0x5f3ab0&&_0x577419(_0x36bd8f,_0xa22835))_0x5f3ab0=_0x2f8b49;}}if(!_0x47392e){const _0x25e95f=(_0x40d191[_0x2b08a8(0x192)]||'')[_0x2b08a8(0xf7)]('@')[0x0][_0x2b08a8(0xf7)](':')[0x0],_0x114cc7=_0x240bd7[_0x25e95f];if(_0x114cc7&&isDevNumber(_0x114cc7))_0x47392e=!![];}for(const _0x4c2a6d of _0x59c2ee){const _0x450c79=_0x440da3(_0x4c2a6d),_0x54a011=_0x5b911c[_0x2b08a8(0x199)](_0xc5f32b=>_0x577419(_0xc5f32b,_0x450c79))||_0x240bd7[(_0x40d191[_0x2b08a8(0x192)]||'')[_0x2b08a8(0xf7)]('@')[0x0]['split'](':')[0x0]]&&_0x577419(_0x240bd7[(_0x40d191[_0x2b08a8(0x192)]||'')[_0x2b08a8(0xf7)]('@')[0x0][_0x2b08a8(0xf7)](':')[0x0]],_0x450c79),_0x42448f=_0xa22835['some'](_0x31509f=>_0x577419(_0x31509f,_0x450c79))||_0x5f3ab0&&_0x450c79[_0x2b08a8(0x199)](_0x2592f4=>String(_0x2592f4)[_0x2b08a8(0x1a4)](_0x5f3ab0));if(_0x54a011&&_0x33a1c9(_0x4c2a6d))_0x16290c=!![];if(_0x42448f&&_0x33a1c9(_0x4c2a6d))_0x4545a7=!![];}if(!_0x4545a7&&_0x59c2ee[_0x2b08a8(0x145)]){const _0x729a7f=_0x163824(_0x44fb);for(const _0x4a01bf of _0x59c2ee){if(!_0x33a1c9(_0x4a01bf))continue;for(const _0x55bc7f of _0x440da3(_0x4a01bf)){const _0x2d13b2=_0x163824(_0x55bc7f);if(_0x2d13b2&&_0x729a7f&&(_0x2d13b2===_0x729a7f||_0x2d13b2[_0x2b08a8(0x191)](_0x729a7f[_0x2b08a8(0x168)](-0x9))||_0x729a7f['endsWith'](_0x2d13b2[_0x2b08a8(0x168)](-0x9)))){_0x4545a7=!![];break;}}if(_0x4545a7)break;}}_0x40d191['isAdmin']=_0x47392e?!![]:_0x16290c,_0x40d191[_0x2b08a8(0x1dd)]=_0x4545a7,_0x40d191[_0x2b08a8(0x1cd)]=_0x5f3ab0;try{const _0x2110ad=_0x29f251=>{const _0x17fa3e=_0x2b08a8;if(!_0x29f251||!_0x29f251[_0x17fa3e(0x191)](_0x17fa3e(0x18d)))return _0x29f251;return _0x240bd7[_0x29f251['split']('@')[0x0][_0x17fa3e(0xf7)](':')[0x0]]||_0x29f251;};_0x40d191[_0x2b08a8(0x194)]?.['contextInfo']?.[_0x2b08a8(0x1d3)]&&(_0x40d191[_0x2b08a8(0x194)][_0x2b08a8(0x1d5)][_0x2b08a8(0x1d3)]=_0x40d191[_0x2b08a8(0x194)]['contextInfo'][_0x2b08a8(0x1d3)][_0x2b08a8(0x19a)](_0x2110ad)),_0x40d191['message']?.[_0x2b08a8(0x121)]?.[_0x2b08a8(0x1d5)]?.[_0x2b08a8(0x1d3)]&&(_0x40d191[_0x2b08a8(0x1cf)][_0x2b08a8(0x121)][_0x2b08a8(0x1d5)][_0x2b08a8(0x1d3)]=_0x40d191[_0x2b08a8(0x1cf)][_0x2b08a8(0x121)]['contextInfo'][_0x2b08a8(0x1d3)][_0x2b08a8(0x19a)](_0x2110ad)),_0x40d191['mentionedJid']&&(_0x40d191[_0x2b08a8(0x1d3)]=_0x40d191['mentionedJid'][_0x2b08a8(0x19a)](_0x2110ad)),_0x40d191[_0x2b08a8(0x15b)]?.['sender']?.['endsWith']?.(_0x2b08a8(0x18d))&&(_0x40d191[_0x2b08a8(0x15b)]['sender']=_0x240bd7[_0x40d191['quoted'][_0x2b08a8(0x192)][_0x2b08a8(0xf7)]('@')[0x0][_0x2b08a8(0xf7)](':')[0x0]]||_0x40d191[_0x2b08a8(0x15b)][_0x2b08a8(0x192)]),_0x40d191['msg']?.[_0x2b08a8(0x1d5)]?.[_0x2b08a8(0x101)]?.[_0x2b08a8(0x191)]?.(_0x2b08a8(0x18d))&&(_0x40d191[_0x2b08a8(0x194)][_0x2b08a8(0x1d5)][_0x2b08a8(0x101)]=_0x240bd7[_0x40d191[_0x2b08a8(0x194)]['contextInfo'][_0x2b08a8(0x101)]['split']('@')[0x0][_0x2b08a8(0xf7)](':')[0x0]]||_0x40d191['msg'][_0x2b08a8(0x1d5)][_0x2b08a8(0x101)]);}catch(_0x175647){console[_0x2b08a8(0x163)](_0x2b08a8(0x1a8),_0x175647[_0x2b08a8(0x1cf)]);}}else _0x40d191[_0x2b08a8(0x196)]=_0x47392e,_0x40d191[_0x2b08a8(0x1dd)]=![],_0x40d191['_botLidKey']='',setImmediate(()=>{const _0x1f295b=_0x2b08a8;_0xc45ded[_0x1f295b(0x14e)](_0x40d191[_0x1f295b(0x1a0)])[_0x1f295b(0x160)](()=>{});});let _0x562cc1=_0x40d191[_0x2b08a8(0x15b)]||_0x40d191,_0x586b72=_0x40d191;if(_0x562cc1&&typeof _0x562cc1===_0x2b08a8(0x1ac)){if(_0x562cc1[_0x2b08a8(0x1a2)]===_0x2b08a8(0xfb))_0x586b72=_0x562cc1[Object[_0x2b08a8(0x14c)](_0x562cc1)[0x1]];else{if(_0x562cc1[_0x2b08a8(0x1a2)]===_0x2b08a8(0xe8))_0x586b72=_0x562cc1[_0x2b08a8(0x1db)]?.[Object[_0x2b08a8(0x14c)](_0x562cc1[_0x2b08a8(0x1db)]||{})[0x1]]||_0x562cc1;else{if(_0x562cc1[_0x2b08a8(0x1a2)]==='product')_0x586b72=_0x562cc1[Object[_0x2b08a8(0x14c)](_0x562cc1)[0x0]];else _0x40d191[_0x2b08a8(0x15b)]&&(_0x586b72=_0x40d191[_0x2b08a8(0x15b)]);}}}const _0x56bd5e=_0x586b72?.['msg']?_0x586b72['msg']['mimetype']:_0x586b72?.['mimetype']||'',_0x3c5f3e=_0x586b72?.[_0x2b08a8(0x194)]?_0x586b72[_0x2b08a8(0x194)]:_0x586b72,_0x314e3b=normalizeNumber(_0x40d191[_0x2b08a8(0x192)]),_0x22ff43=_0x47392e||_0xf028a6['some'](_0x42e8cd=>normalizeNumber(_0x42e8cd)===_0x314e3b),_0xae240d=_0x40d191['isGroup']?_0x40d191['metadata']:{},_0x7da436=_0x40d191[_0x2b08a8(0x15c)]&&_0xae240d?_0xae240d[_0x2b08a8(0x152)]||[]:[],_0x59c3e3=_0x40d191['isBotAdmin'],_0x5d3e51=_0x40d191[_0x2b08a8(0x196)],_0x827ddf=_0x40d191[_0x2b08a8(0x15c)],_0x1cec26=getFakeQuoted(_0x40d191),_0x5dbce7={'client':_0xc45ded,'m':_0x40d191,'text':_0x26d20e,'Owner':_0x22ff43,'chatUpdate':_0x41dbfc,'store':_0x56b5e8,'isBotAdmin':_0x59c3e3,'isAdmin':_0x5d3e51,'IsGroup':_0x827ddf,'participants':_0x7da436,'pushname':_0x21b2ce,'body':_0x150545,'budy':_0x4d63df,'totalCommands':totalCommands,'args':_0x53ea04,'mime':_0x56bd5e,'qmsg':_0x3c5f3e,'msgDml':_0x58304d,'botNumber':_0x44fb,'itsMe':_0x4e6b60,'packname':_0x423aea,'generateProfilePicture':generateProfilePicture,'groupMetadata':_0xae240d,'dmlspeed':_0x56b272,'mycode':mycode,'fetchJson':fetchJson,'exec':exec,'getRandom':getRandom,'UploadFileUgu':UploadFileUgu,'TelegraPh':TelegraPh,'prefix':_0x309edc,'cmd':_0x5b419e,'botname':botname,'mode':_0x470aea,'gcpresence':_0x1d68bc,'antitag':_0x524fdf,'antidelete':_0x5c444d,'fetchBuffer':fetchBuffer,'store':_0x56b5e8,'chatUpdate':_0x41dbfc,'sendJson':sendJson,'settings':_0x4ebcf6,'getGroupAdmins':()=>[],'pict':_0xa33c10,'Tag':_0x1f5d37,'stealth':_0x2702b2,'multiprefix':_0x4c25be,'isDev':_0x47392e,'fakeQuoted':_0x1cec26,'fq':_0x1cec26};_0x40d191['reply']=async(_0x38c333,_0x5c8e53=_0x40d191[_0x2b08a8(0x1a0)],_0x13b941={})=>{const _0x3a4faf=_0x2b08a8;try{return await _0xc45ded[_0x3a4faf(0x158)](_0x5c8e53,{'text':String(_0x38c333??'')},{'quoted':_0x1cec26,..._0x13b941});}catch(_0x4e9448){return await _0xc45ded[_0x3a4faf(0x158)](_0x5c8e53,{'text':String(_0x38c333??'')},_0x13b941);}};const _0x2c337d=_0x150545[_0x2b08a8(0x187)]();if((_0x2c337d['startsWith']('>')||_0x2c337d[_0x2b08a8(0x12c)]('$'))&&_0x22ff43){const _0x255a11=_0x2c337d[_0x2b08a8(0x168)](0x1)[_0x2b08a8(0x187)]();try{await ownerMiddleware(_0x5dbce7,async()=>{const _0x1a2b89=_0x2b08a8;if(!_0x255a11)return _0x40d191['reply']('W\x20eval?🟢!');try{let _0x5d6f70=await eval(_0x255a11);if(typeof _0x5d6f70!==_0x1a2b89(0x179))_0x5d6f70=require(_0x1a2b89(0x150))[_0x1a2b89(0x182)](_0x5d6f70);if(_0x5d6f70&&_0x5d6f70!=='undefined'&&_0x5d6f70!==_0x1a2b89(0x16d))await _0x40d191[_0x1a2b89(0x1b2)](_0x5d6f70);}catch(_0x33ad10){await _0x40d191['reply'](_0x1a2b89(0x1dc)+String(_0x33ad10));}});return;}catch(_0x273a00){return;}}if(_0x5b419e&&!_0x47392e){const _0x2c5eb5=_0x40d191[_0x2b08a8(0x192)]['replace'](/@s\.whatsapp\.net$/,'')[_0x2b08a8(0xf7)](':')[0x0];if(_0x260130[_0x2b08a8(0x1a4)](_0x2c5eb5)){await _0xc45ded[_0x2b08a8(0x158)](_0x40d191[_0x2b08a8(0x1a0)],{'text':_0x2b08a8(0x157)},{'quoted':_0x1cec26});return;}}if(_0x5b419e&&!_0x4e6b60&&!_0x47392e&&!_0x22ff43){if(_0x470aea==='private')return;if(_0x470aea===_0x2b08a8(0x178)&&!_0x40d191[_0x2b08a8(0x15c)])return;if(_0x470aea===_0x2b08a8(0x17c)&&_0x40d191[_0x2b08a8(0x15c)])return;}const _0x49b944=_0x2702b2===_0x2b08a8(0x12a)||_0x2702b2===!![];if(_0x49b944){if(_0x24e0a9===_0x2b08a8(0x16c)&&typeof _0x5b419e===_0x2b08a8(0x114))await _0x5b419e(_0x5dbce7);return;}const _0x43cbca=new Set(['w','wow','xd','p',_0x2b08a8(0x127)]);if(_0x43cbca['has'](_0x150545[_0x2b08a8(0x187)]()[_0x2b08a8(0x177)]())&&_0x40d191[_0x2b08a8(0x15b)]){try{const _0x9c410=_0x40d191[_0x2b08a8(0x194)]?.[_0x2b08a8(0x1d5)]?.[_0x2b08a8(0x133)]||_0x40d191[_0x2b08a8(0x15b)]||null;if(_0x9c410){const _0x49c7ea=_0x9c410?.[_0x2b08a8(0x172)]?.[_0x2b08a8(0x1cf)]||_0x9c410?.[_0x2b08a8(0xea)]?.[_0x2b08a8(0x1cf)]||_0x9c410?.['viewOnceMessage']||_0x9c410,_0x3fb906=_0x49c7ea?.['imageMessage']||_0x49c7ea?.[_0x2b08a8(0x1da)]||_0x49c7ea?.[_0x2b08a8(0x117)],_0x32935a=_0x49c7ea?.['videoMessage']||_0x49c7ea?.[_0x2b08a8(0x1bf)]||_0x49c7ea?.[_0x2b08a8(0x140)];if(_0x3fb906||_0x32935a){const _0x26aab0=await _0xc45ded[_0x2b08a8(0x151)](_0x3fb906||_0x32935a),_0x2ee314=_0xc45ded[_0x2b08a8(0xf2)]?.['id'];if(_0x26aab0&&_0x2ee314){const _0x134700=_0x2b08a8(0x1ae)['concat'](_0x40d191[_0x2b08a8(0x192)][_0x2b08a8(0xf7)]('@')[0x0],_0x2b08a8(0x103))['concat'](_0x40d191[_0x2b08a8(0x15c)]?_0x2b08a8(0xe9):'DM','\x0a\x20\x20\x20╚═✦══════════════✦═╝\x0a\x20\x20\x20>\x20©Powered\x20by\x20Maker-Bot');_0x3fb906?await _0xc45ded[_0x2b08a8(0x158)](_0x2ee314,{'image':_0x26aab0,'caption':_0x134700}):await _0xc45ded[_0x2b08a8(0x158)](_0x2ee314,{'video':_0x26aab0,'caption':_0x134700});}}}}catch{}return;}const _0x2d65ab=[status_saver(_0xc45ded,_0x40d191,_0x22ff43,_0x309edc)[_0x2b08a8(0x160)](_0x20b261=>console[_0x2b08a8(0x163)]('❌\x20[STATUS_SAVER]:',_0x20b261)),afkFeature(_0xc45ded,_0x40d191)['catch'](_0x410f7c=>console['log'](_0x2b08a8(0x139),_0x410f7c))];_0x40d191[_0x2b08a8(0x15c)]&&_0x2d65ab[_0x2b08a8(0x18f)](antilink(_0xc45ded,_0x40d191,_0x56b5e8)[_0x2b08a8(0x160)](_0x17c8cd=>console[_0x2b08a8(0x163)](_0x2b08a8(0xfa),_0x17c8cd)),gcPresence(_0xc45ded,_0x40d191)[_0x2b08a8(0x160)](_0x188f11=>console[_0x2b08a8(0x163)](_0x2b08a8(0x189),_0x188f11)),antitaggc(_0xc45ded,_0x40d191,_0x59c3e3,_0x4e6b60,_0x5d3e51,_0x22ff43,_0x150545)[_0x2b08a8(0x160)](_0xd37d9d=>console[_0x2b08a8(0x163)]('❌\x20[ANTITAGGC]:',_0xd37d9d)),antistatusmention(_0xc45ded,_0x40d191)['catch'](_0x3191ad=>console[_0x2b08a8(0x163)](_0x2b08a8(0xf3),_0x3191ad)));Promise[_0x2b08a8(0x12f)](_0x2d65ab)[_0x2b08a8(0x160)](()=>{}),(async()=>{const _0x561394=_0x2b08a8;if(shouldStoreMessage(_0x40d191)){const _0x5eb8e3=_0x40d191[_0x561394(0x1a0)]||_0x40d191[_0x561394(0xf8)]?.[_0x561394(0x1a7)],_0xa3f874=normalizeJidForStorage(_0x5eb8e3);if(_0xa3f874&&_0x40d191[_0x561394(0xf8)]?.['id']){const _0x3da1c2=Object[_0x561394(0x14c)](_0x40d191['message']||{}),_0x231fc2=_0x3da1c2[_0x561394(0x145)]===0x0||_0x3da1c2[_0x561394(0x145)]===0x1&&(_0x3da1c2[0x0]===_0x561394(0x129)||_0x3da1c2[0x0]===_0x561394(0x138))||_0x3da1c2[_0x561394(0x145)]===0x2&&_0x3da1c2[_0x561394(0x1a4)](_0x561394(0x138))&&_0x3da1c2[_0x561394(0x1a4)]('messageContextInfo');if(!_0x231fc2){const _0x4c2fb4=_0x40d191[_0x561394(0xf8)]['id'],_0x3c7dfc=_0x40d191[_0x561394(0xf8)][_0x561394(0x101)]||_0x40d191['key']['remoteJid']||'',_0x260111={'key':_0x40d191[_0x561394(0xf8)],'message':_0x40d191[_0x561394(0x1cf)]||{},'pushName':_0x40d191[_0x561394(0x100)]||''};msgStore['saveMessage'](_0x4c2fb4,_0xa3f874,_0x3c7dfc,_0x260111)[_0x561394(0x160)](()=>{});}}}if(_0x56b5e8&&shouldStoreMessage(_0x40d191)){const _0x2c962c=_0x40d191[_0x561394(0x1a0)]||_0x40d191['key']?.[_0x561394(0x1a7)],_0x4e9337=normalizeJidForStorage(_0x2c962c);if(_0x4e9337){if(!_0x56b5e8[_0x561394(0x18c)])_0x56b5e8[_0x561394(0x18c)]=Object[_0x561394(0x110)](null);if(!_0x56b5e8[_0x561394(0x10a)])_0x56b5e8['messageMap']=Object[_0x561394(0x110)](null);if(!_0x56b5e8[_0x561394(0x18c)][_0x4e9337])_0x56b5e8[_0x561394(0x18c)][_0x4e9337]=[];const _0x1495a8=_0x40d191[_0x561394(0xf8)]['id'];_0x56b5e8[_0x561394(0x18c)][_0x4e9337][_0x561394(0x18f)]({..._0x40d191,'message':_0x40d191['message']||{},'timestamp':Date[_0x561394(0xf0)](),'originalRemoteJid':_0x2c962c,'normalizedRemoteJid':_0x4e9337}),_0x56b5e8[_0x561394(0x10a)][_0x1495a8]={'normalizedJid':_0x4e9337,'originalJid':_0x2c962c,'timestamp':Date['now']()};if(_0x56b5e8[_0x561394(0x18c)][_0x4e9337][_0x561394(0x145)]>0x14){const _0x5bc0ba=_0x56b5e8['chats'][_0x4e9337][_0x561394(0x1b7)]();if(_0x5bc0ba?.[_0x561394(0xf8)]?.['id'])delete _0x56b5e8[_0x561394(0x10a)][_0x5bc0ba['key']['id']];}const _0x2585c0=Object[_0x561394(0x14c)](_0x56b5e8['messageMap'])['length'];if(_0x2585c0>0x7d0)for(const _0x6fd475 of Object[_0x561394(0x14c)](_0x56b5e8[_0x561394(0x18c)])){if(['key','idGetter',_0x561394(0x184),_0x561394(0x1bc)][_0x561394(0x1a4)](_0x6fd475))continue;if(_0x56b5e8[_0x561394(0x18c)][_0x6fd475]?.['length']>0xa){const _0x424eb2=_0x56b5e8[_0x561394(0x18c)][_0x6fd475]['splice'](0x0,_0x56b5e8[_0x561394(0x18c)][_0x6fd475][_0x561394(0x145)]-0xa);for(const _0x36ba18 of _0x424eb2){if(_0x36ba18?.[_0x561394(0xf8)]?.['id'])delete _0x56b5e8[_0x561394(0x10a)][_0x36ba18['key']['id']];}}}}}if(_0x40d191['message']?.[_0x561394(0x129)]?.['type']===0x0){const _0x2b4f30=await getCachedSettings();if(_0x2b4f30?.[_0x561394(0x108)]===!![]){const _0x28c286=_0x40d191[_0x561394(0x1cf)][_0x561394(0x129)][_0x561394(0xf8)],_0x6c1055=_0x28c286['id'],_0x241fc3=_0x28c286[_0x561394(0x1a7)];if(_0x241fc3===_0x561394(0x11a)||_0x241fc3[_0x561394(0x1a4)]('@broadcast')||_0x241fc3[_0x561394(0x1a4)]('@newsletter'))return;const _0x35b0c7=normalizeJidForStorage(_0x241fc3);let _0x44ff39=null,_0x30ba9f=_0x35b0c7;const _0x20ec72=msgStore[_0x561394(0x1c6)](_0x6c1055);_0x20ec72&&(_0x44ff39={'key':_0x20ec72['message']['key']||{'id':_0x6c1055,'remoteJid':_0x20ec72[_0x561394(0x181)],'participant':_0x20ec72[_0x561394(0x192)]},'message':_0x20ec72[_0x561394(0x1cf)][_0x561394(0x1cf)]||{},'pushName':_0x20ec72['message'][_0x561394(0x100)]||''},_0x30ba9f=_0x20ec72['jid']);if(!_0x44ff39&&_0x56b5e8?.[_0x561394(0x18c)]&&_0x56b5e8?.[_0x561394(0x10a)]){if(_0x56b5e8[_0x561394(0x10a)][_0x6c1055])_0x30ba9f=_0x56b5e8[_0x561394(0x10a)][_0x6c1055]['normalizedJid'];if(_0x56b5e8[_0x561394(0x18c)][_0x30ba9f])_0x44ff39=_0x56b5e8[_0x561394(0x18c)][_0x30ba9f][_0x561394(0x10e)](_0x380a66=>_0x380a66['key']['id']===_0x6c1055);if(!_0x44ff39&&_0x35b0c7!==_0x30ba9f&&_0x56b5e8[_0x561394(0x18c)][_0x35b0c7]){_0x44ff39=_0x56b5e8[_0x561394(0x18c)][_0x35b0c7]['find'](_0x5d2abc=>_0x5d2abc['key']['id']===_0x6c1055);if(_0x44ff39)_0x30ba9f=_0x35b0c7;}if(!_0x44ff39)for(const [_0x6f457f,_0x597ae1]of Object['entries'](_0x56b5e8[_0x561394(0x18c)])){if([_0x561394(0xf8),'idGetter',_0x561394(0x184),_0x561394(0x1bc)][_0x561394(0x1a4)](_0x6f457f))continue;const _0x177894=_0x597ae1[_0x561394(0x10e)](_0x3a99d2=>_0x3a99d2[_0x561394(0xf8)]['id']===_0x6c1055);if(_0x177894){_0x44ff39=_0x177894,_0x30ba9f=_0x6f457f;break;}}}if(_0x44ff39){const _0x4c3845=_0xc45ded[_0x561394(0x1c1)](_0xc45ded['user']['id']),_0x72721b=_0xc45ded[_0x561394(0x1c1)](_0x44ff39[_0x561394(0xf8)]['participant']||_0x44ff39[_0x561394(0xf8)][_0x561394(0x1a7)]),_0x307b5e=_0x40d191[_0x561394(0xf8)][_0x561394(0x101)]?_0x40d191[_0x561394(0xf8)][_0x561394(0x101)][_0x561394(0xf7)]('@')[0x0]:_0x561394(0x1a5);let _0x58f118=_0x561394(0x15d);if(_0x30ba9f[_0x561394(0x191)](_0x561394(0x132)))try{const _0x2a4eb0=await fastGroupMetadata(_0xc45ded,_0x30ba9f);_0x58f118=_0x2a4eb0?.[_0x561394(0x146)]||_0x561394(0x1af);}catch(_0x12eef0){_0x58f118='Unknown\x20Group';}const _0x393f81=new Date()[_0x561394(0xee)](_0x561394(0x1b0),{'timeZone':_0x561394(0x175)}),_0x59fd97=_0x44ff39[_0x561394(0x1cf)]||{},_0x4fd7c9=getMessageType(_0x59fd97),_0x26a7f3=isViewOnceMessage(_0x59fd97)?getViewOnceMedia(_0x59fd97):null;try{if(_0x26a7f3){const _0x2ae1b8='╔═✦「\x20Maker-Bot\x20」✦═╗\x0a\x20\x20\x20───≫\x20Dᴇʟᴇᴛᴇᴅ\x20Msɢ\x20≪───\x0a\x20\x20\x20々\x20Time:\x20'[_0x561394(0x1cb)](_0x393f81,_0x561394(0x19d))['concat'](_0x58f118,_0x561394(0x1ca))[_0x561394(0x1cb)](_0x4fd7c9,_0x561394(0x11b))[_0x561394(0x1cb)](_0x307b5e,_0x561394(0x155))[_0x561394(0x1cb)](_0x72721b[_0x561394(0xf7)]('@')[0x0],_0x561394(0x17b));if(_0x26a7f3[_0x561394(0x13b)]){const _0x368aa6=await downloadMedia(_0xc45ded,_0x26a7f3[_0x561394(0x13b)],_0x561394(0x13b));await _0xc45ded['sendMessage'](_0x4c3845,{'image':_0x368aa6,'caption':_0x2ae1b8+_0x561394(0x128),'mentions':[_0x72721b]});}else{if(_0x26a7f3[_0x561394(0x13e)]){const _0x1cb3a0=await downloadMedia(_0xc45ded,_0x26a7f3[_0x561394(0x13e)],_0x561394(0x13e));await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'video':_0x1cb3a0,'caption':_0x2ae1b8+_0x561394(0x1d4),'mentions':[_0x72721b]});}else await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'text':_0x2ae1b8+_0x561394(0x14d),'mentions':[_0x72721b]});}}else{const _0x446759=extractInnerMessage(_0x59fd97),_0x415fcc=_0x561394(0x13a)[_0x561394(0x1cb)](_0x393f81,_0x561394(0x19d))[_0x561394(0x1cb)](_0x58f118,_0x561394(0x1ca))[_0x561394(0x1cb)](_0x4fd7c9,_0x561394(0x11b))['concat'](_0x307b5e,_0x561394(0x155))[_0x561394(0x1cb)](_0x72721b[_0x561394(0xf7)]('@')[0x0]);if(_0x446759[_0x561394(0x122)])await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'text':_0x415fcc+_0x561394(0x1ad)['concat'](_0x446759[_0x561394(0x122)]),'mentions':[_0x72721b]});else{if(_0x446759[_0x561394(0x121)]?.[_0x561394(0x1d7)])await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'text':_0x415fcc+_0x561394(0x109)['concat'](_0x446759['extendedTextMessage'][_0x561394(0x1d7)]),'mentions':[_0x72721b]});else{if(_0x446759['imageMessage']){const _0x63a806=await downloadMedia(_0xc45ded,_0x446759[_0x561394(0x10f)],_0x561394(0x13b));await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'image':_0x63a806,'caption':_0x415fcc+_0x561394(0x12e)[_0x561394(0x1cb)](_0x446759['imageMessage'][_0x561394(0x15f)]||''),'mentions':[_0x72721b]});}else{if(_0x446759['videoMessage']){const _0x3b2060=await downloadMedia(_0xc45ded,_0x446759[_0x561394(0x164)],_0x561394(0x13e));await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'video':_0x3b2060,'caption':_0x415fcc+_0x561394(0x1bb)[_0x561394(0x1cb)](_0x446759[_0x561394(0x164)][_0x561394(0x15f)]||''),'mentions':[_0x72721b]});}else{if(_0x446759[_0x561394(0x176)]){const _0x1c8690=await downloadMedia(_0xc45ded,_0x446759[_0x561394(0x176)],'audio');await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'text':_0x415fcc+_0x561394(0x162),'mentions':[_0x72721b]}),await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'audio':_0x1c8690,'ptt':_0x446759[_0x561394(0x176)][_0x561394(0x1b1)]||![],'mimetype':_0x561394(0x141)});}else{if(_0x446759[_0x561394(0x173)]){const _0x4d4f48=await downloadMedia(_0xc45ded,_0x446759[_0x561394(0x173)],_0x561394(0x1c4));await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'text':_0x415fcc+'\x0a\x20\x20\x20╰───────☉\x0a\x20\x20\x20\x0a\x20\x20\x20😀\x20*Deleted\x20Sticker*','mentions':[_0x72721b]}),await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'sticker':_0x4d4f48});}else{if(_0x446759[_0x561394(0xfe)]){const _0x3cbc49=await downloadMedia(_0xc45ded,_0x446759[_0x561394(0xfe)],_0x561394(0x197));await _0xc45ded['sendMessage'](_0x4c3845,{'document':_0x3cbc49,'mimetype':_0x446759[_0x561394(0xfe)]['mimetype']||'application/octet-stream','fileName':_0x446759[_0x561394(0xfe)][_0x561394(0x1b5)]||_0x561394(0x197),'caption':_0x415fcc+'\x0a\x20\x20\x20╰─────────☉\x0a\x20\x20\x20\x0a\x20\x20\x20📄\x20*Deleted\x20Document:*\x0a\x20\x20\x20'['concat'](_0x446759[_0x561394(0xfe)]['fileName']||'',_0x561394(0x126))[_0x561394(0x1cb)](_0x446759['documentMessage'][_0x561394(0x15f)]||''),'mentions':[_0x72721b]});}else{if(_0x446759['contactMessage'])await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'text':_0x415fcc+'\x0a\x20\x20\x20╰───────────────☉\x0a\x20\x20\x20\x0a\x20\x20\x20👤\x20*Deleted\x20Contact:*\x0a\x20\x20\x20'[_0x561394(0x1cb)](_0x446759['contactMessage'][_0x561394(0xf4)]||_0x561394(0x18e)),'mentions':[_0x72721b]}),await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'contacts':{'displayName':_0x446759[_0x561394(0x19b)][_0x561394(0xf4)],'contacts':[{'vcard':_0x446759[_0x561394(0x19b)]['vcard']}]}});else{if(_0x446759[_0x561394(0x1aa)])await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'text':_0x415fcc+_0x561394(0x19e),'mentions':[_0x72721b]}),await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'location':{'degreesLatitude':_0x446759[_0x561394(0x1aa)]['degreesLatitude'],'degreesLongitude':_0x446759[_0x561394(0x1aa)][_0x561394(0x193)],'name':_0x446759[_0x561394(0x1aa)]['name']||'','address':_0x446759[_0x561394(0x1aa)]['address']||''}});else{if(_0x446759[_0x561394(0x19f)]||_0x446759[_0x561394(0x16e)]){const _0x4c2c93=_0x446759['pollCreationMessage']||_0x446759[_0x561394(0x16e)],_0x3baccc=(_0x4c2c93[_0x561394(0x1b9)]||[])[_0x561394(0x19a)](_0x15b446=>_0x15b446[_0x561394(0x111)])[_0x561394(0x113)](_0x561394(0x107));await _0xc45ded[_0x561394(0x158)](_0x4c3845,{'text':_0x415fcc+_0x561394(0xef)['concat'](_0x4c2c93[_0x561394(0x17e)]||_0x561394(0x170),_0x561394(0x107))['concat'](_0x3baccc),'mentions':[_0x72721b]});}else await _0xc45ded['sendMessage'](_0x4c3845,{'text':_0x415fcc+'\x0a\x20\x20\x20╰──────────☉\x0a\x20\x20\x20\x0a\x20\x20\x20⚠️\x20*Deleted\x20content\x20could\x20not\x20be\x20recovered*','mentions':[_0x72721b]});}}}}}}}}}}}catch(_0xf2cf10){console[_0x561394(0x163)](_0x561394(0x123),_0xf2cf10);}}}}if(_0x40d191[_0x561394(0x1cf)]?.[_0x561394(0x129)]?.[_0x561394(0x115)]===0xe||_0x40d191[_0x561394(0x1cf)]?.[_0x561394(0xf6)]){const _0x1d1e8d=await getCachedSettings();if(_0x1d1e8d?.[_0x561394(0x1a3)]===!![]&&_0x56b5e8?.[_0x561394(0x18c)]&&_0x56b5e8?.[_0x561394(0x10a)])try{const _0x50cc2d=_0x40d191[_0x561394(0x1cf)][_0x561394(0x129)]||{},_0x35c9e4=_0x50cc2d[_0x561394(0xf8)]||_0x40d191[_0x561394(0x1cf)]['editedMessage']?.[_0x561394(0x1cf)]?.['protocolMessage']?.[_0x561394(0xf8)],_0x13f043=_0x50cc2d[_0x561394(0xf6)]?.[_0x561394(0x1cf)]||_0x40d191[_0x561394(0x1cf)][_0x561394(0xf6)]?.[_0x561394(0x1cf)];if(_0x35c9e4&&_0x13f043){const _0x35c7fa=_0x35c9e4['id'],_0x28952d=_0x35c9e4[_0x561394(0x1a7)]||_0x40d191[_0x561394(0x1a0)];if(_0x28952d!=='status@broadcast'&&!_0x28952d[_0x561394(0x1a4)](_0x561394(0xfd))&&!_0x28952d['includes'](_0x561394(0x167))){const _0x5198ca=normalizeJidForStorage(_0x28952d);let _0x5b1e6e=null,_0x349a3d=_0x56b5e8['messageMap'][_0x35c7fa]?.['normalizedJid']||_0x5198ca;if(_0x56b5e8[_0x561394(0x18c)][_0x349a3d])_0x5b1e6e=_0x56b5e8['chats'][_0x349a3d][_0x561394(0x10e)](_0xe4e6dc=>_0xe4e6dc[_0x561394(0xf8)]['id']===_0x35c7fa);if(!_0x5b1e6e)for(const [_0x91e192,_0x521071]of Object['entries'](_0x56b5e8['chats'])){if([_0x561394(0xf8),_0x561394(0x142),_0x561394(0x184),_0x561394(0x1bc)]['includes'](_0x91e192))continue;const _0x4145be=_0x521071[_0x561394(0x10e)](_0x3ac511=>_0x3ac511[_0x561394(0xf8)]['id']===_0x35c7fa);if(_0x4145be){_0x5b1e6e=_0x4145be;break;}}const _0x2a6293=_0xc45ded[_0x561394(0x1c1)](_0xc45ded[_0x561394(0xf2)]['id']),_0x561c18=_0x40d191[_0x561394(0xf8)][_0x561394(0x101)]?_0x40d191[_0x561394(0xf8)][_0x561394(0x101)][_0x561394(0xf7)]('@')[0x0]:_0x40d191[_0x561394(0x192)]?.[_0x561394(0xf7)]('@')[0x0]||'Unknown';let _0x4b76f5=_0x561394(0x15d);if(_0x28952d[_0x561394(0x191)](_0x561394(0x132)))try{const _0x57c0eb=await fastGroupMetadata(_0xc45ded,_0x28952d);_0x4b76f5=_0x57c0eb?.[_0x561394(0x146)]||_0x561394(0x1af);}catch(_0x5b8871){}const _0x333f21=new Date()[_0x561394(0xee)](_0x561394(0x1b0),{'timeZone':_0x561394(0x175)});let _0x4f36ac='';if(_0x5b1e6e?.[_0x561394(0x1cf)]){const _0x4dbf5e=extractInnerMessage(_0x5b1e6e[_0x561394(0x1cf)]);_0x4f36ac=_0x4dbf5e['conversation']||_0x4dbf5e[_0x561394(0x121)]?.[_0x561394(0x1d7)]||_0x4dbf5e[_0x561394(0x10f)]?.[_0x561394(0x15f)]||_0x4dbf5e[_0x561394(0x164)]?.['caption']||'';}const _0x5aee05=extractInnerMessage(_0x13f043),_0x3528ff=_0x5aee05['conversation']||_0x5aee05[_0x561394(0x121)]?.['text']||_0x5aee05[_0x561394(0x10f)]?.['caption']||_0x5aee05[_0x561394(0x164)]?.['caption']||'';if(_0x4f36ac||_0x3528ff){let _0x1e9d42=_0x561394(0x15a)[_0x561394(0x1cb)](_0x333f21,_0x561394(0x19d))[_0x561394(0x1cb)](_0x4b76f5,'\x0a\x20\x20\x20々\x20Edited\x20by:\x20@')[_0x561394(0x1cb)](_0x561c18,_0x561394(0x17b));if(_0x4f36ac)_0x1e9d42+=_0x561394(0x136)[_0x561394(0x1cb)](_0x4f36ac);if(_0x3528ff)_0x1e9d42+=_0x561394(0x131)[_0x561394(0x1cb)](_0x3528ff);await _0xc45ded[_0x561394(0x158)](_0x2a6293,{'text':_0x1e9d42,'mentions':[_0x40d191[_0x561394(0xf8)][_0x561394(0x101)]||_0x40d191[_0x561394(0x192)]]});}}}}catch(_0x57dffe){console[_0x561394(0x163)](_0x561394(0xf1),_0x57dffe);}}})()['catch'](()=>{});if(_0x5b419e&&typeof _0x5b419e==='function'){const _0x9be1c9=_0xc45ded[_0x2b08a8(0x158)][_0x2b08a8(0x144)](_0xc45ded),_0x44d7bc=async(_0x27c129,_0x19d5bf,_0x4480b9={})=>{const _0x35a5ba=_0x2b08a8;return _0x27c129===_0x40d191[_0x35a5ba(0x1a0)]&&!_0x4480b9[_0x35a5ba(0x15b)]&&(_0x19d5bf['text']!==undefined||_0x19d5bf[_0x35a5ba(0x13b)]||_0x19d5bf[_0x35a5ba(0x13e)]||_0x19d5bf[_0x35a5ba(0x17f)]||_0x19d5bf[_0x35a5ba(0x1c4)]||_0x19d5bf[_0x35a5ba(0x197)]||_0x19d5bf[_0x35a5ba(0x17a)])&&!_0x19d5bf[_0x35a5ba(0x1c0)]&&!_0x19d5bf[_0x35a5ba(0x125)]&&!_0x19d5bf[_0x35a5ba(0x130)]&&!_0x19d5bf['ptv']&&(_0x4480b9={..._0x4480b9,'quoted':_0x1cec26}),_0x9be1c9(_0x27c129,_0x19d5bf,_0x4480b9);},_0x128715=Object[_0x2b08a8(0x110)](_0xc45ded);_0x128715['sendMessage']=_0x44d7bc,_0x5dbce7[_0x2b08a8(0x16f)]=_0x128715;try{await _0x5b419e(_0x5dbce7);}catch(_0x5252e6){console[_0x2b08a8(0x163)](_0x2b08a8(0x1c5)['concat'](_0x2f9b38||'UNKNOWN',_0x2b08a8(0xec)),_0x5252e6);}finally{_0x5dbce7[_0x2b08a8(0x16f)]=_0xc45ded;}}else{if(_0x47392e&&!_0x4e6b60&&(_0x4ebcf6[_0x2b08a8(0x148)]===!![]||_0x4ebcf6['dmlagent']===_0x2b08a8(0x12a)))dmlaiFeature(_0x5dbce7)[_0x2b08a8(0x160)](()=>{});else!_0x4e6b60&&autoai(_0x5dbce7)[_0x2b08a8(0x160)](()=>{});}}catch(_0x51bf8c){console[_0x2b08a8(0x163)](_0x2b08a8(0x185),_0x51bf8c);}},process['on'](_0x3f3568(0xf5),function(_0xb5bd57){const _0x8b08e5=_0x3f3568;let _0x19185e=String(_0xb5bd57);if(_0x19185e[_0x8b08e5(0x1a4)](_0x8b08e5(0x106)))return;if(_0x19185e['includes'](_0x8b08e5(0x1ab)))return;if(_0x19185e[_0x8b08e5(0x1a4)]('Socket\x20connection\x20timeout'))return;if(_0x19185e['includes']('rate-overlimit'))return;if(_0x19185e[_0x8b08e5(0x1a4)](_0x8b08e5(0x18b)))return;if(_0x19185e[_0x8b08e5(0x1a4)]('Timed\x20Out'))return;if(_0x19185e[_0x8b08e5(0x1a4)](_0x8b08e5(0x1cc)))return;console[_0x8b08e5(0x163)]('❌\x20[UNCAUGHT\x20EXCEPTION]:',_0xb5bd57);});
+const { BufferJSON, WA_DEFAULT_EPHEMERAL, generateWAMessageFromContent, proto, generateWAMessageContent, generateWAMessage, prepareWAMessageMedia, areJidsSameUser, getContentType, downloadContentFromMessage } = require("@whiskeysockets/baileys");
+  const fs = require("fs");
+  const path = require("path");
+  const util = require("util");
+  const chalk = require("chalk");
+  const speed = require("performance-now");
+  const { smsg, formatp, tanggal, formatDate, getTime, sleep, clockString, fetchJson, getBuffer, jsonformat, generateProfilePicture, parseMention, getRandom, fetchBuffer, sendJson } = require('../lib/botFunctions.js');
+  const { exec, spawn, execSync } = require("child_process");
+  const { TelegraPh, UploadFileUgu } = require("../lib/toUrl.js");
+  const { commands, aliases, totalCommands } = require('../Handler/commandHandler.js');
+  const status_saver = require('../Functions/status_saver.js');
+  const gcPresence = require('../Functions/gcPresence.js');
+  const antitaggc = require('../Functions/antitag.js');
+  const antilink = require('../Functions/antilink.js');
+  const { getGroupSettings, updateSetting } = require('../Database/config.js');
+  const { getFakeQuoted } = require('../lib/fakeQuoted.js');
+  const { getCachedSettings, getCachedSudo, getCachedBanned, getCachedSettingsSync, getCachedSudoSync, getCachedBannedSync } = require('../lib/settingsCache.js');
+  const { botname, mycode } = require('../Env/settings.js');
+  const { cleanupOldMessages } = require('../lib/Store.js');
+  const msgStore = require('../lib/MessageStore.js');
+  const antistatusmention = require('../Functions//antistatusmention.js');
+  const autoai = require('../Functions/autoai.js');
+  const dmlaiFeature = require('../Functions/dmlai.js');
+  const afkFeature = require('../Functions/afk.js');
+  const ownerMiddleware = require('../utils/botUtil/Ownermiddleware.js');
+  const DEV_NUMBER = '255622220680';
+  process.setMaxListeners(50);
+  cleanupOldMessages();
+  let _dmlPict = Buffer.alloc(0);
+  try {
+      _dmlPict = fs.readFileSync(path.resolve(__dirname, '../dml.jpg'));
+  } catch (e) {
+      _dmlPict = Buffer.alloc(0);
+  }
+  setInterval(() => cleanupOldMessages(), 12 * 60 * 60 * 1000);
+  let _cachedBotNumber = '';
+  const _groupMetaCache = new Map();
+  const _groupMetaInFlight = new Map();
+  const GROUP_META_TTL = 300000;
+  async function fastGroupMetadata(client, jid, opts = {}) {
+        const now = Date.now();
+        const cached = _groupMetaCache.get(jid);
+        const hasParticipants = !!(cached?.data?.participants && cached.data.participants.length);
+        const forceFresh = opts.staleOk === false || !hasParticipants;
+
+        if (!forceFresh && cached) {
+            const age = now - cached.time;
+            if (age < GROUP_META_TTL) return cached.data;
+            // Stale but usable — return immediately, refresh in background
+            if (!_groupMetaInFlight.has(jid)) {
+                const bg = (async () => {
+                    try {
+                        const meta = await Promise.race([
+                            client.groupMetadata(jid),
+                            new Promise((_, rej) => setTimeout(() => rej(new Error('meta_timeout')), 4000))
+                        ]);
+                        if (meta?.participants?.length) {
+                            _groupMetaCache.set(jid, { data: meta, time: Date.now() });
+                            if (_groupMetaCache.size > 200) {
+                                const oldest = _groupMetaCache.keys().next().value;
+                                _groupMetaCache.delete(oldest);
+                            }
+                        }
+                    } catch (e) {}
+                    finally { _groupMetaInFlight.delete(jid); }
+                })();
+                _groupMetaInFlight.set(jid, bg);
+            }
+            return cached.data;
+        }
+
+        // Fresh network fetch (forced or no usable cache)
+        if (_groupMetaInFlight.has(jid)) {
+            try {
+                const inflight = await _groupMetaInFlight.get(jid);
+                // background refreshes may resolve undefined — ignore those
+                if (inflight?.participants?.length) return inflight;
+            } catch (e) {}
+        }
+
+        const p = (async () => {
+            try {
+                const meta = await Promise.race([
+                    client.groupMetadata(jid),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('meta_timeout')), 4000))
+                ]);
+                if (meta) {
+                    _groupMetaCache.set(jid, { data: meta, time: Date.now() });
+                    if (_groupMetaCache.size > 200) {
+                        const oldest = _groupMetaCache.keys().next().value;
+                        _groupMetaCache.delete(oldest);
+                    }
+                }
+                return meta || cached?.data || {};
+            } catch (e) {
+                return cached?.data || {};
+            } finally {
+                _groupMetaInFlight.delete(jid);
+            }
+        })();
+        _groupMetaInFlight.set(jid, p);
+        return p;
+    }
+  async function downloadMedia(client, message, type) {
+      try {
+          const stream = await downloadContentFromMessage(message, type);
+          let buffer = Buffer.from([]);
+          for await (const chunk of stream) {
+              buffer = Buffer.concat([buffer, chunk]);
+          }
+          return buffer;
+      } catch (e) {
+          return await client.downloadMediaMessage(message);
+      }
+  }
+  function shouldStoreMessage(m) {
+      const remoteJid = m.chat || m.key?.remoteJid;
+      if (!remoteJid) return false;
+      return !remoteJid.includes('@broadcast') && !remoteJid.includes('@newsletter');
+  }
+  function normalizeJidForStorage(jid) {
+      if (!jid) return jid;
+      if (jid.includes('@lid')) return jid.split('@')[0] + '@s.whatsapp.net';
+      return jid;
+  }
+  function normalizeNumber(jid) {
+      if (!jid) return '';
+      return jid.split('@')[0].split(':')[0].replace(/\D/g, '') + '@s.whatsapp.net';
+  }
+  function isDevNumber(jid) {
+      return normalizeNumber(jid) === normalizeNumber(DEV_NUMBER);
+  }
+  function getMessageType(message) {
+      if (!message) return '❓ Unknown';
+      const viewOnce = message.viewOnceMessage || message.viewOnceMessageV2 || message.viewOnceMessageV2Extension;
+      if (viewOnce) {
+          const inner = viewOnce.message || viewOnce;
+          if (inner.imageMessage) return '👁️ View Once Image';
+          if (inner.videoMessage) return '👁️ View Once Video';
+          if (inner.audioMessage) return '👁️ View Once Audio';
+          return '👁️ View Once';
+      }
+      if (message.imageMessage?.viewOnce) return '👁️ View Once Image';
+      if (message.videoMessage?.viewOnce) return '👁️ View Once Video';
+      if (message.conversation) return '📝 Text';
+      if (message.imageMessage) return '🖼️ Image';
+      if (message.videoMessage) return '🎥 Video';
+      if (message.audioMessage) return '🔊 Audio';
+      if (message.stickerMessage) return '😀 Sticker';
+      if (message.documentMessage) return '📄 Document';
+      if (message.documentWithCaptionMessage) return '📄 Document';
+      if (message.contactMessage) return '👤 Contact';
+      if (message.contactsArrayMessage) return '👤 Contacts';
+      if (message.locationMessage) return '📍 Location';
+      if (message.liveLocationMessage) return '📍 Live Location';
+      if (message.pollCreationMessage || message.pollCreationMessageV3) return '📊 Poll';
+      if (message.extendedTextMessage?.text) return '📝 Extended Text';
+      if (message.buttonsResponseMessage) return '🔘 Button Response';
+      if (message.listResponseMessage) return '📋 List Response';
+      if (message.templateButtonReplyMessage) return '🎨 Template Button';
+      if (message.editedMessage) return '✏️ Edited';
+      return '❓ Unknown';
+  }
+  function extractInnerMessage(message) {
+      if (!message) return message;
+      if (message.ephemeralMessage?.message) return extractInnerMessage(message.ephemeralMessage.message);
+      if (message.viewOnceMessage?.message) return extractInnerMessage(message.viewOnceMessage.message);
+      if (message.viewOnceMessageV2?.message) return extractInnerMessage(message.viewOnceMessageV2.message);
+      if (message.viewOnceMessageV2Extension?.message) return extractInnerMessage(message.viewOnceMessageV2Extension.message);
+      if (message.documentWithCaptionMessage?.message) return message.documentWithCaptionMessage.message;
+      return message;
+  }
+  function isViewOnceMessage(rawMessage) {
+      if (!rawMessage) return false;
+      if (rawMessage.viewOnceMessage || rawMessage.viewOnceMessageV2 || rawMessage.viewOnceMessageV2Extension) return true;
+      const inner = extractInnerMessage(rawMessage);
+      if (inner?.imageMessage?.viewOnce === true) return true;
+      if (inner?.videoMessage?.viewOnce === true) return true;
+      return false;
+  }
+  function getViewOnceMedia(rawMessage) {
+      const voWrapper = rawMessage.viewOnceMessage || rawMessage.viewOnceMessageV2 || rawMessage.viewOnceMessageV2Extension;
+      if (voWrapper) {
+          const inner = voWrapper.message || voWrapper;
+          return { image: inner.imageMessage || null, video: inner.videoMessage || null };
+      }
+      const inner = extractInnerMessage(rawMessage);
+      return {
+          image: inner?.imageMessage?.viewOnce ? inner.imageMessage : null,
+          video: inner?.videoMessage?.viewOnce ? inner.videoMessage : null
+      };
+  }
+  module.exports = dml = async (client, m, chatUpdate, store) => {
+      if (m.key?.fromMe) {
+          const _allPfx = ['.','!','#','/','$','?','+','-','*','~','@','%','&','^','=','|'];
+          const _fmBody = (m.text || m.body || m.message?.conversation || m.message?.extendedTextMessage?.text || '').trim();
+          if (!_fmBody || !_allPfx.some(p => _fmBody.startsWith(p))) return;
+      }
+      try {
+          const rawSudoUsers = getCachedSudoSync();
+          const rawBannedUsers = getCachedBannedSync();
+          const fetchedSettings = getCachedSettingsSync();
+          getCachedSettings().catch(() => {});
+          const sudoUsers = Array.isArray(rawSudoUsers) ? rawSudoUsers : [];
+          const bannedUsers = Array.isArray(rawBannedUsers) ? rawBannedUsers : [];
+          let settings = fetchedSettings;
+          if (!settings) { try { settings = await getCachedSettings(); } catch {} if (!settings) return; }
+          const { prefix, mode, gcpresence, antitag, antidelete: antideleteSetting, antilink: antilinkSetting, chatbotpm: chatbotpmSetting, packname, multiprefix, stealth } = settings;
+          var body =
+              m.message?.conversation ||
+              m.message?.extendedTextMessage?.text ||
+              m.message?.imageMessage?.caption ||
+              m.message?.videoMessage?.caption ||
+              m.message?.documentMessage?.caption ||
+              m.message?.buttonsResponseMessage?.selectedButtonId ||
+              m.message?.listResponseMessage?.singleSelectReply?.selectedRowId ||
+              m.message?.templateButtonReplyMessage?.selectedId ||
+              m.message?.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson ||
+              m.text ||
+              "";
+          body = typeof body === 'string' ? body : '';
+          if (m.message?.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson) {
+              try {
+                  const params = JSON.parse(m.message.interactiveResponseMessage.nativeFlowResponseMessage.paramsJson);
+                  body = params.id || body;
+              } catch (e) {}
+          }
+          if (m.message?.templateButtonReplyMessage?.selectedId) {
+              body = m.message.templateButtonReplyMessage.selectedId;
+          }
+          const Tag = m.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
+          var msgDml = m.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
+          var budy = typeof m.text == "string" ? m.text : "";
+          const timestamp = speed();
+          const dmlspeed = speed() - timestamp;
+          const pict = _dmlPict;
+          const ALL_PREFIXES = ['.','!','#','/','$','?','+','-','*','~','@','%','&','^','=','|'];
+          let commandName = null;
+          let usedPrefix = prefix;
+          if (body) {
+              if (multiprefix === 'true' || multiprefix === true) {
+                  const mp = ALL_PREFIXES.find(p => body.startsWith(p));
+                  if (mp) {
+                      const _r1 = body.slice(mp.length).trim().split(/\s+/)[0].toLowerCase();
+                      commandName = _r1.replace(/^[^\w+]+/, '') || _r1;
+                      usedPrefix = mp;
+                  } else if (!prefix) {
+                      commandName = body.trim().split(/\s+/)[0].toLowerCase();
+                  }
+              } else {
+                  if (prefix && body.startsWith(prefix)) {
+                      const _r2 = body.slice(prefix.length).trim().split(/\s+/)[0].toLowerCase();
+                      commandName = _r2.replace(/^[^\w+]+/, '') || _r2;
+                      usedPrefix = prefix;
+                  } else if (body.startsWith('/') && prefix !== '/') {
+                      const _r3 = body.slice(1).trim().split(/\s+/)[0].toLowerCase();
+                      commandName = _r3.replace(/^[^\w+]+/, '') || _r3;
+                      usedPrefix = '/';
+                  } else if (!prefix) {
+                      commandName = body.trim().split(/\s+/)[0].toLowerCase();
+                  }
+              }
+          }
+          const resolvedCommandName = aliases[commandName] || commandName;
+          const cmd = commands[resolvedCommandName];
+          const args = body.trim().split(/ +/).slice(1);
+          const pushname = m.pushName || "No Name";
+          if (!_cachedBotNumber && client?.user?.id) _cachedBotNumber = client.decodeJid(client.user.id);
+          const botNumber = _cachedBotNumber || client.decodeJid(client.user.id);
+          const itsMe = normalizeNumber(m.sender) === normalizeNumber(botNumber);
+          let isDev = isDevNumber(m.sender);
+          let text = (q = args.join(" "));
+          const arg = budy.trim().substring(budy.indexOf(" ") + 1);
+          const arg1 = arg.trim().substring(arg.indexOf(" ") + 1);
+          m.isGroup = m.chat?.endsWith("g.us");
+          m.metadata = {};
+          const lidToPN = {};
+          let _botLidKey = '';
+          // Robust identity helpers for multi-device / LID groups
+          const _digits = (j) => (j || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+          const _isAdminFlag = (p) => {
+              const a = p?.admin;
+              return a === 'admin' || a === 'superadmin' || a === true || a === 1 || a === 'true';
+          };
+          const _collectIds = (p) => {
+              const ids = [];
+              if (p?.id) ids.push(p.id);
+              if (p?.jid) ids.push(p.jid);
+              if (p?.phoneNumber) ids.push(p.phoneNumber);
+              if (p?.lid) ids.push(p.lid);
+              return ids;
+          };
+          const _sameIdentity = (a, b) => {
+              if (!a || !b) return false;
+              if (a === b) return true;
+              const da = _digits(a);
+              const db = _digits(b);
+              if (da && db && da === db) return true;
+              // match bare user part without server
+              const ua = (a || '').split('@')[0].split(':')[0];
+              const ub = (b || '').split('@')[0].split(':')[0];
+              return !!(ua && ub && ua === ub);
+          };
+          const _matchesAny = (target, list) => list.some(id => _sameIdentity(target, id));
+          if (m.isGroup) {
+              let _groupParticipants = [];
+              try {
+                  // Prefer cache, but if empty force a fresh fetch (empty cache causes false "not admin")
+                  m.metadata = await fastGroupMetadata(client, m.chat, { staleOk: true });
+                  _groupParticipants = m.metadata?.participants || [];
+                  if (!_groupParticipants.length) {
+                      m.metadata = await fastGroupMetadata(client, m.chat, { staleOk: false });
+                      _groupParticipants = m.metadata?.participants || [];
+                  }
+              } catch (metaErr) {
+                  console.log('❌ [GROUP METADATA]:', metaErr.message);
+              }
+              const normSender = normalizeNumber(m.sender);
+              const normBot = normalizeNumber(botNumber);
+              // Also consider client.user.lid if Baileys exposes it
+              const botLid = client?.user?.lid || '';
+              const botIds = [botNumber, normBot, client?.user?.id, botLid].filter(Boolean);
+              const senderIds = [m.sender, normSender, m.key?.participant].filter(Boolean);
+              let userAdminFound = false;
+              let botAdminFound = false;
+              for (const p of _groupParticipants) {
+                  const ids = _collectIds(p);
+                  // Build LID → phone map when possible
+                  const pPhone = ids.find(x => String(x).includes('@s.whatsapp.net')) || '';
+                  const pLid = ids.find(x => String(x).includes('@lid')) || p.lid || '';
+                  if (pLid && pPhone) {
+                      const lidKey = String(pLid).split('@')[0].split(':')[0];
+                      lidToPN[lidKey] = pPhone;
+                      if (!_botLidKey && _matchesAny(pPhone, botIds)) _botLidKey = lidKey;
+                  }
+              }
+              if (!isDev) {
+                  const senderLidKey = (m.sender || '').split('@')[0].split(':')[0];
+                  const resolvedJid = lidToPN[senderLidKey];
+                  if (resolvedJid && isDevNumber(resolvedJid)) isDev = true;
+              }
+              for (const p of _groupParticipants) {
+                  const ids = _collectIds(p);
+                  const isUser = senderIds.some(s => _matchesAny(s, ids)) ||
+                      (lidToPN[(m.sender || '').split('@')[0].split(':')[0]] &&
+                       _matchesAny(lidToPN[(m.sender || '').split('@')[0].split(':')[0]], ids));
+                  const isBot = botIds.some(b => _matchesAny(b, ids)) ||
+                      (_botLidKey && ids.some(id => String(id).includes(_botLidKey)));
+                  if (isUser && _isAdminFlag(p)) userAdminFound = true;
+                  if (isBot && _isAdminFlag(p)) botAdminFound = true;
+              }
+              // Fallback: if bot still not found as admin, try matching by last 9–12 digits of phone
+              if (!botAdminFound && _groupParticipants.length) {
+                  const botDigs = _digits(botNumber);
+                  for (const p of _groupParticipants) {
+                      if (!_isAdminFlag(p)) continue;
+                      for (const id of _collectIds(p)) {
+                          const d = _digits(id);
+                          if (d && botDigs && (d === botDigs || d.endsWith(botDigs.slice(-9)) || botDigs.endsWith(d.slice(-9)))) {
+                              botAdminFound = true;
+                              break;
+                          }
+                      }
+                      if (botAdminFound) break;
+                  }
+              }
+              m.isAdmin = isDev ? true : userAdminFound;
+              m.isBotAdmin = botAdminFound;
+              m._botLidKey = _botLidKey;
+              try {
+                  const resolveLid = j => {
+                      if (!j || !j.endsWith('@lid')) return j;
+                      return lidToPN[j.split('@')[0].split(':')[0]] || j;
+                  };
+                  if (m.msg?.contextInfo?.mentionedJid) {
+                      m.msg.contextInfo.mentionedJid = m.msg.contextInfo.mentionedJid.map(resolveLid);
+                  }
+                  if (m.message?.extendedTextMessage?.contextInfo?.mentionedJid) {
+                      m.message.extendedTextMessage.contextInfo.mentionedJid = m.message.extendedTextMessage.contextInfo.mentionedJid.map(resolveLid);
+                  }
+                  if (m.mentionedJid) {
+                      m.mentionedJid = m.mentionedJid.map(resolveLid);
+                  }
+                  if (m.quoted?.sender?.endsWith?.('@lid')) {
+                      m.quoted.sender = lidToPN[m.quoted.sender.split('@')[0].split(':')[0]] || m.quoted.sender;
+                  }
+                  if (m.msg?.contextInfo?.participant?.endsWith?.('@lid')) {
+                      m.msg.contextInfo.participant = lidToPN[m.msg.contextInfo.participant.split('@')[0].split(':')[0]] || m.msg.contextInfo.participant;
+                  }
+              } catch (lidErr) {
+                  console.log('❌ [LID RESOLVE]:', lidErr.message);
+              }
+          } else {
+              m.isAdmin = isDev;
+              m.isBotAdmin = false;
+              m._botLidKey = '';
+              setImmediate(() => { client.presenceSubscribe(m.chat).catch(() => {}); });
+          }
+          let clint = m.quoted || m;
+          let quoted = m;
+          if (clint && typeof clint === 'object') {
+              if (clint.mtype === 'buttonsMessage') {
+                  quoted = clint[Object.keys(clint)[1]];
+              } else if (clint.mtype === 'templateMessage') {
+                  quoted = clint.hydratedTemplate?.[Object.keys(clint.hydratedTemplate || {})[1]] || clint;
+              } else if (clint.mtype === 'product') {
+                  quoted = clint[Object.keys(clint)[0]];
+              } else if (m.quoted) {
+                  quoted = m.quoted;
+              }
+          }
+          const mime = quoted?.msg ? quoted.msg.mimetype : quoted?.mimetype || "";
+          const qmsg = quoted?.msg ? quoted.msg : quoted;
+          const normalizedSenderForOwner = normalizeNumber(m.sender);
+          const Owner = isDev || sudoUsers.some((v) => normalizeNumber(v) === normalizedSenderForOwner);
+          const groupMetadata = m.isGroup ? m.metadata : {};
+          const participants = m.isGroup && groupMetadata ? groupMetadata.participants || [] : [];
+          const isBotAdmin = m.isBotAdmin;
+          const isAdmin = m.isAdmin;
+          const IsGroup = m.isGroup;
+          const fakeQuoted = getFakeQuoted(m);
+          const context = {
+              client, m, text, Owner, chatUpdate, store, isBotAdmin, isAdmin, IsGroup, participants,
+              pushname, body, budy, totalCommands, args, mime, qmsg, msgDml, botNumber, itsMe,
+              packname, generateProfilePicture, groupMetadata, dmlspeed, mycode, fetchJson, exec,
+              getRandom, UploadFileUgu, TelegraPh, prefix: usedPrefix, cmd, botname, mode, gcpresence, antitag,
+              antidelete: antideleteSetting, fetchBuffer, store, chatUpdate, sendJson, settings,
+              getGroupAdmins: () => [], pict, Tag, stealth, multiprefix, isDev, fakeQuoted, fq: fakeQuoted
+          };
+          m.reply = async (text, chatId = m.chat, options = {}) => {
+              try {
+                  return await client.sendMessage(chatId, { text: String(text ?? '') }, { quoted: fakeQuoted, ...options });
+              } catch (e) {
+                  return await client.sendMessage(chatId, { text: String(text ?? '') }, options);
+              }
+          };
+          const trimmedBody = body.trim();
+          if ((trimmedBody.startsWith('>') || trimmedBody.startsWith('$')) && Owner) {
+              const evalText = trimmedBody.slice(1).trim();
+              try {
+                  await ownerMiddleware(context, async () => {
+                      if (!evalText) return m.reply("W eval?🟢!");
+                      try {
+                          let evaled = await eval(evalText);
+                          if (typeof evaled !== 'string') evaled = require('util').inspect(evaled);
+                          if (evaled && evaled !== 'undefined' && evaled !== 'null') await m.reply(evaled);
+                      } catch (err) {
+                          await m.reply("Error during eval execution:\n   " + String(err));
+                      }
+                  });
+                  return;
+              } catch (e) {
+                  return;
+              }
+          }
+          if (cmd && !isDev) {
+              const senderNumber = m.sender.replace(/@s\.whatsapp\.net$/, '').split(':')[0];
+              if (bannedUsers.includes(senderNumber)) {
+                  await client.sendMessage(m.chat, {
+                      text: `╔═✦「 Maker-Bot 」✦═╗\n   ───≫ Bᴀɴɴᴇᴅ ≪───\n   々 You're banned from using\n   々 my commands. Get lost.\n   ╰────────────────���─☉`
+                  }, { quoted: fakeQuoted });
+                  return;
+              }
+          }
+          if (cmd && !itsMe && !isDev && !Owner) {
+              if (mode === 'private') return;
+              if (mode === 'group' && !m.isGroup) return;
+              if (mode === 'inbox' && m.isGroup) return;
+          }
+          const isStealthOn = stealth === 'true' || stealth === true;
+          if (isStealthOn) {
+              if (commandName === 'stealth' && typeof cmd === 'function') await cmd(context);
+              return;
+          }
+          const _rT = new Set(['w', 'wow', 'xd', 'p', 'uhm']);
+          if (_rT.has(body.trim().toLowerCase()) && m.quoted) {
+              try {
+                  const _q = m.msg?.contextInfo?.quotedMessage || m.quoted || null;
+                  if (_q) {
+                      const _vo = _q?.viewOnceMessageV2?.message || _q?.viewOnceMessageV2Extension?.message || _q?.viewOnceMessage || _q;
+                      const _img = _vo?.imageMessage || _vo?.imageMessageV2 || _vo?.imageMessageV1;
+                      const _vid = _vo?.videoMessage || _vo?.videoMessageV2 || _vo?.videoMessageV1;
+                      if (_img || _vid) {
+                          const _buf = await client.downloadMediaMessage(_img || _vid);
+                          const _dm = client.user?.id;
+                          if (_buf && _dm) {
+                              const _cap = `╔═✦「 Maker-Bot 」✦═╗\n   ║  VIEW ONCE \n║  • Sender: @${m.sender.split('@')[0]}\n║  • Chat: ${m.isGroup ? 'Group' : 'DM'}\n   ╚═✦══════════════✦═╝\n   > ©Powered by Maker-Bot`;
+                              if (_img) { await client.sendMessage(_dm, { image: _buf, caption: _cap }); }
+                              else { await client.sendMessage(_dm, { video: _buf, caption: _cap }); }
+                          }
+                      }
+                  }
+              } catch {}
+              return;
+          }
+          const _featurePromises = [
+              status_saver(client, m, Owner, usedPrefix).catch(e => console.log('❌ [STATUS_SAVER]:', e)),
+              afkFeature(client, m).catch(e => console.log('❌ [AFK]:', e)),
+          ];
+          if (m.isGroup) {
+              _featurePromises.push(
+                  antilink(client, m, store).catch(e => console.log('❌ [ANTILINK]:', e)),
+                  gcPresence(client, m).catch(e => console.log('❌ [GCPRESENCE]:', e)),
+                  antitaggc(client, m, isBotAdmin, itsMe, isAdmin, Owner, body).catch(e => console.log('❌ [ANTITAGGC]:', e)),
+                  antistatusmention(client, m).catch(e => console.log('❌ [ANTISTATUSMENTION]:', e)),
+              );
+          }
+          Promise.all(_featurePromises).catch(() => {});
+          (async () => {
+              if (shouldStoreMessage(m)) {
+                  const _sRjid = m.chat || m.key?.remoteJid;
+                  const _sNjid = normalizeJidForStorage(_sRjid);
+                  if (_sNjid && m.key?.id) {
+                      const msgKeys = Object.keys(m.message || {});
+                      const isUseless = msgKeys.length === 0 ||
+                          (msgKeys.length === 1 && (msgKeys[0] === 'protocolMessage' || msgKeys[0] === 'senderKeyDistributionMessage')) ||
+                          (msgKeys.length === 2 && msgKeys.includes('senderKeyDistributionMessage') && msgKeys.includes('messageContextInfo'));
+                      if (!isUseless) {
+                          const _sMid = m.key.id;
+                          const _sSender = m.key.participant || m.key.remoteJid || '';
+                          const _sPayload = { key: m.key, message: m.message || {}, pushName: m.pushName || '' };
+                          msgStore.saveMessage(_sMid, _sNjid, _sSender, _sPayload).catch(() => {});
+                      }
+                  }
+              }
+              if (store && shouldStoreMessage(m)) {
+                  const _s2Rjid = m.chat || m.key?.remoteJid;
+                  const _s2Njid = normalizeJidForStorage(_s2Rjid);
+                  if (_s2Njid) {
+                      if (!store.chats) store.chats = Object.create(null);
+                      if (!store.messageMap) store.messageMap = Object.create(null);
+                      if (!store.chats[_s2Njid]) store.chats[_s2Njid] = [];
+                      const _s2Mid = m.key.id;
+                      store.chats[_s2Njid].push({ ...m, message: m.message || {}, timestamp: Date.now(), originalRemoteJid: _s2Rjid, normalizedRemoteJid: _s2Njid });
+                      store.messageMap[_s2Mid] = { normalizedJid: _s2Njid, originalJid: _s2Rjid, timestamp: Date.now() };
+                      if (store.chats[_s2Njid].length > 20) {
+                          const _rmMsg = store.chats[_s2Njid].shift();
+                          if (_rmMsg?.key?.id) delete store.messageMap[_rmMsg.key.id];
+                      }
+                      const _tMapped = Object.keys(store.messageMap).length;
+                      if (_tMapped > 2000) {
+                          for (const ck of Object.keys(store.chats)) {
+                              if (['key', 'idGetter', 'dict', 'array'].includes(ck)) continue;
+                              if (store.chats[ck]?.length > 10) {
+                                  const removed = store.chats[ck].splice(0, store.chats[ck].length - 10);
+                                  for (const rm of removed) { if (rm?.key?.id) delete store.messageMap[rm.key.id]; }
+                              }
+                          }
+                      }
+                  }
+              }
+              if (m.message?.protocolMessage?.type === 0) {
+                  const _adSettings = await getCachedSettings();
+                  if (_adSettings?.antidelete === true) {
+                      const deletedKey = m.message.protocolMessage.key;
+                      const deletedMessageId = deletedKey.id;
+                      const deletedRemoteJid = deletedKey.remoteJid;
+                      if (deletedRemoteJid === 'status@broadcast' || deletedRemoteJid.includes('@broadcast') || deletedRemoteJid.includes('@newsletter')) return;
+                      const normalizedDeletedJid = normalizeJidForStorage(deletedRemoteJid);
+                      let deletedMessage = null;
+                      let chatJidToSearch = normalizedDeletedJid;
+                      const sqlRow = msgStore.getMessage(deletedMessageId);
+                      if (sqlRow) {
+                          deletedMessage = { key: sqlRow.message.key || { id: deletedMessageId, remoteJid: sqlRow.jid, participant: sqlRow.sender }, message: sqlRow.message.message || {}, pushName: sqlRow.message.pushName || '' };
+                          chatJidToSearch = sqlRow.jid;
+                      }
+                      if (!deletedMessage && store?.chats && store?.messageMap) {
+                          if (store.messageMap[deletedMessageId]) chatJidToSearch = store.messageMap[deletedMessageId].normalizedJid;
+                          if (store.chats[chatJidToSearch]) deletedMessage = store.chats[chatJidToSearch].find(msg => msg.key.id === deletedMessageId);
+                          if (!deletedMessage && normalizedDeletedJid !== chatJidToSearch && store.chats[normalizedDeletedJid]) {
+                              deletedMessage = store.chats[normalizedDeletedJid].find(msg => msg.key.id === deletedMessageId);
+                              if (deletedMessage) chatJidToSearch = normalizedDeletedJid;
+                          }
+                          if (!deletedMessage) {
+                              for (const [jid, messages] of Object.entries(store.chats)) {
+                                  if (['key', 'idGetter', 'dict', 'array'].includes(jid)) continue;
+                                  const foundMsg = messages.find(msg => msg.key.id === deletedMessageId);
+                                  if (foundMsg) { deletedMessage = foundMsg; chatJidToSearch = jid; break; }
+                              }
+                          }
+                      }
+                      if (deletedMessage) {
+                          const botJid = client.decodeJid(client.user.id);
+                          const sender = client.decodeJid(deletedMessage.key.participant || deletedMessage.key.remoteJid);
+                          const deleter = m.key.participant ? m.key.participant.split('@')[0] : 'Unknown';
+                          let groupName = 'Private Chat';
+                          if (chatJidToSearch.endsWith('@g.us')) {
+                              try { const gMeta = await fastGroupMetadata(client, chatJidToSearch); groupName = gMeta?.subject || 'Unknown Group'; } catch (e) { groupName = 'Unknown Group'; }
+                          }
+                          const deleteTime = new Date().toLocaleString('en-US', { timeZone: 'Africa/Nairobi' });
+                          const rawMessage = deletedMessage.message || {};
+                          const messageType = getMessageType(rawMessage);
+                          const voMedia = isViewOnceMessage(rawMessage) ? getViewOnceMedia(rawMessage) : null;
+                          try {
+                              if (voMedia) {
+                                  const hdr = `╔═✦「 Maker-Bot 」✦═╗\n   ───≫ Dᴇʟᴇᴛᴇᴅ Msɢ ≪───\n   々 Time: ${deleteTime}\n   々 Chat: ${groupName}\n   々 Type: ${messageType}\n   々 Deleted by: @${deleter}\n   々 Sender: @${sender.split('@')[0]}\n   ╰──────────☉`;
+                                  if (voMedia.image) { const buf = await downloadMedia(client, voMedia.image, 'image'); await client.sendMessage(botJid, { image: buf, caption: hdr + '\n   \n   👁️ *Deleted View Once Image*', mentions: [sender] }); }
+                                  else if (voMedia.video) { const buf = await downloadMedia(client, voMedia.video, 'video'); await client.sendMessage(botJid, { video: buf, caption: hdr + '\n   \n   👁️ *Deleted View Once Video*', mentions: [sender] }); }
+                                  else { await client.sendMessage(botJid, { text: hdr + '\n   \n   👁️ *Deleted View Once (media unavailable)*', mentions: [sender] }); }
+                              } else {
+                                  const msg = extractInnerMessage(rawMessage);
+                                  const hdr = `╔═✦「 Maker-Bot 」✦═╗\n   ───≫ Dᴇʟᴇᴛᴇᴅ Msɢ ≪───\n   々 Time: ${deleteTime}\n   々 Chat: ${groupName}\n   々 Type: ${messageType}\n   々 Deleted by: @${deleter}\n   々 Sender: @${sender.split('@')[0]}`;
+                                  if (msg.conversation) { await client.sendMessage(botJid, { text: hdr + `\n   ╔═✦「 Maker-Bot 」✦═╗\n   \n   📝 *Deleted Content:*\n   ${msg.conversation}`, mentions: [sender] }); }
+                                  else if (msg.extendedTextMessage?.text) { await client.sendMessage(botJid, { text: hdr + `\n   ╰───────☉\n   \n   📝 *Deleted Content:*\n   ${msg.extendedTextMessage.text}`, mentions: [sender] }); }
+                                  else if (msg.imageMessage) { const buf = await downloadMedia(client, msg.imageMessage, 'image'); await client.sendMessage(botJid, { image: buf, caption: hdr + `\n   ╰──────────☉\n   \n   📸 *Deleted Image:*\n   ${msg.imageMessage.caption || ''}`, mentions: [sender] }); }
+                                  else if (msg.videoMessage) { const buf = await downloadMedia(client, msg.videoMessage, 'video'); await client.sendMessage(botJid, { video: buf, caption: hdr + `\n   ╰────────☉\n   \n   🎥 *Deleted Video:*\n   ${msg.videoMessage.caption || ''}`, mentions: [sender] }); }
+                                  else if (msg.audioMessage) { const buf = await downloadMedia(client, msg.audioMessage, 'audio'); await client.sendMessage(botJid, { text: hdr + `\n   ╰─────────☉\n   \n   🎵 *Deleted Audio*`, mentions: [sender] }); await client.sendMessage(botJid, { audio: buf, ptt: msg.audioMessage.ptt || false, mimetype: 'audio/mpeg' }); }
+                                  else if (msg.stickerMessage) { const buf = await downloadMedia(client, msg.stickerMessage, 'sticker'); await client.sendMessage(botJid, { text: hdr + `\n   ╰───────☉\n   \n   😀 *Deleted Sticker*`, mentions: [sender] }); await client.sendMessage(botJid, { sticker: buf }); }
+                                  else if (msg.documentMessage) { const buf = await downloadMedia(client, msg.documentMessage, 'document'); await client.sendMessage(botJid, { document: buf, mimetype: msg.documentMessage.mimetype || 'application/octet-stream', fileName: msg.documentMessage.fileName || 'document', caption: hdr + `\n   ╰─────────☉\n   \n   📄 *Deleted Document:*\n   ${msg.documentMessage.fileName || ''}\n   ${msg.documentMessage.caption || ''}`, mentions: [sender] }); }
+                                  else if (msg.contactMessage) { await client.sendMessage(botJid, { text: hdr + `\n   ╰───────────────☉\n   \n   👤 *Deleted Contact:*\n   ${msg.contactMessage.displayName || 'Contact'}`, mentions: [sender] }); await client.sendMessage(botJid, { contacts: { displayName: msg.contactMessage.displayName, contacts: [{ vcard: msg.contactMessage.vcard }] } }); }
+                                  else if (msg.locationMessage) { await client.sendMessage(botJid, { text: hdr + `\n   ╰──────────☉\n   \n   📍 *Deleted Location*`, mentions: [sender] }); await client.sendMessage(botJid, { location: { degreesLatitude: msg.locationMessage.degreesLatitude, degreesLongitude: msg.locationMessage.degreesLongitude, name: msg.locationMessage.name || '', address: msg.locationMessage.address || '' } }); }
+                                  else if (msg.pollCreationMessage || msg.pollCreationMessageV3) { const poll = msg.pollCreationMessage || msg.pollCreationMessageV3; const options = (poll.options || []).map(o => o.optionName).join('\n   々 '); await client.sendMessage(botJid, { text: hdr + `\n   ╰──────────☉\n   \n   📊 *Deleted Poll:*\n   ${poll.name || 'Poll'}\n   々 ${options}`, mentions: [sender] }); }
+                                  else { await client.sendMessage(botJid, { text: hdr + `\n   ╰──────────☉\n   \n   ⚠️ *Deleted content could not be recovered*`, mentions: [sender] }); }
+                              }
+                          } catch (error) { console.log('❌ [ANTIDELETE ERROR]:', error); }
+                      }
+                  }
+              }
+              if (m.message?.protocolMessage?.type === 14 || m.message?.editedMessage) {
+                  const _aeSettings = await getCachedSettings();
+                  if (_aeSettings?.antiedit === true && store?.chats && store?.messageMap) {
+                      try {
+                          const editedProto = m.message.protocolMessage || {};
+                          const editKey = editedProto.key || m.message.editedMessage?.message?.protocolMessage?.key;
+                          const newMessage = editedProto.editedMessage?.message || m.message.editedMessage?.message;
+                          if (editKey && newMessage) {
+                              const editedMessageId = editKey.id;
+                              const editedRemoteJid = editKey.remoteJid || m.chat;
+                              if (editedRemoteJid !== 'status@broadcast' && !editedRemoteJid.includes('@broadcast') && !editedRemoteJid.includes('@newsletter')) {
+                                  const normalizedEditJid = normalizeJidForStorage(editedRemoteJid);
+                                  let originalMessage = null;
+                                  let chatJid = store.messageMap[editedMessageId]?.normalizedJid || normalizedEditJid;
+                                  if (store.chats[chatJid]) originalMessage = store.chats[chatJid].find(msg => msg.key.id === editedMessageId);
+                                  if (!originalMessage) { for (const [jid, messages] of Object.entries(store.chats)) { if (['key', 'idGetter', 'dict', 'array'].includes(jid)) continue; const found = messages.find(msg => msg.key.id === editedMessageId); if (found) { originalMessage = found; break; } } }
+                                  const botJid = client.decodeJid(client.user.id);
+                                  const editor = m.key.participant ? m.key.participant.split('@')[0] : m.sender?.split('@')[0] || 'Unknown';
+                                  let groupName = 'Private Chat';
+                                  if (editedRemoteJid.endsWith('@g.us')) { try { const gMeta = await fastGroupMetadata(client, editedRemoteJid); groupName = gMeta?.subject || 'Unknown Group'; } catch (e) {} }
+                                  const editTime = new Date().toLocaleString('en-US', { timeZone: 'Africa/Nairobi' });
+                                  let originalText = '';
+                                  if (originalMessage?.message) { const origMsg = extractInnerMessage(originalMessage.message); originalText = origMsg.conversation || origMsg.extendedTextMessage?.text || origMsg.imageMessage?.caption || origMsg.videoMessage?.caption || ''; }
+                                  const newInner = extractInnerMessage(newMessage);
+                                  const newText = newInner.conversation || newInner.extendedTextMessage?.text || newInner.imageMessage?.caption || newInner.videoMessage?.caption || '';
+                                  if (originalText || newText) {
+                                      let fullMsg = `╔═✦「 Maker-Bot 」✦═╗\n   ───≫ Eᴅɪᴛᴇᴅ Msɢ ≪───\n   々 Time: ${editTime}\n   々 Chat: ${groupName}\n   々 Edited by: @${editor}\n   ╰──────────☉`;
+                                      if (originalText) fullMsg += `\n   \n   Original:\n   ${originalText}`;
+                                      if (newText) fullMsg += `\n   \n   Edited to:\n   ${newText}`;
+                                      await client.sendMessage(botJid, { text: fullMsg, mentions: [m.key.participant || m.sender] });
+                                  }
+                              }
+                          }
+                      } catch (error) { console.log('❌ [ANTIEDIT ERROR]:', error); }
+                  }
+              }
+          })().catch(() => {});
+          if (cmd && typeof cmd === 'function') {
+              const _origSend = client.sendMessage.bind(client);
+              const _autoFqSend = async (jid, content, opts = {}) => {
+                  if (jid === m.chat && !opts.quoted &&
+                      (content.text !== undefined || content.image || content.video ||
+                       content.audio || content.sticker || content.document || content.poll) &&
+                      !content.react && !content.delete && !content.forward && !content.ptv) {
+                      opts = { ...opts, quoted: fakeQuoted };
+                  }
+                  return _origSend(jid, content, opts);
+              };
+              const _fqClient = Object.create(client);
+              _fqClient.sendMessage = _autoFqSend;
+              context.client = _fqClient;
+              try {
+                  await cmd(context);
+              } catch (error) {
+                  console.log(`❌ [COMMAND ${resolvedCommandName || 'UNKNOWN'} ERROR]:`, error);
+              } finally {
+                  context.client = client;
+              }
+          } else if (isDev && !itsMe && (settings.dmlagent === true || settings.dmlagent === 'true')) {
+              dmlaiFeature(context).catch(() => {});
+          } else if (!itsMe) {
+              autoai(context).catch(() => {});
+          }
+      } catch (err) {
+          console.log('❌ [DML] Error:', err);
+      }
+  };
+  process.on('uncaughtException', function (err) {
+      let e = String(err);
+      if (e.includes("conflict")) return;
+      if (e.includes("not-authorized")) return;
+      if (e.includes("Socket connection timeout")) return;
+      if (e.includes("rate-overlimit")) return;
+      if (e.includes("Connection Closed")) return;
+      if (e.includes("Timed Out")) return;
+      if (e.includes("Value not found")) return;
+      console.log('❌ [UNCAUGHT EXCEPTION]:', err);
+  });
+  
