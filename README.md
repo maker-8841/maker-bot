@@ -1,31 +1,26 @@
 
 <div align="center">
 
-<h1>『 🔥 MAKER-BOT 🔥 』</h1>
+<h2>『 🔥 MAKER-BOT 🔥 』</h2>
 
-<img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=900&size=28&pause=1000&color=39FF14&center=true&vCenter=true&width=800&lines=⚡+SYSTEM+ONLINE+⚡;◈+WHATSAPP+AUTOMATION+BY+MAKER+◈;◆+SMART+%E2%80%A2+FAST+%E2%80%A2+POWERFUL+◆" />
+<p>◆ SYSTEM ONLINE ◆</p>
 
-<p>
-  <b>╔══════════════════════════════╗</b>
-</p>
+<p>╔════════════════════════════╗</p>
 
-<h2>◈ SYSTEM STATUS: ACTIVE ◈</h2>
+<h3>◈ SYSTEM STATUS: ACTIVE ◈</h3>
 
 <p>◆ WHATSAPP AUTOMATION BY MAKER ◆</p>
 
 <h3>⚙ SMART • FAST • POWERFUL ⚙</h3>
 
-<p>
-  <b>╚══════════════════════════════╝</b>
-</p>
+<p>╚════════════════════════════╝</p>
 
-<h2>🚀 THE FUTURE IS HERE 🚀</h2>
+<h3>🚀 THE FUTURE IS HERE 🚀</h3>
 
-<p>
-  <b>CREATED BY MAKER | POWERED BY INNOVATION</b>
-</p>
+<p><b>CREATED BY MAKER | POWERED BY INNOVATION</b></p>
 
 </div>
+
 
 <p align="center">
 <img src="./MAKER-BOT-banner.png" width="100%">
