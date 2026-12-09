@@ -1,0 +1,46 @@
+import { getSettings, updateSetting } from '../../database/config.js';
+import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import { sendInteractive } from '../../lib/sendInteractive.js';
+
+export default async (context) => {
+    await ownerMiddleware(context, async () => {
+        const { client, m, args } = context;
+        const newStickerWM = args.join(" ") || null;  
+
+        let settings = await getSettings();
+
+        if (!settings) {
+            await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return await sendInteractive(client, m, `╭─❏ 「 STICKER WM 」
+│ Settings not found. Something's seriously broken.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+        }
+
+        if (newStickerWM !== null) {
+            if (newStickerWM === 'null') {
+                if (!settings.packname) {
+                    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+                    return await sendInteractive(client, m, `╭─❏ 「 STICKER WM 」
+│ The bot already has no sticker watermark.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+                }
+                await updateSetting('packname', '');
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+                await sendInteractive(client, m, `╭─❏ 「 STICKER WM 」
+│ Sticker watermark removed. Happy now?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            } else {
+                if (settings.packname === newStickerWM) {
+                    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+                    return await sendInteractive(client, m, `╭─❏ 「 STICKER WM 」
+│ Watermark already set to: ${newStickerWM}.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+                }
+                await updateSetting('packname', newStickerWM);
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+                await sendInteractive(client, m, `╭─❏ 「 STICKER WM」
+│ Watermark updated to: ${newStickerWM}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            }
+        } else {
+            await sendInteractive(client, m, `╭─❏ 「 STICKER WM」
+│ Current watermark: ${settings.packname || 'None set'}\n│ \n│ Use '${settings.prefix}stickerwm null' to remove\n│ Use '${settings.prefix}stickerwm <text>' to set\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+        }
+    });
+};
