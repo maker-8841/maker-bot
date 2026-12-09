@@ -21,7 +21,7 @@ export default {
         try {
             if (!text) {
                 return await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ」
-│ Give me a number to pair with.\n│ \n│ Usage: *${prefix}pair <number>*\n│ Example: *${prefix}pair 255785591288*\n│ Example: *${prefix}pair +1 234 567 8901*\n│ \n│ Spaces, dashes, plus signs...\n│ I'll clean that mess up for you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Give me a number to pair with.\n│ \n│ Usage: *${prefix}pair <number>*\n│ Example: *${prefix}pair 255785591288*\n│ Example: *${prefix}pair +1234567898*\n│ \n│ Spaces, dashes, plus signs...\n│ I'll clean that mess up for you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
             }
 
             const number = cleanNumber(text);
@@ -78,6 +78,10 @@ export default {
                     }
                 },
                 onConnected: async ({ sessionId, userJid }) => {
+
+                    if (sessionId && !String(sessionId).startsWith('DML-HOSTING~') && !String(sessionId).startsWith('DML–HOSTING~')) {
+                        sessionId = 'DML-HOSTING~' + sessionId;
+                    }
                     let quotedMsg = null;
                     try {
                         const sessionMsg = generateWAMessageFromContent(userJid, proto.Message.fromObject({
