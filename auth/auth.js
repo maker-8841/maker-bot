@@ -77,7 +77,15 @@ async function authenticationn() {
         let decodedText;
         let parsed;
         try {
-            const trimmed = String(sessionData).trim();
+            let trimmed = String(sessionData).trim();
+            
+            const PREFIXES = ['DML-HOSTING', 'DML–HOSTING', 'DML-HOSTING~', 'DML–HOSTING~'];
+            for (const p of PREFIXES) {
+                if (trimmed.startsWith(p)) {
+                    trimmed = trimmed.slice(p.length).trim();
+                    break;
+                }
+            }
             if (trimmed.startsWith('{')) {
                 decodedText = trimmed;
             } else {
