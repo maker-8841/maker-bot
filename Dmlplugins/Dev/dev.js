@@ -11,7 +11,7 @@ export default {
 
     const devPhone = '255785591288';
     const devName = 'Tech | Maker Bot Dev';
-    const devOrg = 'Maker Bot Bot';
+    const devOrg = 'Maker Bot';
     const githubUrl = 'https://github.com/maker-8841/maker-bot';
     const waUrl = `https://wa.me/${devPhone}`;
 
