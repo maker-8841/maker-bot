@@ -7,7 +7,7 @@ import { commands, totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
 import { ButtonV2 } from '@whiskeysockets/baileys';
 
-const botName = process.env.BOTNAME || "DML-MD";
+const botName = process.env.BOTNAME || "Maker Bot";
 let hasSentStartMessage = false;
 
 function getGreeting() {
