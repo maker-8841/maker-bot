@@ -1,8 +1,8 @@
 {
-  "name": "DML-MD",
+  "name": "Maker Bot",
   "description": "⚡ A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.",
-  "website": "https://github.com/MLILA05/DML-MD-DEPLOY2#readme",
-  "repository": "https://github.com/MLILA05/DML-MD-DEPLOY2.git",
+  "website": "https://github.com/maker-8841/maker-bot#readme",
+  "repository": "https://github.com/maker-8841/maker-bot.git",
   "logo": "https://raw.githubusercontent.com/xhclintohn/Music-Clips-Collection/main/images/dml.jpg",
   "success_url": "/",
   "keywords": [
@@ -12,10 +12,10 @@
     "heroku",
     "whatsapp bot",
     "wa bot",
-    "dml-md"
+    "maker-bot"
   ],
   "scripts": {
-    "postdeploy": "echo 'DML-MD has been successfully deployed✅'"
+    "postdeploy": "echo 'Maker Bot has been successfully deployed✅'"
   },
   "build": {
     "languages": [
