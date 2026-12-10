@@ -10,9 +10,8 @@
 <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=600&size=15&duration=2500&pause=900&color=B68AFF&center=true&vCenter=true&width=430&height=25&lines=THE+FUTURE+IS+HERE;POWERED+BY+INNOVATION" />
 
 </div>
-
 <p align="center">
-<img src="./MAKER-BOT-banner.png" width="100%">
+  <img src="maker-bot-logo.jpg" width="200" alt="MAKER-BOT">
 </p>
 
 ### 🔹 Step 1: Generate Session ID
