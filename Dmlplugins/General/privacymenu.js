@@ -9,7 +9,7 @@ export default {
   run: async (context) => {
     const { client, m, pict } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-    const botname = 'Dml–md';
+    const botname = 'Maker Bot';
 
     const settings = await getSettings();
     const effectivePrefix = settings.prefix || '';
@@ -45,10 +45,10 @@ export default {
       contextInfo: {
         externalAdReply: {
           showAdAttribution: false,
-          title: `DML-MD WA bot`,
+          title: `Maker Bot WA bot`,
           body: `©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
           thumbnail: pict,
-          sourceUrl: `https://github.com/MLILA05/DML-MD-DEPLOY2`,
+          sourceUrl: `https://github.com/maker-8841/maker-bot`,
           mediaType: 1,
           renderLargerThumbnail: true
         }
