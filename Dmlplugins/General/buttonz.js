@@ -12,7 +12,7 @@ export default {
       await client.sendMessage(m.chat, {
         text: `╭─❏ 「 Mᴇɴᴜ」
 │ Choose an option from the list:\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
-        footer: 'DML-MD Bot',
+        footer: 'Maker Bot Bot',
         sections: [
           {
             title: 'General Commands',
