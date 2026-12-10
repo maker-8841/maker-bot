@@ -67,7 +67,7 @@ export default {
                     endCardTiles: [],
                     text: menuText.trim(),
                     matchedText: HOSTING_URL,
-                    description: `Powered by ${botname || 'DML-MD'}`,
+                    description: `Powered by ${botname || 'Maker Bot'}`,
                     title: botname || 'Menu',
                     previewType: 0,
                     jpegThumbnail: media.imageMessage.jpegThumbnail,
