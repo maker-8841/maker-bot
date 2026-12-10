@@ -8,8 +8,6 @@
 
 <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=600&size=15&duration=2500&pause=900&color=B68AFF&center=true&vCenter=true&width=430&height=25&lines=THE+FUTURE+IS+HERE;POWERED+BY+INNOVATION" />
 
-<br>
-
 <img src="https://raw.githubusercontent.com/maker-8841/maker-bot/main/maker-bot-logo.jpg" width="180" alt="MAKER-BOT">
 
 </div>
