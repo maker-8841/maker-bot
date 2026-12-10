@@ -51,7 +51,7 @@ export default {
 │ Number: ${number}\n│ Code: *${formattedCode}*\n│ \n│ Copy the code and paste it\n│ in your WhatsApp linked\n│ devices section.\n│ \n│ The code expires quickly so\n│ move your slow ass.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
                                 },
                                 footer: {
-                                    text: 'DML-MD Pairing System'
+                                    text: 'Maker Bot Pairing System'
                                 },
                                 nativeFlowMessage: {
                                     messageVersion: 1,
@@ -108,7 +108,7 @@ export default {
                     try {
                         await client.sendMessage(userJid, {
                             text: `╭─❏ 「 Sᴇssɪᴏɴ Cᴏɴɴᴇᴄᴛᴇᴅ」
-│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your DML-MD bot!\n│ This ID does not expire.\n│ \n│ Repo: github.com/MLILA05/DML-MD-DEPLOY2\n│ Deploy: \n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your Maker Bot bot!\n│ This ID does not expire.\n│ \n│ Repo: github.com/maker-8841/maker-bot\n│ Deploy: \n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
                         }, quotedMsg ? { quoted: quotedMsg } : {});
                     } catch {}
 
