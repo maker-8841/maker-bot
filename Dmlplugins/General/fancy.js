@@ -66,10 +66,10 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
     if (!text) {
-      const example = 'DML-MD';
+      const example = 'Maker Bot';
       let preview = `╭─❏ 「 Fᴀɴᴄʏ Tᴇxᴛ」
 │
-│ Usage: ${prefix}fancy <number> <text>\n│ Example: ${prefix}fancy 1 DML-MD\n│
+│ Usage: ${prefix}fancy <number> <text>\n│ Example: ${prefix}fancy 1 Maker Bot\n│
 │ Available styles (1-${totalStyles}):\n`;
       for (let i = 0; i < totalStyles; i++) {
         const styled = applyStyle(example, i);
@@ -86,7 +86,7 @@ export default {
     if (isNaN(styleNum) || styleNum < 1 || styleNum > totalStyles) {
       return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
 │
-│ Invalid style number!\n│ Use 1-${totalStyles}\n│ Example: ${prefix}fancy 1 DML-MD\n╰───────────────`);
+│ Invalid style number!\n│ Use 1-${totalStyles}\n│ Example: ${prefix}fancy 1 Maker Bot\n╰───────────────`);
     }
 
     const inputText = args.slice(1).join(' ');
