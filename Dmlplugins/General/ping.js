@@ -4,10 +4,10 @@ import { detectHostingPlatform } from '../../lib/hostPlatform.js';
 
 const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) return 'Good morning';
-    if (hour >= 12 && hour < 17) return 'Good afternoon';
-    if (hour >= 17 && hour < 21) return 'Good evening';
-    return 'Good night';
+    if (hour >= 1 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 16) return 'Good afternoon';
+    if (hour >= 16 && hour < 19) return 'Good evening';
+    if (hour >= 19 && hour < 23) return 'Good night';
 };
 
 const getPlatform = () => {
