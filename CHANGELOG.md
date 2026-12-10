@@ -79,7 +79,7 @@
 
 ## 1.2.24
 
-- New fancy `.menu` for Android: product-image header, limited-time-offer card, bottom sheet with Browse Categories (auto-loads every plugin folder with command counts — new folders show up by themselves) and a Hosting Site button (). Styled in DML-MD's own box format. iOS keeps the plain text menu.
+- New fancy `.menu` for Android: product-image header, limited-time-offer card, bottom sheet with Browse Categories (auto-loads every plugin folder with command counts — new folders show up by themselves) and a Hosting Site button (). Styled in Maker Bot's own box format. iOS keeps the plain text menu.
 - New `.menu2`: full command list with a link-preview header, every category in its own box.
 - New `.menu3`: numbered category menu — reply with a number (or just send the number) to see that category's commands.
 - Plugin folders reorganised: Downloads → Downloader, Groups → Group, Utils → Tools, Effects → Logos, plus new Games (chess, coinflip, dice, games, runner, ttt) and Dev (eval, shell, getfunc, devpanel, getcmd, addcmd, delcmd, dev) folders. New `.gamesmenu` and `.devmenu` commands.
@@ -121,7 +121,7 @@
 
 ## 1.2.19
 
-- `.update` now checks versions first: it compares your DML-MD and Baileys versions against GitHub and only updates what is outdated. If everything is current it says so and changes nothing. `.update check` reports versions without updating, `.update force` updates everything regardless.
+- `.update` now checks versions first: it compares your Maker Bot and Baileys versions against GitHub and only updates what is outdated. If everything is current it says so and changes nothing. `.update check` reports versions without updating, `.update force` updates everything regardless.
 - Fixed `.update` / `.updatebails` Baileys reinstalls silently reverting on the next start: the reinstall now updates package-lock.json too, so npm cannot restore the old Baileys commit afterwards.
 - `.update` restart no longer needs pm2: if pm2 is not available, the bot relaunches itself after updating.
 
@@ -174,8 +174,8 @@
 
 ## 1.2.11
 
-- New domain links: the trial check now calls the Nyx Hosting API on  instead of hosting.dml-md, and the expiry and renewal messages now point at . Both addresses serve the same site, so the trial check and the renewal flow work exactly as before.
-- MainBot site: the `.script` command now shows  as the bot site instead of https://dml-md.
+- New domain links: the trial check now calls the Nyx Hosting API on  instead of hosting.maker-bot, and the expiry and renewal messages now point at . Both addresses serve the same site, so the trial check and the renewal flow work exactly as before.
+- MainBot site: the `.script` command now shows  as the bot site instead of https://maker-bot.
 
 ## 1.2.10
 
@@ -206,7 +206,7 @@
 
 ## 1.2.5
 
-- LID handling: replying to a message in a DM with `.ban` no longer returns a LID. Quoted senders are now resolved from the original stored message (in-memory store and saved message record, using the original key's phone-number identity) and, in a DM, from the DM chat itself, with the new `resolveQuotedJid` helper in `lib/lidResolver.js` and a 4 second cap in `src/dml-md.js` so an unresolvable quoted LID never stalls a message.
+- LID handling: replying to a message in a DM with `.ban` no longer returns a LID. Quoted senders are now resolved from the original stored message (in-memory store and saved message record, using the original key's phone-number identity) and, in a DM, from the DM chat itself, with the new `resolveQuotedJid` helper in `lib/lidResolver.js` and a 4 second cap in `src/maker-bot.js` so an unresolvable quoted LID never stalls a message.
 - LID handling: `.ban` no longer stores a LID as a banned number. A quoted or mentioned target that is still a LID after every resolver has run now gets the clear "couldn't resolve" message instead of banning the 15-digit LID as if it were a phone number, matching the `.addsudo` behaviour from 1.2.4. Group replies are unchanged: the DM chat fallback only runs outside groups, and group quoted targets still resolve through Baileys lidMapping, the stored map and fresh group metadata.
 
 ## 1.2.4
