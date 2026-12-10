@@ -10,9 +10,9 @@ export default {
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
     const devPhone = '255785591288';
-    const devName = 'Tech | DML-MD Dev';
-    const devOrg = 'DML-MD Bot';
-    const githubUrl = 'https://github.com/MLILA05/DML-MD-DEPLOY2';
+    const devName = 'Tech | Maker Bot Dev';
+    const devOrg = 'Maker Bot Bot';
+    const githubUrl = 'https://github.com/maker-8841/maker-bot';
     const waUrl = `https://wa.me/${devPhone}`;
 
     try {
