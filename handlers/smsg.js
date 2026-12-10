@@ -349,7 +349,7 @@ function smsg(conn, m, store, resolvedChatJid = null) {
     try {
       return conn.sendMessage(chatId, {
         text: String(text),
-        title: 'DML-MD',
+        title: 'Maker Bot',
         subtitle: '',
         footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml',
         interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],
