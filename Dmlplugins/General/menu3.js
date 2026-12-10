@@ -48,7 +48,7 @@ export default {
             `│ \n` +
             `│ ${greeting}, @${m.sender.split('@')[0].split(':')[0]}\n` +
             `│ \n` +
-            `│ Bot: DML-MD\n` +
+            `│ Bot: Maker Bot\n` +
             `│ Prefix: ${prefix}\n` +
             `│ Mode: ${mode}\n` +
             `│ Total Commands: ${total}\n` +
