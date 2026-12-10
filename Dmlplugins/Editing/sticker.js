@@ -95,7 +95,7 @@ export default async (context) => {
                 const keepWhole = /\b(full|whole|fit|contain)\b/.test(opt);
 
                 const sticker = new Sticker(buffer, {
-                    pack: packname || 'DML-MD',
+                    pack: packname || 'Maker Bot',
                     author: '',
                     type: keepWhole ? StickerTypes.FULL : StickerTypes.CROPPED,
                     categories: ['🤩', '🎉'],
