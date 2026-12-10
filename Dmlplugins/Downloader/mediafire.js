@@ -37,7 +37,7 @@ export default async (context) => {
       document: { url: file.link },
       fileName: file.name,
       mimetype: 'application/octet-stream',
-      caption: `╭─❏ 「 MEDIAFIRE DL」\n│ File: ${file.name}${file.size ? `\n│ Size: ${file.size}` : ''}\n│ Downloaded by ${botname || 'DML-MD'}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+      caption: `╭─❏ 「 MEDIAFIRE DL」\n│ File: ${file.name}${file.size ? `\n│ Size: ${file.size}` : ''}\n│ Downloaded by ${botname || 'Maker Bot'}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
     });
   } catch (error) {
     console.error('mediafire error:', error);
