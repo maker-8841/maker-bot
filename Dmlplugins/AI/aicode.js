@@ -10,7 +10,7 @@ import { groqChat } from '../../lib/groqChat.js';
       if (!text) {
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
           return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Provide a language and prompt.\n│ Usage: ${prefix}aicode <language> <prompt>\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Provide a language and prompt.\n│ Usage: ${prefix}aicode <language> <prompt>\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
 
       const [language, ...promptArr] = text.split(' ');
@@ -19,7 +19,7 @@ import { groqChat } from '../../lib/groqChat.js';
       if (!language || !prompt) {
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
           return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Missing language or prompt.\n│ Example: ${prefix}aicode python hello world\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Missing language or prompt.\n│ Example: ${prefix}aicode python hello world\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
       let _km = {};
       try { _km = await import('../../keys.js'); } catch {}
@@ -27,7 +27,7 @@ import { groqChat } from '../../lib/groqChat.js';
       if (!_groqKeys.length) {
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
           return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ No GROQ key set. Add GROQ_KEY_1 to env vars.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ No GROQ key set. Add GROQ_KEY_1 to env vars.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
       const _callGroq = async (payload) => {
           const tried = new Set();
@@ -60,12 +60,12 @@ import { groqChat } from '../../lib/groqChat.js';
           await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
           sendInteractive(client, m, `╭─❏ 「 Aɪ Cᴏᴅᴇ」
 │ Language: ${language}\n│
-${code}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+${code}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       } catch (error) {
           console.error('aicode error:', error);
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
           sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Code generation failed. ${error.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Code generation failed. ${error.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
   };
   

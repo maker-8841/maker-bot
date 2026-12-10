@@ -17,7 +17,7 @@ export default {
 
         const fmt = (title, body) =>
             `╭─❏ 「 ${title}」
-${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         if (!args || args.length === 0) {
             const pluginsDir = path.join(__dirname, '..');

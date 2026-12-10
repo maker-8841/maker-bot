@@ -11,7 +11,7 @@ export default async (context) => {
         if (!m.quoted) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Quote an image first.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Quote an image first.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const q = m.quoted || m;
@@ -20,7 +20,7 @@ export default async (context) => {
         if (!mime.startsWith('image/')) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ That's not an image, you donkey.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ That's not an image, you donkey.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         let _km = {};
@@ -83,13 +83,13 @@ export default async (context) => {
             m.chat,
             {
                 text: `╭─❏ 「 Iᴍᴀɢᴇ Aɴᴀʟʏsɪs」
-${result.split('\n').map(l => `│ ${l}`).join('\n')}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` }
+${result.split('\n').map(l => `│ ${l}`).join('\n')}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` }
         );
 
     } catch (err) {
         console.error('vision error:', err);
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
         await sendInteractive(client, m, `╭─❏ 「 Fᴀɪʟᴇᴅ」
-│ Vision analysis failed.\n│ ${err.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Vision analysis failed.\n│ ${err.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

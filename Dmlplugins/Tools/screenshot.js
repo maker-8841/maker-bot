@@ -8,12 +8,12 @@ await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
 try {
 let cap = `╭─❏ 「 SCREENSHOT」
-│ Screenshot by ${botname}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ Screenshot by ${botname}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
 
 if (!text) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 USAGE 」
-│ Provide a website link to screenshot.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`)
+│ Provide a website link to screenshot.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
 }
 
 const url = /^https?:\/\//i.test(text) ? text : `https://${text}`;
@@ -26,7 +26,7 @@ await client.sendMessage(m.chat, { image: { url: image }, caption: cap});
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
 
 sendInteractive(client, m, `╭─❏ 「 ERROR 」
-│ Screenshot failed. Probably your garbage link.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`)
+│ Screenshot failed. Probably your garbage link.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
 
 }
 

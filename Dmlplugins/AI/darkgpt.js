@@ -15,7 +15,7 @@ export default {
             return sendInteractive(client, m, `╭─❏ 「 Dᴀʀᴋ Gᴘᴛ」
 │ Example: ${prefix || '.'}darkgpt your question
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         try {
             const { reply } = await groqChat({
@@ -30,14 +30,14 @@ export default {
             await sendInteractive(client, m, `╭─❏ 「 Dᴀʀᴋ Gᴘᴛ」
 │ ${reply}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } catch (error) {
             console.error('DarkGPT error:', error);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             await sendInteractive(client, m, `╭─❏ 「 Dᴀʀᴋ Gᴘᴛ」
 │ ${error.message || error}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

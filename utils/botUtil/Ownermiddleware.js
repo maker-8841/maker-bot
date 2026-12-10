@@ -3,7 +3,7 @@ const Ownermiddleware = async (context, next) => {
 
     if (!Owner) {
         return m.reply(`╭─❏ 「 Aᴄᴄᴇss Dᴇɴɪᴇᴅ」
-│ This command is for the owner only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ This command is for the owner only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     await next();

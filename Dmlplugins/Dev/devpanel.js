@@ -35,13 +35,13 @@ export default {
 │ CRM: ${crm.backend || 'json'} · msgs ${crm.messages ?? crm.totalMessages ?? 0}
 │ Host: ${os.hostname()}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
                 await sendInteractive(client, m, body);
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
             } catch (e) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-                await sendInteractive(client, m, `╭─❏ 「 DEVPANEL 」\n│ Failed: ${e?.message || e}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+                await sendInteractive(client, m, `╭─❏ 「 DEVPANEL 」\n│ Failed: ${e?.message || e}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
         });
     }

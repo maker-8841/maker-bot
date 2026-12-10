@@ -18,12 +18,12 @@ export default {
             return sendInteractive(client, m, `╭─❏ 「 Jᴏᴋᴇ」
 │
 │ 😐 ${setup}\n│
-│ 😂 ${delivery}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ 😂 ${delivery}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } catch {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 Jᴏᴋᴇ」
 │
-│ Your life is the joke, I'm too tired to think of another one.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Your life is the joke, I'm too tired to think of another one.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

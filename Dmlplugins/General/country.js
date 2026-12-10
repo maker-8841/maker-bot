@@ -12,7 +12,7 @@ export default {
         if (!query) {
             return sendInteractive(client, m, `╭─❏ 「 Cᴏᴜɴᴛʀʏ Iɴғᴏ」
 │
-│ Usage: .country Kenya\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Usage: .country Kenya\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         try {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -31,12 +31,12 @@ export default {
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
             return sendInteractive(client, m, `╭─❏ 「 Cᴏᴜɴᴛʀʏ Iɴғᴏ」
 │
-│ ${flag} ${name}\n│ 📋 Official: ${official}\n│ 🏙️ Capital: ${capital}\n│ 🌍 Region: ${region}${sub ? ' / ' + sub : ''}\n│ 👥 Population: ${pop}\n│ 💰 Currency: ${currencies}\n│ 🗣️ Language(s): ${langs}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${flag} ${name}\n│ 📋 Official: ${official}\n│ 🏙️ Capital: ${capital}\n│ 🌍 Region: ${region}${sub ? ' / ' + sub : ''}\n│ 👥 Population: ${pop}\n│ 💰 Currency: ${currencies}\n│ 🗣️ Language(s): ${langs}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } catch {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return sendInteractive(client, m, `╭─❏ 「 Cᴏᴜɴᴛʀʏ Iɴғᴏ」
 │
-│ Country not found. Did you make it up?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Country not found. Did you make it up?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

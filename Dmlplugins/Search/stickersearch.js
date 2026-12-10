@@ -55,7 +55,7 @@ export default {
     if (!text) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       return sendInteractive(client, m, `╭─❏ 「 STICKERSEARCH 」
-│\n│ Give me a search term.\n│ Example: .stickersearch patrick\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│\n│ Give me a search term.\n│ Example: .stickersearch patrick\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -64,7 +64,7 @@ export default {
     if (!packs.length) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       return sendInteractive(client, m, `╭─❏ 「 STICKERSEARCH 」
-│\n│ No sticker packs found for "${text}".\n│ Try a different search term.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│\n│ No sticker packs found for "${text}".\n│ Try a different search term.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     const top = packs.slice(0, 10);
@@ -74,7 +74,7 @@ export default {
     top.forEach((v, i) => {
       list += `│ ${i + 1}. ${v.name}\n│    Author: ${v.author} • Stickers: ${v.count}\n`;
     });
-    list += `│\n│ Reply with a number (1-${top.length}) to send that pack.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    list += `│\n│ Reply with a number (1-${top.length}) to send that pack.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
     await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
     await sendInteractive(client, m, list);

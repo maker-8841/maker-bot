@@ -105,7 +105,7 @@ export default {
       menuText += `╰───────────────\n\n`;
     }
 
-    menuText += `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    menuText += `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
     await client.sendMessage(m.chat, {
@@ -123,7 +123,7 @@ export default {
     try {
       const btnV2 = new ButtonV2(client);
       btnV2.setBody(`╭─❏ 「 Quick Nav」\n│ Tap a category to jump to it\n╰───────────────`)
-          .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml')
+          .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech')
           .addButton('📜 General', `${effectivePrefix}generalmenu`)
           .addButton('🛠️ Settings', `${effectivePrefix}settingsmenu`)
           .addButton('👥 Groups', `${effectivePrefix}groupmenu`);

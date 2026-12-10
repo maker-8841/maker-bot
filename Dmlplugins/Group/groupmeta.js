@@ -1,7 +1,7 @@
 import middleware from '../../utils/botUtil/middleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const fmt = (title, msg) => `╭─❏ 「 ${title}」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (title, msg) => `╭─❏ 「 ${title}」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const nameHandler = async (context) => {
     await middleware(context, async () => {

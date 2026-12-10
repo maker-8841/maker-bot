@@ -5,7 +5,7 @@ const BOX = (title, lines) => {
     const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
     return `╭─❏ 「 ${title}」
 │
-${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 };
 
 const resolveP = (p, participants) => {

@@ -7,7 +7,7 @@ const _lastReportTimes = new Map();
 
 const REPORT_INTERVAL = 24 * 60 * 60 * 1000;
 
-const fmt = (msg) => `╭─❏ 「 AUTOREPORT」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 AUTOREPORT」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 async function runReport(client, jid) {
     const result = await generateAndSendReport(client, jid);

@@ -37,7 +37,7 @@ export default {
 │ node_modules is left in place — nothing is wiped.
 │ This is much lighter than a full reinstall.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 );
 
                 const { stdout, stderr } = await execAsync(`npm install --no-audit --no-fund ${BAILEYS_SPEC}`, {
@@ -62,7 +62,7 @@ ${errTail ? '│ \n│ notes:\n' + errTail.split('\n').map(l => '│ ' + l).join
 │ The version number may stay the same if the test branch
 │ did not bump it — the install still pulls the latest test code.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 );
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
             } catch (e) {
@@ -78,7 +78,7 @@ ${short.split('\n').map(l => '│ ' + l).join('\n')}
 │ Nothing was deleted — the bot is still running on Baileys ${before}.
 │ Safe to try again, or restart from the panel instead.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 );
             }
         });

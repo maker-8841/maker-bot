@@ -14,12 +14,12 @@ export default {
             await client.sendMessage(m.chat, {
                 image: { url },
                 caption: `╭─❏ 「 Hᴜsʙᴀɴᴅᴏ」
-╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞ᴅ 𝐁𝐲 Dml`
+╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞ᴅ 𝐁𝐲 Maker Tech`
             });
         } catch (error) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             await sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Husbando fled!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Husbando fled!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

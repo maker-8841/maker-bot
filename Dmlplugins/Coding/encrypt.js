@@ -23,9 +23,9 @@ export default async (context) => {
 
         console.log("Successfully encrypted the code");
         sendInteractive(client, m, `╭─❏ 「 ENCRYPTED」
-│ ${obfuscationResult.getObfuscatedCode()}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${obfuscationResult.getObfuscatedCode()}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     } else {
         sendInteractive(client, m, `╭─❏ 「 ENCRYPT」
-│ Tag a valid JavaScript code to encrypt.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Tag a valid JavaScript code to encrypt.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

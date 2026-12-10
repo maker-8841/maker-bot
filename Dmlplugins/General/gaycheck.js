@@ -35,7 +35,7 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Who the fuck am I torching?\n│ Tag someone or I'll roast your\n│ sorry ass to ashes!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Who the fuck am I torching?\n│ Tag someone or I'll roast your\n│ sorry ass to ashes!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
 
       targetNumber = targetUser.split('@')[0];
@@ -43,7 +43,7 @@ export default {
         console.error(`Failed to extract target number from JID: ${targetUser}`);
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ This user's ID is fucked beyond\n│ repair. Try again, you brainless twit!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ This user's ID is fucked beyond\n│ repair. Try again, you brainless twit!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
 
     
@@ -51,7 +51,7 @@ export default {
         m.chat,
         {
           text: `╭─❏ 「 Sᴄᴀɴɴɪɴɢ」
-│ Cracking open @${targetNumber}'s soul\n│ for gay vibes...\n│ This is gonna hurt like hell,\n│ you weakling!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+│ Cracking open @${targetNumber}'s soul\n│ for gay vibes...\n│ This is gonna hurt like hell,\n│ you weakling!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
           mentions: [targetUser] }
       );
 
@@ -261,7 +261,7 @@ export default {
 │ and scientific, you sensitive
 │ snowflake! Cry about it!
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
       await client.sendMessage(
         m.chat,
@@ -283,6 +283,6 @@ export default {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       console.error(`Gaycheck command detonated: ${error.stack}`);
       await sendInteractive(client, m, `╭─❏ 「 Cʀᴀsʜᴇᴅ」
-│ This shit blew up harder than your\n│ ego! Can't check gay levels now,\n│ you doomed idiot!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ This shit blew up harder than your\n│ ego! Can't check gay levels now,\n│ you doomed idiot!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
   } };

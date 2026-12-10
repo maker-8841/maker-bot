@@ -6,7 +6,7 @@ export default async (context) => {
   await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
   if (!text) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    return sendInteractive(client, m, `╭─❏ 「 YT」\n│ Example: ${prefix}yt https://youtu.be/xxxx [mp3/mp4]\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+    return sendInteractive(client, m, `╭─❏ 「 YT」\n│ Example: ${prefix}yt https://youtu.be/xxxx [mp3/mp4]\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
   const parts = text.trim().split(/\s+/);
   const ytUrl = parts[0];
@@ -14,7 +14,7 @@ export default async (context) => {
   const id = extractYtId(ytUrl);
   if (!id) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    return sendInteractive(client, m, '╭─❏ 「 YT」\n│ Invalid YouTube link.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml');
+    return sendInteractive(client, m, '╭─❏ 「 YT」\n│ Invalid YouTube link.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech');
   }
   try {
     const fullUrl = `https://youtube.com/watch?v=${id}`;
@@ -24,7 +24,7 @@ export default async (context) => {
       const buf = await mediaBuffer(media);
       await client.sendMessage(m.chat, {
         video: buf, mimetype: 'video/mp4',
-        caption: `╭─❏ 「 YT 」\n│ 🎬 ${(media.title || 'YouTube Video').slice(0, 80)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+        caption: `╭─❏ 「 YT 」\n│ 🎬 ${(media.title || 'YouTube Video').slice(0, 80)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
       });
     } else {
       const media = await resolveYoutubeAudio(fullUrl);
@@ -38,6 +38,6 @@ export default async (context) => {
   } catch (e) {
     console.error('yt error:', e);
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    sendInteractive(client, m, `╭─❏ 「 ERROR 」\n│ Failed: ${e.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+    sendInteractive(client, m, `╭─❏ 「 ERROR 」\n│ Failed: ${e.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 };

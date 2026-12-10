@@ -176,7 +176,7 @@ export default {
         `╭─❏ 「 Tips」\n` +
         `│ Only owner/sudo can change settings.\n` +
         `│ Settings save instantly to database.\n` +
-        `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+        `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
       await sendInteractive(client, m, message);
     });

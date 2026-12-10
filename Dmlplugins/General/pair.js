@@ -21,23 +21,23 @@ export default {
         try {
             if (!text) {
                 return await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ」
-│ Give me a number to pair with.\n│ \n│ Usage: *${prefix}pair <number>*\n│ Example: *${prefix}pair 255785591288*\n│ Example: *${prefix}pair +1234567898*\n│ \n│ Spaces, dashes, plus signs...\n│ I'll clean that mess up for you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Give me a number to pair with.\n│ \n│ Usage: *${prefix}pair <number>*\n│ Example: *${prefix}pair 255785591288*\n│ Example: *${prefix}pair +1234567898*\n│ \n│ Spaces, dashes, plus signs...\n│ I'll clean that mess up for you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             const number = cleanNumber(text);
 
             if (number.length < 6 || number.length > 15) {
                 return await sendInteractive(client, m, `╭─❏ 「 Iɴᴠᴀʟɪᴅ Nᴜᴍʙᴇʀ」
-│ That number is garbage.\n│ Cleaned: ${number}\n│ Need 6-15 digits with country code.\n│ Try again with a real number.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ That number is garbage.\n│ Cleaned: ${number}\n│ Need 6-15 digits with country code.\n│ Try again with a real number.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             if (isPairingActive(number)) {
                 return await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ」
-│ A pairing for ${number}\n│ is already running.\n│ Wait for it to finish first.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ A pairing for ${number}\n│ is already running.\n│ Wait for it to finish first.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ」
-│ Generating code for: ${number}\n│ Hold on, this takes a sec...\n│ Please don't spam the command.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Generating code for: ${number}\n│ Hold on, this takes a sec...\n│ Please don't spam the command.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 
             await startPairing(number, {
                 newsletterJid: '120363403958418756@newsletter',
@@ -48,7 +48,7 @@ export default {
                             interactiveMessage: {
                                 body: {
                                     text: `╭─❏ 「 Pᴀɪʀɪɴɢ Cᴏᴅᴇ」
-│ Number: ${number}\n│ Code: *${formattedCode}*\n│ \n│ Copy the code and paste it\n│ in your WhatsApp linked\n│ devices section.\n│ \n│ The code expires quickly so\n│ move your slow ass.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ Number: ${number}\n│ Code: *${formattedCode}*\n│ \n│ Copy the code and paste it\n│ in your WhatsApp linked\n│ devices section.\n│ \n│ The code expires quickly so\n│ move your slow ass.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                                 },
                                 footer: {
                                     text: 'Maker Bot Pairing System'
@@ -74,7 +74,7 @@ export default {
                         console.error('[pair] code button failed:', btnErr?.message || btnErr);
                         await client.sendMessage(m.chat, { react: { text: '', key: m.reactKey } }).catch(() => {});
                         await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ Cᴏᴅᴇ」
-│ Number: ${number}\n│ Code: *${formattedCode}*\n│ \n│ Copy the code above and paste\n│ it in your WhatsApp linked\n│ devices section. Hurry up,\n│ it expires quick.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Number: ${number}\n│ Code: *${formattedCode}*\n│ \n│ Copy the code above and paste\n│ it in your WhatsApp linked\n│ devices section. Hurry up,\n│ it expires quick.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                     }
                 },
                 onConnected: async ({ sessionId, userJid }) => {
@@ -108,18 +108,18 @@ export default {
                     try {
                         await client.sendMessage(userJid, {
                             text: `╭─❏ 「 Sᴇssɪᴏɴ Cᴏɴɴᴇᴄᴛᴇᴅ」
-│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your Maker Bot bot!\n│ This ID does not expire.\n│ \n│ Repo: github.com/maker-8841/maker-bot\n│ Deploy: \n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your Maker Bot bot!\n│ This ID does not expire.\n│ \n│ Repo: github.com/maker-8841/maker-bot\n│ Deploy: \n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                         }, quotedMsg ? { quoted: quotedMsg } : {});
                     } catch {}
 
                     await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ」
-│ ${number} paired successfully ✅️\n│ Session ID sent to that\n│ number's DM.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${number} paired successfully ✅️\n│ Session ID sent to that\n│ number's DM.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                 },
                 onError: async (error) => {
                     console.error("Error in pair command:", error);
                     await client.sendMessage(m.chat, { react: { text: '', key: m.reactKey } }).catch(() => {});
                     await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ Fᴀɪʟᴇᴅ」
-│ Couldn't generate the code.\n│ ${error.message || 'Unknown error'}\n│ \n│ Make sure the number is valid\n│ and actually on WhatsApp.\n│ Then try again, if you can\n│ manage that.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Couldn't generate the code.\n│ ${error.message || 'Unknown error'}\n│ \n│ Make sure the number is valid\n│ and actually on WhatsApp.\n│ Then try again, if you can\n│ manage that.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                 }
             });
 
@@ -127,7 +127,7 @@ export default {
             console.error("Error in pair command:", error);
             await client.sendMessage(m.chat, { react: { text: '', key: m.reactKey } }).catch(() => {});
             await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ Fᴀɪʟᴇᴅ」
-│ Couldn't generate the code.\n│ ${error.message || 'Unknown error'}\n│ \n│ Make sure the number is valid\n│ and actually on WhatsApp.\n│ Then try again, if you can\n│ manage that.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Couldn't generate the code.\n│ ${error.message || 'Unknown error'}\n│ \n│ Make sure the number is valid\n│ and actually on WhatsApp.\n│ Then try again, if you can\n│ manage that.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

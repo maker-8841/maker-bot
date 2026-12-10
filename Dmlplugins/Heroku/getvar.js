@@ -17,24 +17,24 @@ export default async (context) => {
 
         if (!herokuAppName || !herokuApiKey) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return await sendInteractive(client, m, "╭─❏ 「 GETVAR」\n│ HEROKU_APP_NAME or HEROKU_API_KEY not set.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml");
+            return await sendInteractive(client, m, "╭─❏ 「 GETVAR」\n│ HEROKU_APP_NAME or HEROKU_API_KEY not set.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech");
         }
 
         if (!text) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return await sendInteractive(client, m, `╭─❏ 「 GETVAR」\n│ Usage: ${prefix}getvar VAR_NAME\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            return await sendInteractive(client, m, `╭─❏ 「 GETVAR」\n│ Usage: ${prefix}getvar VAR_NAME\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const varName = text.trim().split(" ")[0];
 
         if (isSensitive(varName)) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return await sendInteractive(client, m, "╭─❏ 「 GETVAR」\n│ That variable is protected and cannot be retrieved. 🔒\n│ For your own security.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml");
+            return await sendInteractive(client, m, "╭─❏ 「 GETVAR」\n│ That variable is protected and cannot be retrieved. 🔒\n│ For your own security.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech");
         }
 
         if (m.isGroup) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return await sendInteractive(client, m, "╭─❏ 「 GETVAR」\n│ Use this command in your DM only, not in groups. 🔒\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml");
+            return await sendInteractive(client, m, "╭─❏ 「 GETVAR」\n│ Use this command in your DM only, not in groups. 🔒\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech");
         }
 
         try {
@@ -44,15 +44,15 @@ export default async (context) => {
             const varValue = response.data[varName];
             if (varValue !== undefined) {
                 await sendInteractive(client, m, `╭─❏ 「 GETVAR」
-│ ${varName} = ${varValue}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${varName} = ${varValue}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             } else {
                 await sendInteractive(client, m, `╭─❏ 「 GETVAR 」
-│ Var "${varName}" doesn't exist.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Var "${varName}" doesn't exist.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
         } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             await sendInteractive(client, m, `╭─❏ 「 GETVAR 」
-│ Failed to fetch var.\n│ ${error.response?.data || error.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Failed to fetch var.\n│ ${error.response?.data || error.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     });
 };

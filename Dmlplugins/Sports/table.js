@@ -83,14 +83,14 @@ export default {
             if (!league || league.sport !== 'soccer') {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, `╭─❏ 「 TABLE」
-│ Unknown league. Try one of these:\n│ ${leagueHelp()}\n│ Example: .table epl\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Unknown league. Try one of these:\n│ ${leagueHelp()}\n│ Example: .table epl\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             const rows = await getTable(league);
             if (!rows.length) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, `╭─❏ 「 TABLE」
-│ No table available for ${league.name} right now.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ No table available for ${league.name} right now.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             try {
@@ -102,14 +102,14 @@ export default {
                     body += `│ ${num(r.rank)} ${r.team} — ${num(r.played)} ${num(r.wins)} ${num(r.draws)} ${num(r.losses)} ${num(r.gf)} ${num(r.ga)} ${gdText(r.gd)} ${num(r.points)}\n`;
                 });
                 await sendInteractive(client, m, `╭─❏ 「 TABLE」
-${body}╰───────────────\n> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+${body}╰───────────────\n> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
         } catch (err) {
             console.error('Table error:', err.message);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 TABLE」
-│ The table is unreachable right now.\n│ Try again in a bit.\n╰───────────────\n> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ The table is unreachable right now.\n│ Try again in a bit.\n╰───────────────\n> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

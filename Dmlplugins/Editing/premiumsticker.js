@@ -1,7 +1,7 @@
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { stickerToPremiumWas } from '../../lib/premiumSticker.js';
 
-const _fmt = (msg) => `╭─❏ 「 PREMIUM STICKER 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const _fmt = (msg) => `╭─❏ 「 PREMIUM STICKER 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 function _unwrap(msg) {
   let cur = msg;

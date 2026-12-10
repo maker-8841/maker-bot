@@ -37,7 +37,7 @@ export default {
 │ Example: *.xrp 255785591288*
 │ Also works with quote / @mention.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 );
             }
 
@@ -51,7 +51,7 @@ export default {
 │ on this Baileys build.
 │ Update Baileys then try again.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 );
             }
 
@@ -70,7 +70,7 @@ export default {
 │ JID: ${targetJid}
 │ Status: success ✅${reportId ? `\n│ Report ID: ${reportId}` : ''}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 );
             } catch (error) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
@@ -79,7 +79,7 @@ export default {
 │ Failed to report *${number}*
 │ Error: ${error?.message || error}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 );
             }
         });

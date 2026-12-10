@@ -30,7 +30,7 @@ export default {
         for (const cmd of EFFECT_CMDS) {
             menuText += `│ *${toFancyFont(cmd)}*\n`;
         }
-        menuText += `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+        menuText += `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
         await client.sendMessage(m.chat, {

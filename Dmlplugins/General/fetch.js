@@ -99,7 +99,7 @@ async function sendLongText(client, m, header, body) {
             document: Buffer.from(remaining),
             mimetype: 'text/plain',
             fileName: `fetch_rest_${Date.now()}.txt`,
-            caption: `╭─❏ 「 FETCH RESULT」\n│ The rest was too long to send as text, so it is in this file.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+            caption: `╭─❏ 「 FETCH RESULT」\n│ The rest was too long to send as text, so it is in this file.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
         });
     }
 }
@@ -135,7 +135,7 @@ export default {
 
         if (!raw) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
-            return sendInteractive(client, m, `╭─❏ 「 FETCH」\n│ Send a URL with the command.\n│ Usage: ${prefix}fetch https://example.com\n│ Or reply to a message containing a URL.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            return sendInteractive(client, m, `╭─❏ 「 FETCH」\n│ Send a URL with the command.\n│ Usage: ${prefix}fetch https://example.com\n│ Or reply to a message containing a URL.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const urlMatch = raw.match(/https?:\/\/[^\s]+/i) || raw.match(/[^\s]+\.[a-z]{2,}/i);
@@ -192,7 +192,7 @@ export default {
                     document: buffer,
                     mimetype: 'application/octet-stream',
                     fileName,
-                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Size: ${(buffer.length / 1024).toFixed(2)} KB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Size: ${(buffer.length / 1024).toFixed(2)} KB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                 return;
@@ -211,13 +211,13 @@ export default {
                     video: buffer,
                     mimetype: mimeInfo.mimetype,
                     fileName,
-                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Size: ${(buffer.length / 1024 / 1024).toFixed(2)} MB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Size: ${(buffer.length / 1024 / 1024).toFixed(2)} MB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
 
             } else if (mimeInfo?.type === 'image') {
                 await client.sendMessage(m.chat, {
                     image: buffer,
-                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Type: ${contentType.split(';')[0]}\n│ Size: ${(buffer.length / 1024).toFixed(2)} KB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Type: ${contentType.split(';')[0]}\n│ Size: ${(buffer.length / 1024).toFixed(2)} KB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
 
             } else if (mimeInfo?.type === 'document') {
@@ -225,7 +225,7 @@ export default {
                     document: buffer,
                     mimetype: mimeInfo.mimetype,
                     fileName,
-                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Type: ${contentType.split(';')[0]}\n│ Size: ${(buffer.length / 1024).toFixed(2)} KB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Type: ${contentType.split(';')[0]}\n│ Size: ${(buffer.length / 1024).toFixed(2)} KB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
 
             } else if (mimeInfo?.type === 'json') {
@@ -254,7 +254,7 @@ export default {
                     document: buffer,
                     mimetype: contentType.split(';')[0].trim() || 'application/octet-stream',
                     fileName: `fetch_${Date.now()}.${ext}`,
-                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Type: ${contentType.split(';')[0]}\n│ Size: ${(buffer.length / 1024).toFixed(2)} KB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+                    caption: `╭─❏ 「 FETCH RESULT」\n│ URL: ${targetUrl}\n│ Type: ${contentType.split(';')[0]}\n│ Size: ${(buffer.length / 1024).toFixed(2)} KB\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
             }
 
@@ -267,7 +267,7 @@ export default {
             if (error.name === 'FetchError' && error.type === 'request-timeout') errorMessage = 'Request timed out after 30 seconds.';
             else if (error.code === 'ENOTFOUND') errorMessage = 'Could not resolve the URL. That domain doesn\'t exist.';
             else if (error.code === 'ECONNREFUSED') errorMessage = 'Connection refused. The server is not responding.';
-            await sendInteractive(client, m, `╭─❏ 「 FETCH FAILED」\n│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            await sendInteractive(client, m, `╭─❏ 「 FETCH FAILED」\n│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

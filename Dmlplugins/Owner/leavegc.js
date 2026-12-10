@@ -10,20 +10,20 @@ export default async (context) => {
             console.error(`Botname not set, you incompetent fuck.`);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 LEAVEGC 」
-│ \n│ Something went wrong. Please tell your dev.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ \n│ Something went wrong. Please tell your dev.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         if (!Owner) {
             console.error(`Owner not set, you brain-dead moron.`);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 LEAVEGC 」
-│ \n│ Bot's broken. No owner in context.\n│ Go cry to the dev.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ \n│ Bot's broken. No owner in context.\n│ Go cry to the dev.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         if (!m.isGroup) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 LEAVEGC 」
-│ \n│ This is for groups only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ \n│ This is for groups only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         try {
@@ -31,7 +31,7 @@ export default async (context) => {
             const mentions = participants.slice(0, maxMentions).map(a => a.id);
             await client.sendMessage(m.chat, { 
                 text: `╭─❏ 「 LEAVING」
-│ ${botname} is leaving this group. Goodbye.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`, 
+│ ${botname} is leaving this group. Goodbye.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`, 
                 mentions 
             });
             console.log(`[LEAVE-DEBUG] Leaving group ${m.chat}, mentioned ${mentions.length} participants`);
@@ -40,7 +40,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             console.error(`[LEAVE-ERROR] Couldn't ditch the group: ${error.stack}`);
             await sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Something broke. Can't leave this group: ${error.message}. Please try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Something broke. Can't leave this group: ${error.message}. Please try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     });
 };

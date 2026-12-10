@@ -12,7 +12,7 @@ export default async (context) => {
         if (!settings) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return await sendInteractive(client, m, `╭─❏ 「 BAN」
-│ Settings not found, you broke something.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Settings not found, you broke something.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const sudoUsers = await getSudoUsers();
@@ -31,7 +31,7 @@ export default async (context) => {
         let targetWasUnresolvedLid = false;
 
         const unresolvedLidMessage = `╭─❏ 「 BAN」
-│ Couldn't resolve that user's phone number (LID address).\n│ Ask them to send a message first so the bot can map them.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│ Couldn't resolve that user's phone number (LID address).\n│ Ask them to send a message first so the bot can map them.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         if (m.quoted) {
             resolvedJid = await resolveQuotedJid(m.quoted.sender, { chatJid: m.chat, quotedChatJid: m.quoted.chat, quotedId: m.quoted.id, isGroup: !!m.isGroup, client, store }).catch(() => null);
@@ -67,7 +67,7 @@ export default async (context) => {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             if (targetWasUnresolvedLid) return await sendInteractive(client, m, unresolvedLidMessage);
             return await sendInteractive(client, m, `╭─❏ 「 BAN」
-│ Please provide a valid number or quote a user.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Please provide a valid number or quote a user.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         if (numberToBan.length > 15) {
@@ -80,13 +80,13 @@ export default async (context) => {
         if (numberToBan === _devNum || (_botNum && numberToBan === _botNum)) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return await sendInteractive(client, m, `╭─❏ 「 BAN」
-│ That command cannot be used on the dev or the bot.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ That command cannot be used on the dev or the bot.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         if (sudoUsers.includes(numberToBan)) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return await sendInteractive(client, m, `╭─❏ 「 BAN」
-│ You cannot ban a Sudo user.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ You cannot ban a Sudo user.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const bannedUsers = await getBannedUsers();
@@ -94,12 +94,12 @@ export default async (context) => {
         if (bannedUsers.includes(numberToBan)) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return await sendInteractive(client, m, `╭─❏ 「 BAN」
-│ This user is already banned.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ This user is already banned.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         await banUser(numberToBan);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         await sendInteractive(client, m, `╭─❏ 「 BAN」
-│ ${numberToBan} has been banned. Get wrecked!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${numberToBan} has been banned. Get wrecked!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     });
 };

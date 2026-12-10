@@ -9,7 +9,7 @@ import path from 'path';
 
 const execAsync = promisify(exec);
 
-const fmt = (msg) => `╭─❏ 「 VUPDATE」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 VUPDATE」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 const GITHUB_REPO = (process.env.GITHUB_REPO || 'maker-8841/maker-bot').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
 const EXCLUDE_TOP = new Set(['.git', 'node_modules', '.env', 'config.env', 'session.json', 'creds.json', 'whatsasena.json', 'auth', 'Session', 'session']);
 

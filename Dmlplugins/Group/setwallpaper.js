@@ -3,7 +3,7 @@ import { setGroupWallpaper } from '../../lib/setGroupWallpaper.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const formatStylishReply = (message) => {
-    return `╭─❏ 「 SETWALLPAPER 」\n│ \n│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    return `╭─❏ 「 SETWALLPAPER 」\n│ \n│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 };
 
 async function fitWallpaper(buffer) {

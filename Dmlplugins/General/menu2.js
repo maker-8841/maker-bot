@@ -48,7 +48,7 @@ export default {
             menuText += `\n╰───────────────\n\n`;
         });
 
-        menuText += `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+        menuText += `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         try {
             if (!pict?.length) throw new Error('no menu image');

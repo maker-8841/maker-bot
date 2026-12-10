@@ -50,11 +50,11 @@ export default async (context) => {
 │ Couldn't resolve that user's phone number from their LID.
 │ Type the number yourself instead.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` : `╭─❏ 「 ADD SUDO」
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` : `╭─❏ 「 ADD SUDO」
 │ Give me a valid number or quote a user.
 │ Spaces, +, dashes are auto-cleaned.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const sudoUsers = await getSudoUsers();
@@ -64,7 +64,7 @@ export default async (context) => {
 │ Already a sudo user, you clueless twit!
 │ ${numberToAdd} is already in the elite ranks.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         await addSudoUser(numberToAdd);
@@ -73,6 +73,6 @@ export default async (context) => {
 │ Bow down!
 │ ${numberToAdd} is now a Sudo King!
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     });
 };

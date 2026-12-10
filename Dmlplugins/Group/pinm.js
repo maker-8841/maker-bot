@@ -24,7 +24,7 @@ const durationLabel = (secs) => {
     return `${secs}s`;
 };
 
-const fmt = (msg) => `╭─❏ 「 PIN MESSAGE」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 PIN MESSAGE」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 async function sendPinButtons(client, m, prefix) {
     const p = prefix || '.';

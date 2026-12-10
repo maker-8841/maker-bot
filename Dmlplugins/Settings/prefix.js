@@ -17,7 +17,7 @@ export default async (context) => {
           `╭─❏ 「 PREFIX 」
 │ Already prefixless, you clueless twit! 😈
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
         );
       }
       await updateSetting('prefix', '');
@@ -27,7 +27,7 @@ export default async (context) => {
 │ Prefix obliterated! 🔥
 │ I’m prefixless now, bow down! 😈
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
       );
     } else if (newPrefix) {
       if (settings.prefix === newPrefix) {
@@ -36,7 +36,7 @@ export default async (context) => {
           `╭─❏ 「 PREFIX 」
 │ Prefix is already ${newPrefix}.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
         );
       }
       await updateSetting('prefix', newPrefix);
@@ -46,7 +46,7 @@ export default async (context) => {
 │ New prefix set to ${newPrefix}! 🔥
 │ Obey the new order, king! 😈
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
       );
     } else {
       await sendInteractive(client, m, 
@@ -54,7 +54,7 @@ export default async (context) => {
 │ Current Prefix: ${settings.prefix || 'No prefix, peasant! 🥶'}
 │ Use "${settings.prefix || '.'}prefix null" to go prefixless or "${settings.prefix || '.'}prefix <symbol>" to set one, noob!
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
       );
     }
   });

@@ -6,7 +6,7 @@ export default async (context) => {
   await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
   if (!text) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    return sendInteractive(client, m, `╭─❏ 「 ALLDL 」\n│ Supports: YouTube, TikTok, Instagram, Twitter/X, Facebook\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+    return sendInteractive(client, m, `╭─❏ 「 ALLDL 」\n│ Supports: YouTube, TikTok, Instagram, Twitter/X, Facebook\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
   const url = text.trim();
   try {
@@ -23,25 +23,25 @@ export default async (context) => {
       if (!id) throw new Error('Invalid YouTube URL');
       const media = await resolveYoutubeVideo(`https://youtube.com/watch?v=${id}`, '720');
       sendBuf = await mediaBuffer(media);
-      caption = `╭─❏ 「 ALLDL 」\n│ 🎬 ${(media.title || 'YouTube Video').slice(0, 80)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+      caption = `╭─❏ 「 ALLDL 」\n│ 🎬 ${(media.title || 'YouTube Video').slice(0, 80)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
     } else if (isTT) {
       const media = await resolveTiktok(url);
       sendBuf = await dlDownload(media.link, { headers: media.referer ? { Referer: media.referer } : {} });
-      caption = `╭─❏ 「 ALLDL 」\n│ 🎵 ${(media.title || 'TikTok Video').slice(0, 80)}\n│ 👤 ${media.author || ''}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+      caption = `╭─❏ 「 ALLDL 」\n│ 🎵 ${(media.title || 'TikTok Video').slice(0, 80)}\n│ 👤 ${media.author || ''}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
     } else if (isIG) {
       const { media, title, username } = await resolveInstagram(url);
       const first = media[0];
       sendBuf = await dlDownload(first.url, { headers: { Referer: 'https://www.instagram.com/' }, minBytes: 1000 });
       sendAsVideo = first.type === 'mp4';
-      caption = `╭─❏ 「 ALLDL 」\n│ 📷 ${(title || 'Instagram Post').slice(0, 80)}\n│ 👤 @${username || ''}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+      caption = `╭─❏ 「 ALLDL 」\n│ 📷 ${(title || 'Instagram Post').slice(0, 80)}\n│ 👤 @${username || ''}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
     } else if (isTW) {
       const media = await resolveTwitter(url);
       sendBuf = await dlDownload(media.link);
-      caption = `╭─❏ 「 ALLDL 」\n│ 🐦 ${(media.title || 'X/Twitter Video').slice(0, 80)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+      caption = `╭─❏ 「 ALLDL 」\n│ 🐦 ${(media.title || 'X/Twitter Video').slice(0, 80)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
     } else if (isFB) {
       const media = await resolveFacebook(url);
       sendBuf = await dlDownload(media.link);
-      caption = `╭─❏ 「 ALLDL 」\n│ 📘 ${(media.title || 'Facebook Video').slice(0, 80)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+      caption = `╭─❏ 「 ALLDL 」\n│ 📘 ${(media.title || 'Facebook Video').slice(0, 80)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
     } else {
       throw new Error('Unsupported link. Use YouTube, TikTok, Instagram, Twitter/X, or Facebook.');
     }
@@ -56,6 +56,6 @@ export default async (context) => {
   } catch (e) {
     console.error('alldl error:', e);
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    sendInteractive(client, m, `╭─❏ 「 ERROR 」\n│ Failed: ${e.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+    sendInteractive(client, m, `╭─❏ 「 ERROR 」\n│ Failed: ${e.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 };

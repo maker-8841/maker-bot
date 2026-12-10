@@ -9,7 +9,7 @@ export default {
   run: async (context) => {
     const { client, m, text, prefix } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
-    const fmt = (msg) => `╭─❏ 「 YTMP3」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    const fmt = (msg) => `╭─❏ 「 YTMP3」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
     try {
       const raw = (text || '').trim();
@@ -22,7 +22,7 @@ export default {
       const media = await resolveYoutubeAudio(fullUrl);
       const buf = await mediaBuffer(media);
       const title = (media.title || 'youtube-audio').slice(0, 80);
-      const caption = `╭─❏ 「 YTMP3」\n│ 🎵 ${title}\n│ ⏱ ${media.duration || '-'}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+      const caption = `╭─❏ 「 YTMP3」\n│ 🎵 ${title}\n│ ⏱ ${media.duration || '-'}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
       await sendAudioSafe(client, m.chat, buf, { title, quoted: m, caption });
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
     } catch (e) {

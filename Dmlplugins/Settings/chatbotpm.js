@@ -17,7 +17,7 @@ export default {
         const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
         return `╭─❏ 「 ${title}」
 │
-${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
       };
 
       try {
@@ -43,7 +43,7 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
 
           await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
           await sendInteractive(client, m, `╭─❏ 「 CHATBOTPM」
-│ Status: ${settings.chatbotpm ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}chatbotpm on\n│ ${prefix}chatbotpm off\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Status: ${settings.chatbotpm ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}chatbotpm on\n│ ${prefix}chatbotpm off\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 
       } catch {
         client.sendMessage(m.chat, { text: fmt('AUTO AI', 'something broke. try again.') });

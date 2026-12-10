@@ -22,14 +22,14 @@ export default {
             await client.sendMessage(m.chat, {
                 image: { url: data.message },
                 caption: `╭─❏ 「 NSFW」
-│ Here's your boobs, you horny bastard.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ Here's your boobs, you horny bastard.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
             });
 
         } catch (error) {
             console.error('Boobs error:', error);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             await sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Failed to get boobs. You're so\n│ unlucky even porn hates you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Failed to get boobs. You're so\n│ unlucky even porn hates you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

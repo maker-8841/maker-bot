@@ -24,7 +24,7 @@ export default {
 │ Please add some text, @${m.sender.split('@')[0]}!
 │ Example: ${prefix}bratvid i'm a dumbass
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`, { mentions: [m.sender] });
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`, { mentions: [m.sender] });
         }
 
         try {
@@ -81,7 +81,7 @@ export default {
             }
 
             await sendInteractive(client, m, `╭─❏ 「 FAILED」
-│ Brat video generation failed.\n│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Brat video generation failed.\n│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

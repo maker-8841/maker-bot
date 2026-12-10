@@ -41,7 +41,7 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
         await client.sendMessage(m.chat, {
             text: `╭─❏ 「 Rᴏᴀsᴛ」
-│ 🎯 Target: ${target}\n│ \n│ ${roast}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+│ 🎯 Target: ${target}\n│ \n│ ${roast}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
             mentions: [mentioned]
         });
     }

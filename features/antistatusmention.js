@@ -2,7 +2,7 @@ import { getGroupSettings, addWarn, resetWarn, getWarnLimit } from '../database/
 import { resolveTargetJid } from '../lib/lidResolver.js';
 
 const fmt = (msg) => `╭─❏ 「 ANTISTATUSMENTION 」
-│  ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│  ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const _num = (jid) => (jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 

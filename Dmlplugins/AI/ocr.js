@@ -15,7 +15,7 @@ export default {
     run: async (context) => {
         const { client, m, text } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
-        const fmt = (msg) => `╭─❏ 「 OCR 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+        const fmt = (msg) => `╭─❏ 「 OCR 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         try {
             let imageUrl = null;

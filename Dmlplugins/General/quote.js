@@ -16,12 +16,12 @@ export default {
             return sendInteractive(client, m, `╭─❏ 「 Qᴜᴏᴛᴇ」
 │
 │ ❝ ${q.q} ❞\n│
-│ — ${q.a}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ — ${q.a}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } catch {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 Qᴜᴏᴛᴇ」
 │
-│ No quotes today. Universe is offline.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ No quotes today. Universe is offline.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

@@ -3,12 +3,12 @@ export default async (context, next) => {
 
     if (!m.isGroup) {
         return m.reply(`╭─❏ 「 Gʀᴏᴜᴘ Oɴʟʏ」
-│ This command only works in groups.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ This command only works in groups.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     if (!isBotAdmin) {
         return m.reply(`╭─❏ 「 Aᴅᴍɪɴ Rᴇϙᴜɪʀᴇᴅ」
-│ I need admin rights to get the group link!\n│ Make me admin or watch me do nothing.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ I need admin rights to get the group link!\n│ Make me admin or watch me do nothing.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     await next();

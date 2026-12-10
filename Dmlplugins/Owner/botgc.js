@@ -1,7 +1,7 @@
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const fmt = (title, msg) => `╭─❏ 「 ${title}」\n│\n${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (title, msg) => `╭─❏ 「 ${title}」\n│\n${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 export default async (context) => {
     await ownerMiddleware(context, async () => {

@@ -34,7 +34,7 @@ export default {
       menuText += `│ *${fancyCommandName}*\n`;
     }
 
-    menuText += `│ \n│ Leagues: epl, laliga, seriea,\n│ bundesliga, ligue1, ucl, kpl, nba\n│ Example: .livescore kpl\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    menuText += `│ \n│ Leagues: epl, laliga, seriea,\n│ bundesliga, ligue1, ucl, kpl, nba\n│ Example: .livescore kpl\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
     await client.sendMessage(m.chat, { text: menuText });
     await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});

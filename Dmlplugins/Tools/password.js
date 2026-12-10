@@ -15,7 +15,7 @@ import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 │
 │ 🔐 Length: ${len} chars\n│
 │ ${pass}\n│
-│ Save it. I won't regenerate it for you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│ Save it. I won't regenerate it for you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
           try {
               const msg = await generateWAMessageFromContent(m.chat, proto.Message.fromObject({
                   interactiveMessage: {

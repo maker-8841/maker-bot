@@ -9,7 +9,7 @@ const DEV_NUMBER = '255785591288';
 
 const BOX = (title, lines) => {
   const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
-  return `╭─❏ 「 ${title} 」\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+  return `╭─❏ 「 ${title} 」\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 };
 
 export default {
@@ -67,7 +67,7 @@ export default {
       if (!rawJid) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         return sendInteractive(client, m, `╭─❏ 「 REMOVE 」
-│ Mention or quote a user. ${prefix}kick @user\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Mention or quote a user. ${prefix}kick @user\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
 
       const participants = groupParticipants;
@@ -77,7 +77,7 @@ export default {
       if (!targetJid) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         return sendInteractive(client, m, `╭─❏ 「 REMOVE 」
-│ Couldn't find that person in this group.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Couldn't find that person in this group.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
 
       const _targetNum = targetJid.split('@')[0].replace(/\D/g, '');
@@ -86,7 +86,7 @@ export default {
       if (_targetNum === DEV_NUMBER || _targetNum === _botNum || (_botLid && _targetNum === _botLid)) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         return sendInteractive(client, m, `╭─❏ 「 REMOVE 」
-│ That command cannot be used on the dev or the bot.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ That command cannot be used on the dev or the bot.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
 
       try {
@@ -94,13 +94,13 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         await client.sendMessage(m.chat, {
           text: `╭─❏ 「 KICKED」
-│ ${picked?.label || '@' + targetJid.split('@')[0]} got yeeted out.\n│ Good riddance, trash.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+│ ${picked?.label || '@' + targetJid.split('@')[0]} got yeeted out.\n│ Good riddance, trash.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
           mentions: [targetJid]
         });
       } catch (error) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         await sendInteractive(client, m, `╭─❏ 「 REMOVE 」
-│ Couldn't kick that user.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Couldn't kick that user.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
     });
   }

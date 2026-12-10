@@ -68,7 +68,7 @@ function boxWrap(text, title) {
     const body = processed.join('\n');
     return `╭─❏ 「 ${title}」
 │
-${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 }
 
 function isClearIntent(text) {
@@ -547,7 +547,7 @@ export default async (context) => {
             await client.sendMessage(m.chat, {
                 text: `╭─❏ 「 IMAGE UPLOADED」
 │
-│ 🔗 ${imageUploadedUrl}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ 🔗 ${imageUploadedUrl}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
             });
         }
         try { await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }); } catch {}

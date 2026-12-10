@@ -161,7 +161,7 @@ async function sendBoard(sock, m, prefix, botNumber, board, statusLine, ended) {
   const { AIRich } = await import('../../lib/WABuilder.js');
 
   const displayBoard = renderBoard(board).split('\n').map(l => `│ ${l}`).join('\n');
-  const txt = `╭─❏ 「 TIC TAC TOE 」\n│ ${statusLine}\n│\n${displayBoard}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+  const txt = `╭─❏ 「 TIC TAC TOE 」\n│ ${statusLine}\n│\n${displayBoard}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
   const builder = new AIRich(sock)
     .setTitle('🎮 Tic Tac Toe MiniApp')

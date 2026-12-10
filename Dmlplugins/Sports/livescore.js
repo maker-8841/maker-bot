@@ -13,7 +13,7 @@ export default {
             if (!league) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, `╭─❏ 「 LIVE SCORE」
-│ Unknown league. Try one of these:\n│ ${leagueHelp()}\n│ Example: .livescore epl\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Unknown league. Try one of these:\n│ ${leagueHelp()}\n│ Example: .livescore epl\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             const matches = await getScoreboard(league);
@@ -26,7 +26,7 @@ export default {
                     next.slice(0, 5).forEach(mt => { body += `│ ${formatMatch(mt)}\n`; });
                 }
                 return sendInteractive(client, m, `╭─❏ 「 LIVE SCORE」
-${body}╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+${body}╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             const order = { in: 0, pre: 1, post: 2 };
@@ -35,12 +35,12 @@ ${body}╰───────────────\n> ©𝐏𝐨𝐰𝐞�
             matches.slice(0, 15).forEach(mt => { body += `│ ${formatMatch(mt)}\n`; });
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 LIVE SCORE」
-${body}╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+${body}╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } catch (err) {
             console.error('LiveScore error:', err.message);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 LIVE SCORE」
-│ Scores are unreachable right now.\n│ Try again in a bit.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Scores are unreachable right now.\n│ Try again in a bit.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

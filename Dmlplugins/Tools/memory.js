@@ -43,7 +43,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
               `│ 🟢 Node:       ${process.version}\n` +
               `│ 💻 Platform:   ${process.platform}\n` +
               `╰───────────────\n` +
-              `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+              `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
           await sendInteractive(client, m, msg);
       }

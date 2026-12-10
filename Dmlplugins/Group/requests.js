@@ -11,7 +11,7 @@ const response = await client.groupRequestParticipantsList(m.chat);
 
 if (response.length === 0) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    return m.reply(`╭─❏ 「 REQUESTS」\n│ There are no pending join requests.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+    return m.reply(`╭─❏ 「 REQUESTS」\n│ There are no pending join requests.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 }
 
 let jids = ''; 
@@ -24,7 +24,7 @@ response.forEach((participant, index) => {
 });
 
  sendInteractive(client, m, `╭─❏ 「 PENDING REQUESTS」
-│ ${jids}\n│ \n│ Use .approve-all or .reject-all\n│ for everyone, .approve <code>\n│ e.g. .approve 254 for one country,\n│ or .approverandom <amount>\n│ e.g. .approverandom 300 random ones.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`); 
+│ ${jids}\n│ \n│ Use .approve-all or .reject-all\n│ for everyone, .approve <code>\n│ e.g. .approve 254 for one country,\n│ or .approverandom <amount>\n│ e.g. .approverandom 300 random ones.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`); 
 
 
 })

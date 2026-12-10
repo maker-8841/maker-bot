@@ -48,7 +48,7 @@ const registerTapListener = (client) => {
                         await client.sendMessage(chat, { text: `╭─❏ 「 Eʀʀᴏʀ」
 │ That mail session expired. Create a new one with tempmail.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` });
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` });
                         continue;
                     }
                     try {
@@ -61,7 +61,7 @@ const registerTapListener = (client) => {
                         await client.sendMessage(chat, { text: `╭─❏ 「 Eʀʀᴏʀ」
 │ ${errorMessage}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` });
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` });
                     }
                 } catch {}
             }
@@ -100,7 +100,7 @@ export default {
                     {
                         interactiveMessage: {
                             body: { text: bodyText },
-                            footer: { text: '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml' },
+                            footer: { text: '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech' },
                             header: { title: 'Temp Mail', subtitle: '', hasMediaAttachment: false },
                             nativeFlowMessage: {
                                 messageParamsJson: '{}',
@@ -140,7 +140,7 @@ export default {
 │ HOW TO CHECK INBOX:
 │ ${prefix}tempinbox ${sessionId}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
         } catch (error) {
@@ -150,6 +150,6 @@ export default {
             await sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
 │ Failed to create temporary email. All email providers are down right now, try again in a bit.
 ╰───────────────
-> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     } };

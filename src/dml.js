@@ -827,7 +827,7 @@ export default async (client, m, chatUpdate, store) => {
                     text: String(textMsg ?? ''),
                     title: 'Maker Bot',
                     subtitle: '',
-                    footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml',
+                    footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech',
                     interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],
                     ...options
                 });
@@ -863,7 +863,7 @@ export default async (client, m, chatUpdate, store) => {
             const senderNumber = (m.sender || '').replace(/@s\.whatsapp\.net$/, '').split(':')[0];
             if (bannedUsers.includes(senderNumber)) {
                 await client.sendMessage(m.chat, {
-                    text: `╭─❏ 「 BANNED 」\n│ You're banned from using commands.\n│ Get lost.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+                    text: `╭─❏ 「 BANNED 」\n│ You're banned from using commands.\n│ Get lost.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
                 return;
             }
@@ -949,7 +949,7 @@ export default async (client, m, chatUpdate, store) => {
                         // Prefer chat when bot itself triggers (fromMe) so it works on bot number
                         const _dest = (m.key?.fromMe || m.fromMe) ? (m.chat || _dm) : _dm;
                         if (_buf && _dest) {
-                            const _cap = `╭─❏ 「 VIEW ONCE」\n│ Retrieved successfully.\n│ Chat: ${m.isGroup ? 'Group' : 'DM'}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+                            const _cap = `╭─❏ 「 VIEW ONCE」\n│ Retrieved successfully.\n│ Chat: ${m.isGroup ? 'Group' : 'DM'}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
                             if (_img) await client.sendMessage(_dest, { image: _buf, caption: _cap });
                             else if (_vid) await client.sendMessage(_dest, { video: _buf, caption: _cap });
                             else await client.sendMessage(_dest, { audio: _buf, mimetype: (_aud.mimetype || 'audio/ogg; codecs=opus'), ptt: _aud.ptt !== false });

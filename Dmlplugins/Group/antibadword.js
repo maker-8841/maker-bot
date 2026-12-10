@@ -1,7 +1,7 @@
 import { getGroupSettings, updateGroupSetting, getGroupSettingsFresh, getWarnLimit, getBadWords, addBadWord, removeBadWord } from '../../database/config.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const fmt = (msg) => `╭─❏ 「 ANTIBADWORD」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 ANTIBADWORD」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const validModes = ['off', 'warn', 'kick', 'delete'];
 

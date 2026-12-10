@@ -9,12 +9,12 @@ export default async (context) => {
 if (!text) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 BROADCAST 」
-│ \n│ Provide a broadcast message!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ \n│ Provide a broadcast message!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 }
 if (!m.isGroup) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 BROADCAST 」
-│ \n│ This command is meant for groups.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ \n│ This command is meant for groups.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 }
 
 let getGroups = await client.groupFetchAllParticipating() 
@@ -24,13 +24,13 @@ let getGroups = await client.groupFetchAllParticipating()
          let res = groups.map(v => v.id) 
 
 await sendInteractive(client, m, `╭─❏ 「 BROADCAST」
-│ Sending broadcast message...\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`)
+│ Sending broadcast message...\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
 
 for (let i of res) { 
 
 
 let txt = `╭─❏ 「 BROADCAST」
-│ Message: ${text}\n│ \n│ Written by: ${pushname}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` 
+│ Message: ${text}\n│ \n│ Written by: ${pushname}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` 
 
 await client.sendMessage(i, { 
                  image: { 
@@ -40,7 +40,7 @@ await client.sendMessage(i, {
              }) 
          } 
 await sendInteractive(client, m, `╭─❏ 「 DONE」
-│ Message sent across all groups.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Message sent across all groups.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 })
 
 }

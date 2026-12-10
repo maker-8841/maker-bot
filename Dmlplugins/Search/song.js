@@ -44,7 +44,7 @@ export default async (context) => {
                   (thumbnail ? `│🖼 *Thumbnail*: ${thumbnail}\n` : '') +
                   `│🔗 *Video*: ${videoUrl}\n` +
                   `╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml\n` +
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech\n` +
                   `Powered by Maker Bot`;
 
   await sendInteractive(client, m, formatStylishReply(response));

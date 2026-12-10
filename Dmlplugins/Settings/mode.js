@@ -26,7 +26,7 @@ export default {
 
             const fmt = (title, lines) => {
                 const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
-                return `╭─❏ 「 ${title}」\n│\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+                return `╭─❏ 「 ${title}」\n│\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
             };
 
             const sendModeButtons = async (currentMode) => {
@@ -51,7 +51,7 @@ export default {
                 try {
                     const btnV2 = new ButtonV2(client);
                     btnV2.setBody(bodyText)
-                        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml')
+                        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech')
                         .addButton('🌐 PUBLIC', `${prefix}mode public`)
                         .addButton('🔒 PRIVATE', `${prefix}mode private`)
                         .addButton('👥 GROUP', `${prefix}mode group`);

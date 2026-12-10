@@ -10,13 +10,13 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
         if (!herokuAppName || !herokuApiKey) {
-            await sendInteractive(client, m, "╭─❏ 「 SETVAR」\n│ Heroku app name or API key not set, you clown.\n│ Set HEROKU_APP_NAME and HEROKU_API_KEY first!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml");
+            await sendInteractive(client, m, "╭─❏ 「 SETVAR」\n│ Heroku app name or API key not set, you clown.\n│ Set HEROKU_APP_NAME and HEROKU_API_KEY first!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech");
             return;
         }
 
         if (!text) {
             await sendInteractive(client, m, `╭─❏ 「 SETVAR」
-│ Provide a var and value.\n│ Format: ${prefix}setvar VAR_NAME=VALUE\n│ Example: ${prefix}setvar MYCODE=255\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Provide a var and value.\n│ Format: ${prefix}setvar VAR_NAME=VALUE\n│ Example: ${prefix}setvar MYCODE=255\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             return;
         }
 
@@ -35,22 +35,22 @@ export default async (context) => {
 
                 if (response.status === 200) {
                     await sendInteractive(client, m, `╭─❏ 「 SETVAR」
-│ ${varName} updated to "${value}"\n│ Wait 2min for bot to restart, be patient.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${varName} updated to "${value}"\n│ Wait 2min for bot to restart, be patient.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                 } else {
-                    await sendInteractive(client, m, "│ Failed to update the config var. Please try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml");
+                    await sendInteractive(client, m, "│ Failed to update the config var. Please try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech");
                 }
             } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 const errorMessage = error.response?.data || error.message;
                 await sendInteractive(client, m, `╭─❏ 「 HEROKU ERROR」
-│ Failed to set config var.\n│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Failed to set config var.\n│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                 console.error("Error updating config var:", errorMessage);
             }
         }
 
         const parts = text.split("=");
         if (parts.length !== 2) {
-            await sendInteractive(client, m, `╭─❏ 「 SETVAR」\n│ Invalid format.\n│ Use: ${prefix}setvar VAR_NAME=VALUE\n│ Example: ${prefix}setvar MYCODE=255\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            await sendInteractive(client, m, `╭─❏ 「 SETVAR」\n│ Invalid format.\n│ Use: ${prefix}setvar VAR_NAME=VALUE\n│ Example: ${prefix}setvar MYCODE=255\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             return;
         }
 

@@ -12,7 +12,7 @@ export default async (context) => {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return await sendInteractive(client, m, `╭─❏ 「 GCSETTINGS 」
-│ This command is for groups only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ This command is for groups only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
@@ -21,7 +21,7 @@ export default async (context) => {
         if (!groupSettings) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return await sendInteractive(client, m, `╭─❏ 「 GCSETTINGS 」
-│ No group settings found. Configure something first!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ No group settings found. Configure something first!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const on = (v) => (v ? '✅ ON' : '❌ OFF');
@@ -40,7 +40,7 @@ export default async (context) => {
         response += `│ Goodbye: ${on(groupSettings.goodbye)}\n`;
         response += `│ Antibadword: ${mode(groupSettings.antibadword)}\n`;
         response += `│ Antigroupstatus: ${mode(groupSettings.antigroupstatus)}\n`;
-        response += `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+        response += `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         await sendInteractive(client, m, response);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });

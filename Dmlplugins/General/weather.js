@@ -12,7 +12,7 @@ export default {
         if (!city) {
             return sendInteractive(client, m, `╭─❏ 「 Wᴇᴀᴛʜᴇʀ」
 │
-│ Give me a city name.\n│ Usage: .weather Nairobi\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Give me a city name.\n│ Usage: .weather Nairobi\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         try {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -31,12 +31,12 @@ export default {
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
             return sendInteractive(client, m, `╭─❏ 「 Wᴇᴀᴛʜᴇʀ」
 │
-│ 📍 ${areaName}, ${country}\n│ ☁️ ${desc}\n│ 🌡️ Temp: ${tempC}°C (Feels ${feelsC}°C)\n│ 💧 Humidity: ${humidity}%\n│ 💨 Wind: ${wind} km/h\n│ 👁️ Visibility: ${visibility} km\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ 📍 ${areaName}, ${country}\n│ ☁️ ${desc}\n│ 🌡️ Temp: ${tempC}°C (Feels ${feelsC}°C)\n│ 💧 Humidity: ${humidity}%\n│ 💨 Wind: ${wind} km/h\n│ 👁️ Visibility: ${visibility} km\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } catch (e) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return sendInteractive(client, m, `╭─❏ 「 Wᴇᴀᴛʜᴇʀ」
 │
-│ Weather API is throwing a tantrum. Try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Weather API is throwing a tantrum. Try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

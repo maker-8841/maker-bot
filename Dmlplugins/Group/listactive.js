@@ -9,7 +9,7 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
         const _isGroup = isGroup || m.isGroup || m.chat?.endsWith('@g.us');
         if (!_isGroup) {
-            return sendInteractive(client, m, `╭─❏ 「 Aᴄᴛɪᴠᴇ Lɪsᴛ」\n│\n│ Groups only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            return sendInteractive(client, m, `╭─❏ 「 Aᴄᴛɪᴠᴇ Lɪsᴛ」\n│\n│ Groups only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         try {
             const meta = await client.groupMetadata(m.chat);
@@ -57,7 +57,7 @@ export default {
 
             if (!users.length) {
                 await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } }).catch(() => {});
-                return sendInteractive(client, m, `╭─❏ 「 Aᴄᴛɪᴠᴇ Lɪsᴛ」\n│\n│ No activity data yet.\n│ Keep chatting and try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+                return sendInteractive(client, m, `╭─❏ 「 Aᴄᴛɪᴠᴇ Lɪsᴛ」\n│\n│ No activity data yet.\n│ Keep chatting and try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             let text = `╭─❏ 「 Aᴄᴛɪᴠᴇ Lɪsᴛ」\n│\n│ Top ${users.length} active users:\n│\n`;
@@ -67,13 +67,13 @@ export default {
                 text += `│ ${i + 1}. ${tag} — ${u.count.toLocaleString()} msgs\n`;
                 mentions.push(u.jid);
             });
-            text += `│\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+            text += `│\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
             await client.sendMessage(m.chat, { text, mentions });
         } catch (e) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」\n│\n│ Failed to load active list.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」\n│\n│ Failed to load active list.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

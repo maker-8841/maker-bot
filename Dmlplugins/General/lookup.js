@@ -106,7 +106,7 @@ export default {
                 `│  *LID JID:* ${lidJid || 'Unknown'}`,
                 `│  *PhoneNum (PN):* ${phone ? '+' + phone : 'Unknown'}`,
                 '╰───────────────',
-                '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml'
+                '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech'
             ];
 
             const mentions = [mentionJid].filter(Boolean);
@@ -115,7 +115,7 @@ export default {
         } catch (error) {
             console.error('Lookup error:', error.message);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            await sendInteractive(client, m, `╭─❏ 「 LOOKUP 」\n│ Couldn't look that user up.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            await sendInteractive(client, m, `╭─❏ 「 LOOKUP 」\n│ Couldn't look that user up.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

@@ -1,7 +1,7 @@
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { listGroupStatuses, removeGroupStatuses } from '../../lib/groupStatusStore.js';
 
-const fmt = (msg) => `╭─❏ 「 DELETE GC STATUS 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 DELETE GC STATUS 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const _num = (jid) => (jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 

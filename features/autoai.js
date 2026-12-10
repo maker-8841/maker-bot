@@ -48,7 +48,7 @@ function boxWrap(text) {
     const body = processed.join('\n');
     return `╭─❏ 「 TOXIC-AI」
 │
-${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 }
 
 function extractCmds(text) {

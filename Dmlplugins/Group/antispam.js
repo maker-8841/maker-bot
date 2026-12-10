@@ -1,7 +1,7 @@
 import { getGroupSettings, updateGroupSetting } from '../../database/config.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const fmt = (msg) => `╭─❏ 「 ANTISPAM」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 ANTISPAM」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const _ON   = new Set(['on','enable','enabled','activate','activated','true','1','yes','start','warn']);
 const _OFF  = new Set(['off','disable','disabled','deactivate','deactivated','false','0','no','stop']);

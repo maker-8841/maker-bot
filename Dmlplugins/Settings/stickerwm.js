@@ -13,7 +13,7 @@ export default async (context) => {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return await sendInteractive(client, m, `╭─❏ 「 STICKER WM 」
-│ Settings not found. Something's seriously broken.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Settings not found. Something's seriously broken.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         if (newStickerWM !== null) {
@@ -21,26 +21,26 @@ export default async (context) => {
                 if (!settings.packname) {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                     return await sendInteractive(client, m, `╭─❏ 「 STICKER WM 」
-│ The bot already has no sticker watermark.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ The bot already has no sticker watermark.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                 }
                 await updateSetting('packname', '');
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                 await sendInteractive(client, m, `╭─❏ 「 STICKER WM 」
-│ Sticker watermark removed. Happy now?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Sticker watermark removed. Happy now?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             } else {
                 if (settings.packname === newStickerWM) {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                     return await sendInteractive(client, m, `╭─❏ 「 STICKER WM 」
-│ Watermark already set to: ${newStickerWM}.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Watermark already set to: ${newStickerWM}.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                 }
                 await updateSetting('packname', newStickerWM);
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                 await sendInteractive(client, m, `╭─❏ 「 STICKER WM」
-│ Watermark updated to: ${newStickerWM}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Watermark updated to: ${newStickerWM}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
         } else {
             await sendInteractive(client, m, `╭─❏ 「 STICKER WM」
-│ Current watermark: ${settings.packname || 'None set'}\n│ \n│ Use '${settings.prefix}stickerwm null' to remove\n│ Use '${settings.prefix}stickerwm <text>' to set\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Current watermark: ${settings.packname || 'None set'}\n│ \n│ Use '${settings.prefix}stickerwm null' to remove\n│ Use '${settings.prefix}stickerwm <text>' to set\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     });
 };

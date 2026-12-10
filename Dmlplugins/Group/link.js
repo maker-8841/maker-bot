@@ -19,7 +19,7 @@ export default async (context) => {
         `│ Here's your precious link.\n` +
         `│ Copy it and stop bugging me.\n` +
         `╰───────────────\n` +
-        `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+        `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
       let sent = false;
       try {
@@ -54,7 +54,7 @@ export default async (context) => {
       }
     } catch {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
-      await sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」\n│ Couldn't fetch the link.\n│ Either make me admin or quit.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+      await sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」\n│ Couldn't fetch the link.\n│ Either make me admin or quit.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
   });
 };

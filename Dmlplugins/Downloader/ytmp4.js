@@ -8,7 +8,7 @@ export default {
   run: async (context) => {
     const { client, m, text, prefix } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
-    const fmt = (msg) => `╭─❏ 「 YTMP4」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    const fmt = (msg) => `╭─❏ 「 YTMP4」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
     try {
       const parts = String(text || '').trim().split(/\s+/).filter(Boolean);
@@ -31,7 +31,7 @@ export default {
         video: buf,
         mimetype: 'video/mp4',
         fileName: `${title}.mp4`,
-        caption: `╭─❏ 「 YouTube MP4」\n│ 🎬 ${title}\n│ ⏱ ${media.duration || '-'}\n│ 📺 ${quality}p\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+        caption: `╭─❏ 「 YouTube MP4」\n│ 🎬 ${title}\n│ ⏱ ${media.duration || '-'}\n│ 📺 ${quality}p\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
       }, { quoted: m });
 
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});

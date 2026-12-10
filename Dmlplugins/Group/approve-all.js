@@ -6,19 +6,19 @@ export default async (context) => {
   if (!m.isGroup) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ This command is for groups only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ This command is for groups only.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 
   if (!isAdmin) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Only admins can do this.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Only admins can do this.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 
   if (!isBotAdmin) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ I don't have admin rights. Please make me admin.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ I don't have admin rights. Please make me admin.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 
   const responseList = await client.groupRequestParticipantsList(m.chat);
@@ -26,7 +26,7 @@ export default async (context) => {
   if (responseList.length === 0) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 NO REQUESTS」
-│ No pending requests.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ No pending requests.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 
   await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
@@ -43,10 +43,10 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       console.error('Error approving participant:', error);
       return sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Couldn't approve @${participant.jid.split('@')[0]}. Please check your group.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`, { mentions: [participant.jid] });
+│ Couldn't approve @${participant.jid.split('@')[0]}. Please check your group.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`, { mentions: [participant.jid] });
     }
   }
 
   sendInteractive(client, m, `╭─❏ 「 APPROVED」
-│ Ugh, fine, all the desperate\n│ wannabes got approved.\n│ Happy now, you pest?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Ugh, fine, all the desperate\n│ wannabes got approved.\n│ Happy now, you pest?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 };

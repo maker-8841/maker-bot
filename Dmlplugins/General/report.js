@@ -15,7 +15,7 @@ const box = (lines) => {
     const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
     return `╭─❏ 「 Rᴇᴘᴏʀᴛ」
 │
-${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 };
 
 async function sendResult(client, m, lines, reportId) {

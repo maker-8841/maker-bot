@@ -27,7 +27,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
       return false;
   }
 
-  const fmtErr = (msg) => `╭─❏ 「 CAT」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+  const fmtErr = (msg) => `╭─❏ 「 CAT」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
   export default {
       name: 'cat',

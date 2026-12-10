@@ -32,7 +32,7 @@ export default async (context) => {
 │ Synopsis: ${synopsis}
 │ URL: ${data.siteUrl}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         if (imageUrl) {
             await client.sendMessage(m.chat, { image: { url: imageUrl }, caption: message });
@@ -43,6 +43,6 @@ export default async (context) => {
     } catch (error) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ An error occurred fetching anime.\n│ Try again, weeb.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ An error occurred fetching anime.\n│ Try again, weeb.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

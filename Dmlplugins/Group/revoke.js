@@ -14,18 +14,18 @@ export default async (context) => {
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
             if (dmJid) {
                 await sendInteractive(client, m, `╭─❏ 「 REVOKED」
-│ Group link revoked!\n│ New link sent to your DM.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Group link revoked!\n│ New link sent to your DM.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                 await client.sendMessage(dmJid, {
                     text: `╭─❏ 「 NEW LINK」
-│ ${newLink}\n│ \n│ New group link for ${groupMetadata?.subject || m.chat}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ ${newLink}\n│ \n│ New group link for ${groupMetadata?.subject || m.chat}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
             } else {
                 await sendInteractive(client, m, `╭─❏ 「 REVOKED」
-│ Group link revoked!\n│ New link: ${newLink}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Group link revoked!\n│ New link: ${newLink}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
         } catch (e) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            await sendInteractive(client, m, `│ Failed to revoke link: ${e.message?.slice(0, 60)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+            await sendInteractive(client, m, `│ Failed to revoke link: ${e.message?.slice(0, 60)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     });
 };

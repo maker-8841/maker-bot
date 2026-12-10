@@ -4,7 +4,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const formatStylishReply = (message) => {
     return `╭─❏ 「 GPP 」
-│ \n│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│ \n│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 };
 
 export default async (context) => {

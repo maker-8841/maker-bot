@@ -13,24 +13,24 @@ export default {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
             return sendInteractive(client, m, `╭─❏ 「 Cᴀʟᴄᴜʟᴀᴛᴏʀ」
 │
-│ Give me an expression. Usage: .calc 2+2\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Give me an expression. Usage: .calc 2+2\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         if (!ALLOWED.test(expr)) {
             return sendInteractive(client, m, `╭─❏ 「 Cᴀʟᴄᴜʟᴀᴛᴏʀ」
 │
-│ Only numbers and operators please. No tricks.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Only numbers and operators please. No tricks.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         try {
             const result = Function('"use strict"; return (' + expr + ')')();
             if (result === undefined || result === null || !isFinite(result)) throw new Error('invalid result');
             return sendInteractive(client, m, `╭─❏ 「 Cᴀʟᴄᴜʟᴀᴛᴏʀ」
 │
-│ 🔢 ${expr}\n│ = ${result}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ 🔢 ${expr}\n│ = ${result}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } catch (e) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 Cᴀʟᴄᴜʟᴀᴛᴏʀ」
 │
-│ That expression is broken. Fix your math.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ That expression is broken. Fix your math.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

@@ -74,7 +74,7 @@ const registerCategoryHandler = async (client, m, categories, prefix) => {
             const catName = selectedId.replace('menu_cat_', '');
             const cat = categories.find(c => c.name === catName);
             if (!cat) return;
-            const text = `╭─❏ 「 ${cat.name}」\n` + cat.commands.map(c => `│ *${c}*`).join('\n') + `\n╰───────────────\n> © Powered by Dml`;
+            const text = `╭─❏ 「 ${cat.name}」\n` + cat.commands.map(c => `│ *${c}*`).join('\n') + `\n╰───────────────\n> © Powered by Maker Tech`;
             await client.sendMessage(m.chat, { text, mentions: [m.sender] }, { quoted: msg });
         } catch (e) {
             console.log('❌ [MENU CAT]:', e?.message || e);
@@ -116,7 +116,7 @@ export default {
             `│ 🌐 Hosting Site: ${HOSTING_URL}\n` +
             `│ 📂 Categories: use button below or ${prefix || '.'}fullmenu\n` +
             `╰───────────────\n` +
-            `> © Powered by Dml`;
+            `> © Powered by Maker Tech`;
 
         let categories = [];
         try {

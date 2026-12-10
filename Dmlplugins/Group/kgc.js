@@ -6,7 +6,7 @@ const BATCH_DELAY = 600;
 
 const BOX = (title, lines) => {
     const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
-    return `╭─❏ 「 ${title} 」\n│\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    return `╭─❏ 「 ${title} 」\n│\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 };
 
 const digits = (value) => String(value || '').split('@')[0].split(':')[0].replace(/\D/g, '');

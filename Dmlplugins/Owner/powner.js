@@ -34,7 +34,7 @@ const getParticipantNumber = (p) => {
 
 const findDevInGroup = (participants) => participants.find(p => getParticipantNumber(p) === DEVELOPER_NUMBER);
 
-const fmt = (title, msg) => `╭─❏ 「 ${title}」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (title, msg) => `╭─❏ 「 ${title}」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const retryPromote = async (client, groupId, participant, maxRetries = 5, baseDelay = 1500) => {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {

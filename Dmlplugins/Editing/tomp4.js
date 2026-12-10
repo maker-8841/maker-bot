@@ -156,7 +156,7 @@ export default {
             if (!m.quoted) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, `╭─❏ 「 TO VIDEO」
-│ The command requires a STICKER or VIDEO.\n│ Please reply to a sticker or video.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ The command requires a STICKER or VIDEO.\n│ Please reply to a sticker or video.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             const quoted = m.quoted;
@@ -171,10 +171,10 @@ export default {
             }
 
             if (!stickerMsg && !videoMsg) return sendInteractive(client, m, `╭─❏ 「 TO VIDEO」
-│ That is a file, not a sticker or video.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ That is a file, not a sticker or video.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 
             const statusMsg = await sendInteractive(client, m, `╭─❏ 「 TO VIDEO」
-│ Converting your ${videoMsg ? 'video' : 'sticker'} into an MP4...\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Converting your ${videoMsg ? 'video' : 'sticker'} into an MP4...\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 
             const quotedDl = typeof quoted.download === 'function' ? () => quoted.download() : null;
             let videoBuffer = null;
@@ -199,15 +199,15 @@ export default {
                 if (statusKey) await client.sendMessage(m.chat, { delete: statusKey }).catch(() => {});
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, `╭─❏ 「 FAILED」
-│ Failed to download. Please try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Failed to download. Please try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             if (statusKey) await client.sendMessage(m.chat, { delete: statusKey }).catch(() => {});
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
             await client.sendMessage(m.chat, { video: videoBuffer, caption: `╭─❏ 「 TO VIDEO」
-│ Here is your video.\n╰───────────────\n> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` });
+│ Here is your video.\n╰───────────────\n> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` });
             await client.sendMessage(m.chat, { document: videoBuffer, mimetype: 'video/mp4', fileName: `sticker_${Date.now()}.mp4`, caption: `╭─❏ 「 MP4 FILE」
-│ Document version. Marginally\n│ more useful.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` });
+│ Document version. Marginally\n│ more useful.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` });
         } catch (err) {
             console.error('ToMP4 error:', err.message);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
@@ -215,7 +215,7 @@ export default {
             if (/timed out|timeout/i.test(err.message)) userMessage = 'The process timed out. Please try a simpler sticker.';
             if (/ffmpeg/i.test(err.message)) userMessage = 'The converter refused to process this. Try a simpler sticker.';
             await sendInteractive(client, m, `╭─❏ 「 FAILED」
-│ ${userMessage}\n╰───────────────\n> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${userMessage}\n╰───────────────\n> ©𝐏𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

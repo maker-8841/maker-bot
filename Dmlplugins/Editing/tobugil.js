@@ -29,7 +29,7 @@ export default {
 
         if (!m.quoted) {
             return sendInteractive(client, m, `╭─❏ 「 TOBUGIL」
-│ Quote an image first.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Quote an image first.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const q = m.quoted || m;
@@ -37,7 +37,7 @@ export default {
 
         if (!mime.startsWith("image/")) {
             return sendInteractive(client, m, `╭─❏ 「 TOBUGIL」
-│ That's not an image.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ That's not an image.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         try {
@@ -70,7 +70,7 @@ export default {
                 {
                     image: { url: resultUrl },
                     caption: `╭─❏ 「 TOBUGIL」
-│ Wkwk.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ Wkwk.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 }
             );
 
@@ -93,6 +93,6 @@ export default {
             }
 
             await sendInteractive(client, m, `╭─❏ 「 FAILED」
-│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${errorMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     } };

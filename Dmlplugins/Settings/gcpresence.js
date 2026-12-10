@@ -2,7 +2,7 @@ import { getGroupSettings, updateGroupSetting } from '../../database/config.js';
   import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
   import { sendInteractive } from '../../lib/sendInteractive.js';
 
-  const fmt = (message) => `╭─❏ 「 GCPRESENCE 」\n│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+  const fmt = (message) => `╭─❏ 「 GCPRESENCE 」\n│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
   const ON_VALUES  = new Set(['on', 'enable', 'enabled', 'true', '1', 'start']);
   const OFF_VALUES = new Set(['off', 'disable', 'disabled', 'false', '0', 'stop']);

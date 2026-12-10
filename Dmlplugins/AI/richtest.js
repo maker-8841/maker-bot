@@ -184,7 +184,7 @@ export default {
 │ The rich response could not be sent on this WhatsApp version.
 │ Try again after updating WhatsApp.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
             ).catch(() => {});
         }
     }

@@ -13,7 +13,7 @@ export default {
 
         if (!sudoUsers || sudoUsers.length === 0) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, "╭─❏ 「 SUDO USERS」\n│ No Sudo Users found. You're all alone.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml");
+            return sendInteractive(client, m, "╭─❏ 「 SUDO USERS」\n│ No Sudo Users found. You're all alone.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech");
         }
 
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });

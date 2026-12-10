@@ -18,17 +18,17 @@ export default async (context) => {
         const quoted = m.quoted ? m.quoted : m;
         const quotedMime = quoted.mimetype || '';
         if (!/image/.test(quotedMime)) return sendInteractive(client, m, `╭─❏ 「 TO FIGURE」
-│ That is not an image. Are your eyes\n│ broken? Quote a real image, you imbecile.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ That is not an image. Are your eyes\n│ broken? Quote a real image, you imbecile.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         const media = await quoted.download();
         if (!media) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 FAILED」
-│ Failed to download your worthless image.\n│ Try sending something that actually exists.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Failed to download your worthless image.\n│ Try sending something that actually exists.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         if (media.length > 10 * 1024 * 1024) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 FAILED」
-│ Your image is too large. 10MB MAX,\n│ you digital hoarder.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Your image is too large. 10MB MAX,\n│ you digital hoarder.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         const imageUrl = await uploadToCatbox(media);
         const apiURL = `https://api.fikmydomainsz.xyz/imagecreator/tofigur?url=${encodeURIComponent(imageUrl)}`;
@@ -38,7 +38,7 @@ export default async (context) => {
         const figureBuffer = (await axios.get(resultUrl, { responseType: 'arraybuffer' })).data;
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         await client.sendMessage(m.chat, { image: Buffer.from(figureBuffer), caption: `╭─❏ 「 TO FIGURE」
-│ Here. It is now a "figure".\n│ You are welcome.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` });
+│ Here. It is now a "figure".\n│ You are welcome.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` });
     } catch (err) {
         console.error('tofigur error:', err);
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
@@ -48,6 +48,6 @@ export default async (context) => {
         if (err.message.includes('Upload Refused')) userMessage = "Couldn't upload your image. Please try again.";
         if (err.message.includes('API vomited')) userMessage = 'The art service rejected your image.';
         await sendInteractive(client, m, `╭─❏ 「 FAILED」
-│ ${userMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${userMessage}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

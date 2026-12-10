@@ -26,7 +26,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 
           const typesList = CANVAS_TYPES.map(t => `│ • ${t}`).join('\n');
           const usageMsg = `╭─❏ 「 Cᴀɴᴠᴀs Cᴀʀᴅ」
-│ Reply to an image to use this.\n│ \n│ *Usage:*\n│ ${prefix}canvas Title | type | text | watermark\n│ \n│ *Example:*\n│ ${prefix}canvas Blinding Lights | spotify | The Weeknd | Maker Bot\n│ ${prefix}canvas My Video | youtube | Subscribe Now | BOT\n│ \n│ *Available Types (${CANVAS_TYPES.length}):*\n${typesList}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞᠊ʀᴇᴅ 𝐁𝐲 Dml`;
+│ Reply to an image to use this.\n│ \n│ *Usage:*\n│ ${prefix}canvas Title | type | text | watermark\n│ \n│ *Example:*\n│ ${prefix}canvas Blinding Lights | spotify | The Weeknd | Maker Bot\n│ ${prefix}canvas My Video | youtube | Subscribe Now | BOT\n│ \n│ *Available Types (${CANVAS_TYPES.length}):*\n${typesList}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞᠊ʀᴇᴅ 𝐁𝐲 Maker Tech`;
 
           if (!quoted || !/image/.test(mime)) {
               await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
@@ -42,7 +42,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 
           if (parts[1] && !CANVAS_TYPES.includes(rawType)) {
               return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Invalid type: *${parts[1]}*\n│ \n│ Valid types:\n${typesList}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞᠊ʀᴇᴅ 𝐁𝐲 Dml`);
+│ Invalid type: *${parts[1]}*\n│ \n│ Valid types:\n${typesList}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞᠊ʀᴇᴅ 𝐁𝐲 Maker Tech`);
           }
 
           await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -56,12 +56,12 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
               await client.sendMessage(m.chat, {
                   image: cardBuf,
                   caption: `╭─❏ 「 Cᴀɴᴠᴀs Cᴀʀᴅ」
-│ *Type:* ${type}\n│ *Title:* ${title}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞᠊ʀᴇᴅ 𝐁𝐲 Dml`
+│ *Type:* ${type}\n│ *Title:* ${title}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞᠊ʀᴇᴅ 𝐁𝐲 Maker Tech`
               });
           } catch {
               await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
               await sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Canvas generation failed. Try again later.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞᠊ʀᴇᴅ 𝐁𝐲 Dml`);
+│ Canvas generation failed. Try again later.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞᠊ʀᴇᴅ 𝐁𝐲 Maker Tech`);
           }
       }
   };

@@ -11,18 +11,18 @@ export default {
         if (!m.isGroup) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return m.reply(`╭─❏ 「 POLL 」
-│ Group only command.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Group only command.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const input = (context.text || context.q || '').trim();
         if (!input.includes('|')) return m.reply(`╭─❏ 「 POLL 」
-│ Format: .poll Question | Option1 | Option2 | ...\n│ Example: .poll Best bot? | Maker Bot | Other bots\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Format: .poll Question | Option1 | Option2 | ...\n│ Example: .poll Best bot? | Maker Bot | Other bots\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 
         const parts = input.split('|').map(s => s.trim()).filter(Boolean);
         if (parts.length < 3) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return m.reply(`╭─❏ 「 POLL 」
-│ Need at least a question + 2 options.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Need at least a question + 2 options.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const question = parts[0];
@@ -41,7 +41,7 @@ export default {
             const optText = options.map((o,i) => `╭─❏ 「 POLL 」
 │ ${nums[i]||'•'} ${o}`).join('\n');
             await sendInteractive(client, m, `╭─❏ 「 POLL」
-│ ❓ ${question}\n${optText}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ❓ ${question}\n${optText}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     }
 };

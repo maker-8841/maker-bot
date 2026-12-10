@@ -145,7 +145,7 @@ const Events = async (client, event, pict) => {
 │ 
 │ 😼 *Try not to get roasted too hard, newbie!*
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
             let imageSource = null;
             if (welcomeImage) {
@@ -192,7 +192,7 @@ const Events = async (client, event, pict) => {
 │ 
 │ 😜 *Don't cry, we'll survive without ya!*
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
             try {
                 if (dpUrl) {
                     await client.sendMessage(event.id, { image: { url: dpUrl }, caption, mentions: [participantJid] });
@@ -233,7 +233,7 @@ const Events = async (client, event, pict) => {
 │ 🤖 *Bot*: Maker Bot
 │ 🦁 *Group*: ${metadata.subject}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
                     mentions: [nParticipant].filter(Boolean)
                 });
                 return;
@@ -252,7 +252,7 @@ const Events = async (client, event, pict) => {
 │ 🦁 *Group*: ${metadata.subject}
 │ 📜 *Rule*: Antidemote is on. Only the big dogs can demote!
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
                 mentions: [nAuthor, nParticipant].filter(Boolean)
             });
         } catch (e) {
@@ -283,7 +283,7 @@ const Events = async (client, event, pict) => {
 │ 🤖 *Bot*: Maker Bot
 │ 🦁 *Group*: ${metadata.subject}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
                     mentions: [nParticipant].filter(Boolean)
                 });
                 return;
@@ -301,7 +301,7 @@ const Events = async (client, event, pict) => {
 │ 🦁 *Group*: ${metadata.subject}
 │ 📜 *Rule*: Antipromote is on. Only the elite can promote!
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
                 mentions: [nAuthor, nParticipant].filter(Boolean)
             });
         } catch (e) {

@@ -39,7 +39,7 @@ export default {
             menuText += `│ *${toFancyFont(name)}*\n`;
         }
 
-        menuText += `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+        menuText += `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         await client.sendMessage(m.chat, { text: menuText });
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});

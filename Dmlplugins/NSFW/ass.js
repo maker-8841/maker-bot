@@ -18,13 +18,13 @@ export default async (context) => {
         await client.sendMessage(m.chat, {
             image: { url: data.message },
             caption: `╭─❏ 「 NSFW」
-│ Type: ass\n│ Here you go, you degenerate.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ Type: ass\n│ Here you go, you degenerate.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
         });
 
     } catch (error) {
         console.error('NSFW error:', error);
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
         await sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Failed to fetch NSFW content.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Failed to fetch NSFW content.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

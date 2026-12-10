@@ -351,7 +351,7 @@ function smsg(conn, m, store, resolvedChatJid = null) {
         text: String(text),
         title: 'Maker Bot',
         subtitle: '',
-        footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml',
+        footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech',
         interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],
         ...options
       });

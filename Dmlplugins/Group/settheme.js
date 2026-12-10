@@ -37,7 +37,7 @@ const COLOR_PRESETS = {
 };
 
 const formatStylishReply = (message) => {
-    return `╭─❏ 「 SETTHEME 」\n│ \n│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    return `╭─❏ 「 SETTHEME 」\n│ \n│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 };
 
 const normalize = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');

@@ -19,7 +19,7 @@ export default {
 │ Usage: ${prefix}tempinbox YOUR_SESSION_ID
 │ Create one first with ${prefix}tempmail
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         try {
@@ -35,7 +35,7 @@ export default {
 │ and check back.
 │ Total Emails: 0
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             const inboxText = formatInboxText(total, emails);
@@ -61,6 +61,6 @@ export default {
             await sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
 │ ${errorMessage}
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     } };

@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 
 const execAsync = promisify(exec);
-const fmt = (msg) => `╭─❏ 「 UPDATE」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 UPDATE」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 const REPO = (process.env.GITHUB_REPO || 'maker-8841/maker-bot').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
 const SKIP = new Set(['.git','node_modules','.env','config.env','session.json','creds.json','auth','Session','session']);
 const doRestart = (root) => {

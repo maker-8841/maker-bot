@@ -8,11 +8,11 @@ export default async (context) => {
 
     if (!text) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-        return sendInteractive(client, m, `╭─❏ 「 XVIDEOS」\n│ You dumb fuck, type something.\n│ I'm not psychic.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+        return sendInteractive(client, m, `╭─❏ 「 XVIDEOS」\n│ You dumb fuck, type something.\n│ I'm not psychic.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
     if (text.length > 150) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-        return sendInteractive(client, m, `╭─❏ 「 XVIDEOS」\n│ Keep your search under 150 characters.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+        return sendInteractive(client, m, `╭─❏ 「 XVIDEOS」\n│ Keep your search under 150 characters.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
@@ -34,7 +34,7 @@ export default async (context) => {
         if (!firstHref) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return sendInteractive(client, m, `╭─❏ 「 XVIDEOS 」
-│ \n│ Couldn't find shit for "${text}".\n│ Try better keywords, retard.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ \n│ Couldn't find shit for "${text}".\n│ Try better keywords, retard.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const videoUrl = `https://www.xvideos.com${firstHref}`;
@@ -53,7 +53,7 @@ export default async (context) => {
         if (!mp4Url) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return sendInteractive(client, m, `╭─❏ 「 XVIDEOS 」
-│ \n│ Found it but no MP4 link. Try a different search.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ \n│ Found it but no MP4 link. Try a different search.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const cleanTitle = `${videoTitle.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 60)}`;
@@ -65,7 +65,7 @@ export default async (context) => {
             mimetype: 'video/mp4',
             fileName: `${cleanTitle}.mp4`,
             caption: `╭─❏ 「 XVIDEOS」
-│ *${videoTitle.slice(0, 80)}*\n│ \n│ Go jerk off somewhere else.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+│ *${videoTitle.slice(0, 80)}*\n│ \n│ Go jerk off somewhere else.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
             contextInfo: {
                 externalAdReply: {
                     title: videoTitle.length > 80 ? videoTitle.substring(0, 77) + '...' : videoTitle,
@@ -78,6 +78,6 @@ export default async (context) => {
     } catch (error) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
         sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Everything broke because\n│ you're cursed. Fix your life.\n│ ${error.message?.slice(0, 60)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Everything broke because\n│ you're cursed. Fix your life.\n│ ${error.message?.slice(0, 60)}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

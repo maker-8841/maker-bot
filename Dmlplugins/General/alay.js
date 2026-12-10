@@ -10,7 +10,7 @@ export default {
         if (!input) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭─❏ 「 LEET TEXT」
-│ Give me some text to convert.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Give me some text to convert.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
         const alay = input.split('').map(v => {
             const r = Math.random();
@@ -30,6 +30,6 @@ export default {
             return char;
         }).join('');
         await sendInteractive(client, m, `╭─❏ 「 LEET TEXT」
-│ ${alay}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ ${alay}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

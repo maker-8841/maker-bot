@@ -10,7 +10,7 @@ export default async (context) => {
 if (!text) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 EMIX」
-│ No emojis provided?\n│ Are you braindead?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`)
+│ No emojis provided?\n│ Are you braindead?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
 }
 
 
@@ -18,7 +18,7 @@ if (!text) {
 
   if (emojis.length !== 2) {
     sendInteractive(client, m, `╭─❏ 「 EMIX」
-│ Specify the emojis and separate them with '+'.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Specify the emojis and separate them with '+'.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     return;
   }
 
@@ -45,12 +45,12 @@ if (!text) {
 
     } else {
       sendInteractive(client, m, `╭─❏ 「 FAILED」
-│ Unable to create emoji mix.\n│ Your emoji combo is trash.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Unable to create emoji mix.\n│ Your emoji combo is trash.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
   } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
     sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ An error occurred while creating\n│ the emoji mix.\n│ ${error}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ An error occurred while creating\n│ the emoji mix.\n│ ${error}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 
 

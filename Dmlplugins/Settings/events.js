@@ -12,7 +12,7 @@ export default async (context) => {
 
     const formatStylishReply = (message) => {
       return `╭─❏ 「 EVENTS 」\n│ ${message}\n╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
     };
 
     try {

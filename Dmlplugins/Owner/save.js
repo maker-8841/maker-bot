@@ -1,7 +1,7 @@
 import { downloadContentFromMessage, getContentType } from '@whiskeysockets/baileys';
 import { listGroupStatuses, listChannelPosts, pickMediaFields } from '../../lib/groupStatusStore.js';
 
-const fmt = (msg) => `╭─❏ 「 SAVE 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 SAVE 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const typeMap = {
     imageMessage: 'image',

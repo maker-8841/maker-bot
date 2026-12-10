@@ -13,7 +13,7 @@ export default async (context) => {
             return sendInteractive(client, m, `╭─❏ 「 UNARCHIVE 」
 │ Cannot unarchive this type of chat.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         let lastMessages;
@@ -31,7 +31,7 @@ export default async (context) => {
             await sendInteractive(client, m, `╭─❏ 「 UNARCHIVED 」
 │ Chat unarchived.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } catch (err) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             const msg = String(err?.message || err || '');
@@ -40,12 +40,12 @@ export default async (context) => {
 │ App state still syncing after connect.
 │ Wait a few seconds then try again.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
             await sendInteractive(client, m, `╭─❏ 「 ERROR 」
 │ Failed to unarchive chat.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     });
 };

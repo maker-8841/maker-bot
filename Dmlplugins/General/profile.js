@@ -18,7 +18,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
                   const desc = (meta.desc && meta.desc.toString().trim()) || 'No description set.';
                   await client.sendMessage(m.chat, {
                       image: { url: ppUrl },
-                      caption: `╭─❏ 「 GROUP PIC 」\n│ \n│ *${meta.subject}*\n│ \n│ ${desc}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+                      caption: `╭─❏ 「 GROUP PIC 」\n│ \n│ *${meta.subject}*\n│ \n│ ${desc}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                   });
                   await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                   return;
@@ -57,7 +57,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 
               await client.sendMessage(m.chat, {
                   image: { url: ppUrl },
-                  caption: `╭─❏ 「 PROFILE 」\n│ \n│ ${displayName}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+                  caption: `╭─❏ 「 PROFILE 」\n│ \n│ ${displayName}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
                   mentions: targetUser !== m.sender ? [targetUser] : []
               });
               await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
@@ -65,7 +65,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
           } catch (error) {
               await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
               console.error('Profile error:', error);
-              await sendInteractive(client, m, `╭─❏ 「 ERROR 」\n│ \n│ Failed to fetch profile.\n│ The user probably blocked you or\n│ their privacy settings are stricter\n│ than your intelligence.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+              await sendInteractive(client, m, `╭─❏ 「 ERROR 」\n│ \n│ Failed to fetch profile.\n│ The user probably blocked you or\n│ their privacy settings are stricter\n│ than your intelligence.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
           }
       }
   };

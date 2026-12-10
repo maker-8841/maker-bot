@@ -86,7 +86,7 @@ export default {
     } catch (error) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${devName}\nORG:${devOrg};\nTEL;type=CELL;type=VOICE;waid=${devPhone}:+${devPhone}\nEND:VCARD`;
-      const fallbackText = `╭─❏ 「 DEVELOPER INFO」\n│ 👤 Name: ${devName}\n│ 🏢 Project: ${devOrg}\n│ 📞 Contact: +${devPhone}\n│ \n│ Don't spam the dev or you'll regret your existence.\n│ Serious bugs only — no "how do I use this" questions.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+      const fallbackText = `╭─❏ 「 DEVELOPER INFO」\n│ 👤 Name: ${devName}\n│ 🏢 Project: ${devOrg}\n│ 📞 Contact: +${devPhone}\n│ \n│ Don't spam the dev or you'll regret your existence.\n│ Serious bugs only — no "how do I use this" questions.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
       await sendInteractive(client, m, fallbackText);
       await client.sendMessage(m.chat, { contacts: { displayName: devName, contacts: [{ vcard }] } });
     }

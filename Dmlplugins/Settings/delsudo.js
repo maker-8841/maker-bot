@@ -46,7 +46,7 @@ export default async (context) => {
 │ Provide a valid number or quote a user.
 │ Spaces, +, dashes are auto-cleaned.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const settings = await getSettings();
@@ -55,7 +55,7 @@ export default async (context) => {
             return await sendInteractive(client, m, `╭─❏ 「 DELSUDO」
 │ Settings not found. Something's seriously broken.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         const sudoUsers = await getSudoUsers();
@@ -65,7 +65,7 @@ export default async (context) => {
             return await sendInteractive(client, m, `╭─❏ 「 DELSUDO」
 │ This number isn't a sudo user.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
 
         await removeSudoUser(numberToRemove);
@@ -75,6 +75,6 @@ export default async (context) => {
 │ ${numberToRemove} removed from Sudo Users.
 │ Power revoked. Sucks to be them.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     });
 };

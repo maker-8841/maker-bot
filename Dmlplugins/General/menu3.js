@@ -19,7 +19,7 @@ const getCategoryText = (category) => {
         `╭─❏ 「 ${category.name}」\n` +
         cmds.map(cmd => `│ *${cmd}*`).join('\n') +
         `\n╰───────────────\n` +
-        `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+        `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
     );
 };
 
@@ -56,7 +56,7 @@ export default {
             `│ Reply with a number:\n` +
             categories.map((cat, i) => `│ ${i + 1}. ${cat.name}`).join('\n') + '\n' +
             `╰───────────────\n` +
-            `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+            `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         const quoted = locationQuoted(m.pushName);
 

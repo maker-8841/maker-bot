@@ -7,10 +7,10 @@ export default async (context) => {
   if (!text) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       return sendInteractive(client, m, `╭─❏ 「 GITCLONE 」
-│ Where's the link?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`)
+│ Where's the link?\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
   }
   if (!text.includes('github.com')) return sendInteractive(client, m, `╭─❏ 「 GITCLONE 」
-│ Is that even a GitHub repo link?! Think again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`)
+│ Is that even a GitHub repo link?! Think again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
 
   await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
@@ -25,7 +25,7 @@ export default async (context) => {
   } catch (err) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
       sendInteractive(client, m, `╭─❏ 「 ERROR 」
-│ Git clone failed. Skill issue.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`)
+│ Git clone failed. Skill issue.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
   }
 
   }

@@ -30,14 +30,14 @@ export default async (context) => {
     if (normalizeNumber(m.sender) !== DEVELOPER) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
         return await sendInteractive(client, m, `╭─❏ 「 ACCESS DENIED」
-│ This command is restricted to the bot owner.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ This command is restricted to the bot owner.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     if (!text) {
         const categoryList = CATEGORIES.map(c => `╭─❏ 「 GETCMD 」
 │ • ${c}`).join('\n');
         return await sendInteractive(client, m, `╭─❏ 「 GETCMD」
-│ Usage: ${prefix}getcmd <name>\n│ \n│ Categories:\n${categoryList}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Usage: ${prefix}getcmd <name>\n│ \n│ Categories:\n${categoryList}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     const rawInput = text.trim().endsWith('.js') ? text.trim().slice(0, -3) : text.trim();
@@ -54,7 +54,7 @@ export default async (context) => {
 
             const responseId = Math.random().toString(36).substring(2);
             const introText = `╭─❏ 「 COMMAND FILE」
-│ File: ${commandName}.js\n│ Category: ${category}\n│ Size: ${data.length} chars\n${aliasNote}│ \n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│ File: ${commandName}.js\n│ Category: ${category}\n│ Size: ${data.length} chars\n${aliasNote}│ \n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
             
             const encodedData = Buffer.from(JSON.stringify({
                 "response_id": responseId,
@@ -147,7 +147,7 @@ export default async (context) => {
                 fileName: `${commandName}.js`,
                 mimetype: 'application/javascript',
                 caption: `╭─❏ 「 GETCMD 」
-│ 📄 ${commandName}.js\n│ Category: ${category}\n│ Size: ${data.length} chars\n${aliasNote}╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ 📄 ${commandName}.js\n│ Category: ${category}\n│ Size: ${data.length} chars\n${aliasNote}╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
             });
             
             fileFound = true;
@@ -156,7 +156,7 @@ export default async (context) => {
             if (err.code !== 'ENOENT') {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return await sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Error reading file: ${err.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Error reading file: ${err.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
         }
     }
@@ -164,6 +164,6 @@ export default async (context) => {
     if (!fileFound) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         await sendInteractive(client, m, `╭─❏ 「 NOT FOUND」
-│ "${rawInput}" not found in any category.\n│ \n│ Tip: use ${prefix}getcmd with no args\n│ to see all categories.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ "${rawInput}" not found in any category.\n│ \n│ Tip: use ${prefix}getcmd with no args\n│ to see all categories.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

@@ -5,7 +5,7 @@ import { ButtonV2 } from '@whiskeysockets/baileys';
 
 const THUMB = 'https://img2.pixhost.to/images/9055/745533062_rafaofficial.jpg';
 const API_BASE = 'https://api.synoxcloud.xyz';
-const fmt = (msg) => `╭─❏ 「 VIRTUAL NUMBER 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+const fmt = (msg) => `╭─❏ 「 VIRTUAL NUMBER 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const sendGachaResult = async (client, m, nomor, negara, bendera, prefix) => {
     const title =
@@ -19,7 +19,7 @@ const sendGachaResult = async (client, m, nomor, negara, bendera, prefix) => {
             {
                 interactiveMessage: {
                     body: { text: title },
-                    footer: { text: '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml' },
+                    footer: { text: '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech' },
                     nativeFlowMessage: {
                         messageVersion: 1,
                         buttons: [
@@ -56,7 +56,7 @@ const sendGachaResult = async (client, m, nomor, negara, bendera, prefix) => {
 
     const btnV2 = new ButtonV2(client);
     btnV2.setBody(title)
-        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml')
+        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech')
         .setThumbnail(THUMB)
         .addButton('🔄 Generate New', `${prefix}virtualnumber`)
         .addButton('💬 Check OTP', `${prefix}virtualnumber otp ${nomor}`);
@@ -82,7 +82,7 @@ const sendOtpResult = async (client, m, nomor, resData, prefix) => {
 
     const btnV2 = new ButtonV2(client);
     btnV2.setBody(title)
-        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml')
+        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech')
         .setThumbnail(THUMB)
         .addButton('🔄 Re-check OTP', `${prefix}virtualnumber otp ${nomor}`)
         .addButton('🆕 New Number', `${prefix}virtualnumber`);

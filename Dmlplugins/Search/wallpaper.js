@@ -11,7 +11,7 @@ export default async (context) => {
   if (!raw) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m, `╭─❏ 「 WALLPAPER 」
-│ You forgot the query.\n│ Try: .wallpaper anime girl, 5\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ You forgot the query.\n│ Try: .wallpaper anime girl, 5\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 
   let query, count;
@@ -40,7 +40,7 @@ export default async (context) => {
     if (results.length === 0) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
       return sendInteractive(client, m, `╭─❏ 「 WALLPAPER 」
-│ No wallpapers found for "${query}". Your taste sucks.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ No wallpapers found for "${query}". Your taste sucks.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 
     const toSend = results.slice(0, count);
@@ -53,7 +53,7 @@ export default async (context) => {
                       `│ Resolution: ${wp.resolution || 'Unknown'}\n` +
                       `│ Desc: ${wp.description || 'No description'}\n` +
                       `│ Link: ${wp.link || 'N/A'}\n` +
-                      `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+                      `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
       await client.sendMessage(m.chat, {
         image: { url: wp.image },
@@ -67,7 +67,7 @@ export default async (context) => {
     console.error('Wallpaper error:', err);
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
     sendInteractive(client, m, `╭─❏ 「 WALLPAPER ERROR」
-│ Failed to fetch wallpapers. Site's probably dead.\n│ ${err.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Failed to fetch wallpapers. Site's probably dead.\n│ ${err.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 };
 

@@ -6,7 +6,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
 let cap = `╭─❏ 「 SHIT」
-│ Converted By ${botname}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│ Converted By ${botname}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
@@ -36,7 +36,7 @@ try {
 
 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
 sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Something went wrong. Please try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`)
+│ Something went wrong. Please try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
 
 }
     }

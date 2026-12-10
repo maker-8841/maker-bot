@@ -34,16 +34,16 @@ export default async (context) => {
             await client.sendMessage(m.chat, {
                 image: resultBuffer,
                 caption: `╭─❏ 「 NEGRO FILTER」
-│ Done! Your image now has the\n│ *black* filter applied.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`
+│ Done! Your image now has the\n│ *black* filter applied.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
             });
         } catch (error) {
             console.error('Error while processing image:', error.message);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             await sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Image processing failed. Try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Image processing failed. Try again.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         }
     } else {
         await sendInteractive(client, m, `╭─❏ 「 NEGRO」
-│ Quote an image and type *negro* to apply the black filter.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Quote an image and type *negro* to apply the black filter.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
     }
 };

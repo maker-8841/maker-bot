@@ -43,7 +43,7 @@ export default {
 │ 🔄 Last Update : ${lastUpdateDate}
 │ 👤 Owner : ${repoInfo.owner}
 ╰───────────────
-> xD`;
+> Tech`;
 
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
 
@@ -51,14 +51,14 @@ export default {
         const msg = generateWAMessageFromContent(m.chat, proto.Message.fromObject({
           interactiveMessage: {
             body: { text: replyText },
-            footer: { text: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml' },
+            footer: { text: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech' },
             header: { hasMediaAttachment: false },
             contextInfo: {
               externalAdReply: {
                 showAdAttribution: false,
                 title: `${botname}`,
                 body: `Maker Bot-Hosting🟩`,
-                sourceUrl: `https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+                sourceUrl: `https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
                 mediaType: 1,
                 renderLargerThumbnail: true
               }
@@ -77,8 +77,8 @@ export default {
                   name: 'cta_url',
                   buttonParamsJson: JSON.stringify({
                     display_text: 'Open-Maker Bot-Hosting',
-                    url: 'https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml',
-                    merchant_url: 'https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml'
+                    url: 'https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech',
+                    merchant_url: 'https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech'
                   })
                 }
               ]
@@ -95,7 +95,7 @@ export default {
               showAdAttribution: false,
               title: `${botname}`,
               body: `Maker Bot-Hosting`,
-              sourceUrl: `https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+              sourceUrl: `https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
               mediaType: 1,
               renderLargerThumbnail: true
             }

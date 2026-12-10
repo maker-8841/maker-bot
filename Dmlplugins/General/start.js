@@ -76,7 +76,7 @@ export default {
         const who = stillLid ? (m.pushName || m.name || 'there') : ('@' + String(displayJid).split('@')[0].split(':')[0].replace(/\D/g, ''));
         const mentionList = stillLid ? [] : [displayJid];
 
-        const bodyText = `╭─❏ 「 Sᴛᴀʀᴛ」\n│ Hey ${who}! ${botname} is active 24/7.\n│ Pick something useful below.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+        const bodyText = `╭─❏ 「 Sᴛᴀʀᴛ」\n│ Hey ${who}! ${botname} is active 24/7.\n│ Pick something useful below.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         if (device === 'ios') {
             await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });

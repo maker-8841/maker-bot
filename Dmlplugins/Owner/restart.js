@@ -8,7 +8,7 @@ export default async (context) => {
         await sendInteractive(client, m, `╭─❏ 「 RESTART」
 │ Restarting Maker Bot...
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
         setTimeout(() => { process.exit(0); }, 3000);
     });

@@ -67,7 +67,7 @@ export default async (client, event) => {
                     await client.groupParticipantsUpdate(event.id, [resolvedJid], 'remove');
                     await client.sendMessage(event.id, {
                         text: `╭─❏ 「 ANTIFOREIGN」
-│ 🚫 @${pNum} was removed.\n│ Foreign numbers not allowed here!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+│ 🚫 @${pNum} was removed.\n│ Foreign numbers not allowed here!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
                         mentions: [resolvedJid]
                     });
                 } catch {}

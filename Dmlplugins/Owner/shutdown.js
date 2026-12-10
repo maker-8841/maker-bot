@@ -9,7 +9,7 @@ export default async (context) => {
 │ 💀 Maker Bot going offline...
 │ Don't cry.
 ╰───────────────
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
         setTimeout(() => process.exit(0), 2000);
     });

@@ -13,7 +13,7 @@ export default async (context) => {
 
     const formatStylishReply = (title, message) => {
       return `╭─❏ 「 ${title}」
-│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│ ${message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
     };
 
     if (!jid.endsWith('@g.us')) {
@@ -43,7 +43,7 @@ export default async (context) => {
 
           await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
           await sendInteractive(client, m, `╭─❏ 「 ANTIPROMOTE」
-│ Status: ${settings.antipromote ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}antipromote on\n│ ${prefix}antipromote off\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Status: ${settings.antipromote ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}antipromote on\n│ ${prefix}antipromote off\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 
   });
 };

@@ -46,7 +46,7 @@ export default {
         externalAdReply: {
           showAdAttribution: false,
           title: `Maker Bot WA bot`,
-          body: `©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+          body: `©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
           thumbnail: pict,
           sourceUrl: `https://github.com/maker-8841/maker-bot`,
           mediaType: 1,

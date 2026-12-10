@@ -11,7 +11,7 @@ export default {
       await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
       await client.sendMessage(m.chat, {
         text: `╭─❏ 「 Mᴇɴᴜ」
-│ Choose an option from the list:\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+│ Choose an option from the list:\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
         footer: 'Maker Bot Bot',
         sections: [
           {

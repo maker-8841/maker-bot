@@ -24,7 +24,7 @@ export default {
 
             const fmt = (msg) =>
                 `╭─❏ 「 DEVICE MODE」
-│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
             const value = (args[0] || '').toLowerCase().trim();
 

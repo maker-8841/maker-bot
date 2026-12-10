@@ -20,22 +20,22 @@ export default async (context) => {
   if (text) {
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
     return client.sendMessage(m.chat, { text: `╭─❏ 「 Eʀʀᴏʀ」
-│ Just say ${prefix}credits.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml` }, { mentions: [m.sender] });
+│ Just say ${prefix}credits.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` }, { mentions: [m.sender] });
   }
 
   try {
     const replyText = `╭─❏ 「 Cʀᴇᴅɪᴛs」
-│ All hail *Dml*, the badass who\n│ built this bot from the ground up.\n│ Nobody else gets credit—fuck 'em.\n│ This is my empire, and I run this\n│ shit solo.\n│ \n│ Bow down to *Dml*\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+│ All hail *Dml*, the badass who\n│ built this bot from the ground up.\n│ Nobody else gets credit—fuck 'em.\n│ This is my empire, and I run this\n│ shit solo.\n│ \n│ Bow down to *Dml*\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
     await client.sendMessage(m.chat, {
       text: replyText,
-      footer: `©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
+      footer: `©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
       viewOnce: true
     });
   } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     console.error('Error in credits command:', error);
     await sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Couldn't show credits. Please try again later.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Couldn't show credits. Please try again later.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
   }
 };

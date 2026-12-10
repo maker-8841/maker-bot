@@ -71,7 +71,7 @@ export default async (context) => {
                 if (!mediaMsg) {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
                     return sendInteractive(client, m, `╭─❏ 「 STICKER」
-│ Send an image or short video first.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Send an image or short video first.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                 }
 
                 if (mediaType === 'video') {
@@ -79,12 +79,12 @@ export default async (context) => {
                     if (sizeMB > 8) {
                         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
                         return sendInteractive(client, m, `╭─❏ 「 STICKER」
-│ Video too large (${sizeMB.toFixed(1)} MB). Max is 8 MB.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Video too large (${sizeMB.toFixed(1)} MB). Max is 8 MB.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                     }
                     if (mediaMsg.seconds > 30) {
                         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
                         return sendInteractive(client, m, `╭─❏ 「 STICKER」
-│ Videos must be 30 seconds or shorter.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Videos must be 30 seconds or shorter.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                     }
                 }
 
@@ -111,7 +111,7 @@ export default async (context) => {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 console.error(`Sticker error: ${error.message}`);
                 await sendInteractive(client, m, `╭─❏ 「 ERROR」
-│ Error while creating sticker.\n│ Try again, you failure.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Error while creating sticker.\n│ Try again, you failure.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
         }
     });

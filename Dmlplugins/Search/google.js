@@ -8,7 +8,7 @@ export default async (context) => {
   if (!text) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     return sendInteractive(client, m,
-      "╭─❏ 「 USAGE 」\n│ 🚫 Please provide a search term!\n│ Example: .google What is treason\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml"
+      "╭─❏ 「 USAGE 」\n│ 🚫 Please provide a search term!\n│ Example: .google What is treason\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech"
     );
   }
 
@@ -25,14 +25,14 @@ export default async (context) => {
       tex += "│ 📝 Description: " + (items[i].snippet || '-') + "\n";
       tex += "│ 🌐 Link: " + items[i].link + "\n";
     }
-    tex += "╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml";
+    tex += "╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech";
 
     await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
     sendInteractive(client, m, tex);
   } catch (e) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     sendInteractive(client, m,
-      "╭─❏ 「 ERROR 」\n│ ❌ An error occurred: " + e.message + "\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml"
+      "╭─❏ 「 ERROR 」\n│ ❌ An error occurred: " + e.message + "\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech"
     );
   }
 };
