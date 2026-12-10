@@ -26,7 +26,7 @@ export default {
     description: 'Checks the bot response time and server status',
     run: async (context) => {
         const { client, m, toxicspeed, prefix } = context;
-        const bName = botname || 'DML-MD';
+        const bName = botname || 'Maker Bot';
         try {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
             await client.sendMessage(m.chat, { react: { text: '⚡', key: m.reactKey } });
