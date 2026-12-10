@@ -37,11 +37,11 @@ export default {
             text: menuText,
             contextInfo: {
                 externalAdReply: {
-                    title: 'DML-MD — Text Effects',
+                    title: 'Maker Bot — Text Effects',
                     body: '30 text effects. Go make something ugly.',
                     mediaType: 1,
                     thumbnail: pict,
-                    sourceUrl: 'https://github.com/MLILA05/DML-MD-DEPLOY2',
+                    sourceUrl: 'https://github.com/maker-8841/maker-bot',
                     showAdAttribution: false,
                     renderLargerThumbnail: false }
             }
