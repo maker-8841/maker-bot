@@ -568,7 +568,7 @@ async function startDml() {
 
     let settingss = await getCachedSettings();
     if (!settingss) {
-      console.log('❌ DML-MD FAILED TO CONNECT - Settings not found');
+      console.log('❌ Maker Bot FAILED TO CONNECT - Settings not found');
       global._dmlIsStarting = false;
       return;
     }
@@ -1324,7 +1324,7 @@ async function startDml() {
           followed = true;
           try { await client.newsletterFollow(CHANNEL_JID); } catch {}
         }
-        console.log(chalk.green(`\n╭───(    `) + chalk.bold.cyan(`Dml–md`) + chalk.green(`    )───`));
+        console.log(chalk.green(`\n╭───(    `) + chalk.bold.cyan(`Maker Bot`) + chalk.green(`    )───`));
         console.log(chalk.green(`> ───≫ `) + chalk.yellow(`🚀 Connected Successfully`) + chalk.green(`<<───`));
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐒𝐭𝐚𝐭𝐮𝐬 : `) + chalk.green(`Started Successfully ✓`));
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐌𝐨𝐝𝐞 : `) + chalk.cyan(`${settingss.mode || 'public'}`));
