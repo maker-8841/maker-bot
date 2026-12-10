@@ -4,13 +4,13 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 export default {
   name: 'script',
   aliases: ['repo', 'source', 'git', 'gh', 'src', 'code', 'sourcecode'],
-  description: 'Show GitHub repository info for DML-MD',
+  description: 'Show GitHub repository info for Maker Bot',
   run: async (context) => {
     const { client, m, botname, prefix = '' } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
     try {
-      const repoUrl = 'https://api.github.com/repos/MLILA05/DML-MD-DEPLOY2';
+      const repoUrl = 'https://api.github.com/repos/maker-8841/maker-bot';
       const response = await fetch(repoUrl);
       const repoData = await response.json();
 
@@ -32,7 +32,7 @@ export default {
 
       const replyText = `╭─❏ 「 Repository」
 │ 🔗 GitHub:
-│ https://github.com/MLILA05/DML-MD-DEPLOY2
+│ https://github.com/maker-8841/maker-bot
 │ 
 │ 🌐 MainBot Site:
 │ 
@@ -57,7 +57,7 @@ export default {
               externalAdReply: {
                 showAdAttribution: false,
                 title: `${botname}`,
-                body: `DML-MD-Hosting🟩`,
+                body: `Maker Bot-Hosting🟩`,
                 sourceUrl: `https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
                 mediaType: 1,
                 renderLargerThumbnail: true
@@ -76,7 +76,7 @@ export default {
                 {
                   name: 'cta_url',
                   buttonParamsJson: JSON.stringify({
-                    display_text: 'Open-DML-MD-Hosting',
+                    display_text: 'Open-Maker Bot-Hosting',
                     url: 'https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml',
                     merchant_url: 'https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml'
                   })
@@ -94,7 +94,7 @@ export default {
             externalAdReply: {
               showAdAttribution: false,
               title: `${botname}`,
-              body: `DML-MD-Hosting`,
+              body: `Maker Bot-Hosting`,
               sourceUrl: `https://©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
               mediaType: 1,
               renderLargerThumbnail: true
