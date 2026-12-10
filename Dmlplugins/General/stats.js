@@ -44,7 +44,7 @@ export default {
 
             const uptime = formatUptime(process.uptime());
             const platform = await detectHostingPlatform(detectPlatform());
-            const bName = botname || 'DML-MD';
+            const bName = botname || 'Maker Bot';
 
             const cmdCount = Object.keys(commands).length;
             const groupCount = global._dmlGroupMetaCache?.size ?? '?';
