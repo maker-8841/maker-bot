@@ -1,8 +1,8 @@
-# DML-MD — Amharic (አማርኛ)
+# Maker Bot — Amharic (አማርኛ)
 
 [⬅ Back to main README](../README.md)
 
-**DML-MD** በ Baileys Multi-Device ላይ የተገነባ ዘመናዊ የ WhatsApp ቦት ነው። ቡድኖችን ለማስተዳደር፣ ስራዎችን ለመሞከር፣ ቻቶችን ለመጠበቅ እና አስደሳች/ጠቃሚ ትዕዛዞችን ለመጠቀም ይረዳል።
+**Maker Bot** በ Baileys Multi-Device ላይ የተገነባ ዘመናዊ የ WhatsApp ቦት ነው። ቡድኖችን ለማስተዳደር፣ ስራዎችን ለመሞከር፣ ቻቶችን ለመጠበቅ እና አስደሳች/ጠቃሚ ትዕዛዞችን ለመጠቀም ይረዳል።
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

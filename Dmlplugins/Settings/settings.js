@@ -12,7 +12,7 @@ export default {
       const { client, m, prefix } = context;
       await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-      const bName = botname || 'DML-MD';
+      const bName = botname || 'Maker Bot';
 
       const settings = await getSettings();
       const sudoUsers = await getSudoUsers();
@@ -120,7 +120,7 @@ export default {
         fmt(
           'Sticker Pack Name',
           'Sets the pack name shown on stickers created by the bot.',
-          settings.packname || 'DML-MD',
+          settings.packname || 'Maker Bot',
           `${prefix}stickerwm <name>`,
           `${prefix}stickerwm MyPack`
         ) +

@@ -1,7 +1,7 @@
 import https from 'https';
 
 const GH_OWNER = 'xhclintohn';
-const GH_REPO  = 'DML-MD-v2';
+const GH_REPO  = 'Maker Bot-v2';
 const GH_BRANCH = 'main';
 const GH_ASSET_DIR = 'assets/reactions';
 
@@ -22,7 +22,7 @@ async function ghApiPut(token, path, body) {
             headers: {
                 'Authorization': `token ${token}`,
                 'Content-Type': 'application/json',
-                'User-Agent': 'DML-MD-Bot',
+                'User-Agent': 'Maker Bot-Bot',
                 'Content-Length': Buffer.byteLength(data)
             }
         }, (res) => {
@@ -45,7 +45,7 @@ async function ghApiGet(token, path) {
             hostname: 'api.github.com',
             path: `/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`,
             method: 'GET',
-            headers: { 'Authorization': `token ${token}`, 'User-Agent': 'DML-MD-Bot' }
+            headers: { 'Authorization': `token ${token}`, 'User-Agent': 'Maker Bot-Bot' }
         }, (res) => {
             let raw = '';
             res.on('data', c => raw += c);

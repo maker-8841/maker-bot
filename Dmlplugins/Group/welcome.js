@@ -60,7 +60,7 @@ export default async (context) => {
             }
         } catch (error) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            console.error('DML-MD: Error in welcome.js:', error);
+            console.error('Maker Bot: Error in welcome.js:', error);
             await client.sendMessage(m.chat, { text: fmt(`Something crashed. Error: ${error.message}`) });
         }
     });

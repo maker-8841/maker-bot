@@ -216,7 +216,7 @@ export default async (client, m) => {
         const settings = await getCachedSettings();
         await sendStickerPack(client, m, urls, {
             name: pick.name,
-            publisher: settings?.packname || 'DML-MD',
+            publisher: settings?.packname || 'Maker Bot',
             description: settings?.author || 'Dml'
         });
     } catch (e) {

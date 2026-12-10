@@ -1,8 +1,8 @@
-# DML-MD — French (Français)
+# Maker Bot — French (Français)
 
 [⬅ Back to main README](../README.md)
 
-**DML-MD** est un bot WhatsApp moderne construit sur Baileys Multi-Device. Il aide à gérer les groupes, automatiser les tâches, protéger les discussions et profiter de commandes amusantes et utiles.
+**Maker Bot** est un bot WhatsApp moderne construit sur Baileys Multi-Device. Il aide à gérer les groupes, automatiser les tâches, protéger les discussions et profiter de commandes amusantes et utiles.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

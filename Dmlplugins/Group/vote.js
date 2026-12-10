@@ -72,7 +72,7 @@ export default {
             if (options.length <= 3) {
                 await client.sendMessage(m.chat, {
                     text: `📊 *${pollName}*\nTap an option to vote:`,
-                    footer: 'DML-MD poll vote',
+                    footer: 'Maker Bot poll vote',
                     interactiveButtons: options.map((name) => ({
                         name: 'quick_reply',
                         buttonParamsJson: JSON.stringify({ display_text: name, id: encodePollVoteButton(pollId, creatorJid, secret, name) })
@@ -81,7 +81,7 @@ export default {
             } else {
                 await client.sendMessage(m.chat, {
                     text: `📊 *${pollName}*\nPick an option to vote:`,
-                    footer: 'DML-MD poll vote',
+                    footer: 'Maker Bot poll vote',
                     buttonText: 'Vote',
                     sections: [{ title: pollName, rows: options.map((name) => ({ title: name, rowId: encodePollVoteButton(pollId, creatorJid, secret, name) })) }]
                 });

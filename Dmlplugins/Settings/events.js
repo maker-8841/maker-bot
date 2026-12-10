@@ -29,7 +29,7 @@ export default async (context) => {
 
       const value = args[0]?.toLowerCase();
       let groupSettings = await getGroupSettings(jid);
-      console.log('DML-MD: Group settings for', jid, ':', groupSettings);
+      console.log('Maker Bot: Group settings for', jid, ':', groupSettings);
       let isEnabled = groupSettings?.events === true || groupSettings?.events === 1;
 
       const _ON  = new Set(['on','enable','enabled','activate','activated','true','1','yes','start']);
@@ -67,7 +67,7 @@ export default async (context) => {
 
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-      console.error('DML-MD: Error in events.js:', error.stack);
+      console.error('Maker Bot: Error in events.js:', error.stack);
       await client.sendMessage(
         m.chat,
         {

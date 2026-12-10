@@ -7,7 +7,7 @@ export default {
 
         await client.sendMessage(m.chat, {
             text: 'Pick a command to run:',
-            footer: 'DML-MD',
+            footer: 'Maker Bot',
             buttonText: 'Open List',
             sections: [{
                 title: 'Bot Commands',

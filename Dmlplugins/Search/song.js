@@ -43,7 +43,7 @@ export default async (context) => {
                   `│🔗 *Video*: ${videoUrl}\n` +
                   `╰───────────────
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml\n` +
-                  `Powered by DML-MD`;
+                  `Powered by Maker Bot`;
 
   await sendInteractive(client, m, formatStylishReply(response));
 };

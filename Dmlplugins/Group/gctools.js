@@ -42,7 +42,7 @@ export default [
                         '📋 .ngc <group name>',
                         '📌 Tag members to add them',
                         '',
-                        '  .ngc DML-MD Squad @user',
+                        '  .ngc Maker Bot Squad @user',
                         '  .newgc My Group',
                     ])
                 });

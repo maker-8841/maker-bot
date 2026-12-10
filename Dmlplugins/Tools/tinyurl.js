@@ -14,7 +14,7 @@ export default {
 
         if (!text) {
             return client.sendMessage(m.chat, {
-                text: formatStylishReply("You forgot the URL.\nExample: .shorten https://github.com/MLILA05/DML-MD-DEPLOY2")
+                text: formatStylishReply("You forgot the URL.\nExample: .shorten https://github.com/maker-8841/maker-bot")
             });
         }
 

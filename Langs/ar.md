@@ -1,8 +1,8 @@
-# DML-MD — Arabic (العربية)
+# Maker Bot — Arabic (العربية)
 
 [⬅ Back to main README](../README.md)
 
-**DML-MD** بوت واتساب حديث مبني على Baileys Multi-Device. يساعدك في إدارة المجموعات وأتمتة المهام وحماية الدردشات والاستمتاع بأوامر ممتعة ومفيدة.
+**Maker Bot** بوت واتساب حديث مبني على Baileys Multi-Device. يساعدك في إدارة المجموعات وأتمتة المهام وحماية الدردشات والاستمتاع بأوامر ممتعة ومفيدة.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

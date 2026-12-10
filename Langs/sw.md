@@ -1,8 +1,8 @@
-# DML-MD — Swahili (Kiswahili)
+# Maker Bot — Swahili (Kiswahili)
 
 [⬅ Back to main README](../README.md)
 
-**DML-MD** ni bot ya WhatsApp iliyojengwa kwa kutumia Baileys Multi-Device. Inasaidia kudhibiti vikundi, kufanya kazi kiotomatiki, kulinda mazungumzo, na kufurahia amri mbalimbali za burudani na zana.
+**Maker Bot** ni bot ya WhatsApp iliyojengwa kwa kutumia Baileys Multi-Device. Inasaidia kudhibiti vikundi, kufanya kazi kiotomatiki, kulinda mazungumzo, na kufurahia amri mbalimbali za burudani na zana.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

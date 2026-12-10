@@ -16,7 +16,7 @@ export default {
 
         const input = (context.text || context.q || '').trim();
         if (!input.includes('|')) return m.reply(`╭─❏ 「 POLL 」
-│ Format: .poll Question | Option1 | Option2 | ...\n│ Example: .poll Best bot? | DML-MD | Other bots\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ Format: .poll Question | Option1 | Option2 | ...\n│ Example: .poll Best bot? | Maker Bot | Other bots\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
 
         const parts = input.split('|').map(s => s.trim()).filter(Boolean);
         if (parts.length < 3) {

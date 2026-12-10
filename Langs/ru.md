@@ -1,8 +1,8 @@
-# DML-MD — Russian (Русский)
+# Maker Bot — Russian (Русский)
 
 [⬅ Back to main README](../README.md)
 
-**DML-MD** — современный WhatsApp-бот на базе Baileys Multi-Device. Помогает управлять группами, автоматизировать задачи, защищать чаты и использовать полезные команды.
+**Maker Bot** — современный WhatsApp-бот на базе Baileys Multi-Device. Помогает управлять группами, автоматизировать задачи, защищать чаты и использовать полезные команды.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

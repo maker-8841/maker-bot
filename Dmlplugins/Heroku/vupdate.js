@@ -10,7 +10,7 @@ import path from 'path';
 const execAsync = promisify(exec);
 
 const fmt = (msg) => `╭─❏ 「 VUPDATE」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
-const GITHUB_REPO = (process.env.GITHUB_REPO || 'MLILA05/DML-MD-DEPLOY2').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+const GITHUB_REPO = (process.env.GITHUB_REPO || 'maker-8841/maker-bot').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
 const EXCLUDE_TOP = new Set(['.git', 'node_modules', '.env', 'config.env', 'session.json', 'creds.json', 'whatsasena.json', 'auth', 'Session', 'session']);
 
 const restart = (root) => {
@@ -61,7 +61,7 @@ async function zipUpdate(client, m, opts, root) {
     const extractRoot = path.join(root, '.toxic_update');
 
     const res = await axios.get(`https://github.com/${GITHUB_REPO}/archive/refs/heads/main.zip`, {
-        responseType: 'arraybuffer', timeout: 120000, maxContentLength: Infinity, maxBodyLength: Infinity, headers: { 'User-Agent': 'DML-MD' }
+        responseType: 'arraybuffer', timeout: 120000, maxContentLength: Infinity, maxBodyLength: Infinity, headers: { 'User-Agent': 'Maker Bot' }
     });
     fs.writeFileSync(zipPath, Buffer.from(res.data));
     fs.rmSync(extractRoot, { recursive: true, force: true });

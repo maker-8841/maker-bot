@@ -10,7 +10,7 @@ import path from 'path';
 
 const execAsync = promisify(exec);
 const fmt = (msg) => `╭─❏ 「 UPDATE」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
-const REPO = (process.env.GITHUB_REPO || 'MLILA05/DML-MD-DEPLOY2').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+const REPO = (process.env.GITHUB_REPO || 'maker-8841/maker-bot').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
 const SKIP = new Set(['.git','node_modules','.env','config.env','session.json','creds.json','auth','Session','session']);
 const doRestart = (root) => {
     setTimeout(() => {
@@ -44,7 +44,7 @@ function baileysInfo(root) {
 async function fetchLatestVersion(repo, branch) {
     const res = await axios.get('https://raw.githubusercontent.com/' + repo + '/' + branch + '/package.json', {
         timeout: 20000,
-        headers: { 'User-Agent': 'DML-MD' }
+        headers: { 'User-Agent': 'Maker Bot' }
     });
     return res.data?.version || null;
 }
@@ -94,7 +94,7 @@ async function performZipUpdate(client, m, opts, root) {
     const exRoot  = path.join(root, '.toxic_update');
     const res = await axios.get('https://github.com/' + REPO + '/archive/refs/heads/main.zip', {
         responseType: 'arraybuffer', timeout: 120000, maxContentLength: Infinity, maxBodyLength: Infinity,
-        headers: { 'User-Agent': 'DML-MD' }
+        headers: { 'User-Agent': 'Maker Bot' }
     });
     fs.writeFileSync(zipPath, Buffer.from(res.data));
     fs.rmSync(exRoot, { recursive: true, force: true });
@@ -127,7 +127,7 @@ async function performZipUpdate(client, m, opts, root) {
 export default {
     name: 'update',
     aliases: ['botupdate', 'selfupdate', 'checkupdate', 'upd'],
-    description: 'Update DML-MD and Baileys — checks versions first and only updates what is outdated (.update check / .update force)',
+    description: 'Update Maker Bot and Baileys — checks versions first and only updates what is outdated (.update check / .update force)',
     run: async (context) => {
         await ownerMiddleware(context, async () => {
             const { client, m, args } = context;
@@ -151,7 +151,7 @@ export default {
                 const bailsOutdated = !bailsLocal || (bailsLatest ? cmpVer(bailsLatest, bailsLocal) > 0 : false);
 
                 const statusLines = [
-                    'DML-MD: ' + (botLocal || 'unknown') + ' → ' + (botLatest || 'unknown') + (botOutdated ? ' ⬆️' : ' ✅'),
+                    'Maker Bot: ' + (botLocal || 'unknown') + ' → ' + (botLatest || 'unknown') + (botOutdated ? ' ⬆️' : ' ✅'),
                     'Baileys: ' + (bailsLocal || 'not installed') + ' → ' + (bailsLatest || 'unknown') + (bailsOutdated ? ' ⬆️' : ' ✅')
                 ];
 
@@ -197,10 +197,10 @@ export default {
                     try { await execAsync('git rev-parse --is-inside-work-tree', opts); isGit = true; } catch {}
                     if (isGit) {
                         const r = await performGitUpdate(client, m, opts);
-                        notes.push('DML-MD updated to ' + r.head + ' (' + r.depNote + ')');
+                        notes.push('Maker Bot updated to ' + r.head + ' (' + r.depNote + ')');
                     } else {
                         const r = await performZipUpdate(client, m, opts, root);
-                        notes.push('DML-MD updated from zip (' + r.depNote + ')');
+                        notes.push('Maker Bot updated from zip (' + r.depNote + ')');
                     }
                 }
 

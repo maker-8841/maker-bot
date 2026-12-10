@@ -23,7 +23,7 @@ export default async (context) => {
         const cont = './contacts.vcf';
 
         await sendInteractive(client, m, `╭─❏ 「 VCF」
-│ A moment, DML-MD is compiling\n│ ${gcdata.participants.length} contacts into a VCF...\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
+│ A moment, Maker Bot is compiling\n│ ${gcdata.participants.length} contacts into a VCF...\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
 
         await fs.promises.writeFile(cont, vcard);
         await sendInteractive(client, m, `╭─❏ 「 VCF」

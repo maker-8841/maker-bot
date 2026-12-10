@@ -1,8 +1,8 @@
-# DML-MD — Hindi (हिन्दी)
+# Maker Bot — Hindi (हिन्दी)
 
 [⬅ Back to main README](../README.md)
 
-**DML-MD** Baileys Multi-Device पर बना एक आधुनिक WhatsApp बॉट है। यह समूह प्रबंधन, ऑटोमेशन, चैट सुरक्षा और मजेदार/उपयोगी कमांड में मदद करता है।
+**Maker Bot** Baileys Multi-Device पर बना एक आधुनिक WhatsApp बॉट है। यह समूह प्रबंधन, ऑटोमेशन, चैट सुरक्षा और मजेदार/उपयोगी कमांड में मदद करता है।
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

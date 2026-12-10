@@ -1,8 +1,8 @@
-# DML-MD — Korean (한국어)
+# Maker Bot — Korean (한국어)
 
 [⬅ Back to main README](../README.md)
 
-**DML-MD** 는 Baileys Multi-Device 기반의 현대적인 WhatsApp 봇입니다. 그룹 관리, 자동화, 채팅 보호 및 재미있고 유용한 명령을 제공합니다.
+**Maker Bot** 는 Baileys Multi-Device 기반의 현대적인 WhatsApp 봇입니다. 그룹 관리, 자동화, 채팅 보호 및 재미있고 유용한 명령을 제공합니다.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

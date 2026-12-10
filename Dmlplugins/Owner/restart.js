@@ -6,7 +6,7 @@ export default async (context) => {
         const { client, m } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
         await sendInteractive(client, m, `╭─❏ 「 RESTART」
-│ Restarting DML-MD...
+│ Restarting Maker Bot...
 ╰───────────────
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
