@@ -93,7 +93,7 @@ const registerCategoryHandler = async (client, m, categories, prefix) => {
 export default {
     name: 'menu',
     aliases: ['commands', 'list', 'cmds', 'm', 'cmd', 'commandlist', 'allcmds'],
-    description: 'Displays the Dml–md command menu',
+    description: 'Displays the Maker Bot command menu',
     run: async (context) => {
         const { client, m, mode, pict, botname, prefix, totalCommands } = context;
 
@@ -108,7 +108,7 @@ export default {
             `│ \n` +
             `│ ${greeting}, @${m.sender.split('@')[0].split(':')[0]}\n` +
             `│ \n` +
-            `│ Bot: ${botname || 'Dml–md'}\n` +
+            `│ Bot: ${botname || 'Maker Bot'}\n` +
             `│ Prefix: ${prefix || '.'}\n` +
             `│ Mode: ${mode || 'public'}\n` +
             `│ Commands: ${totalCommands || ''}\n` +
@@ -171,8 +171,8 @@ export default {
             }
 
             const header = imageMsg
-                ? { title: botname || 'Dml–md', hasMediaAttachment: true, imageMessage: imageMsg }
-                : { title: botname || 'Dml–md', hasMediaAttachment: false };
+                ? { title: botname || 'Maker Bot', hasMediaAttachment: true, imageMessage: imageMsg }
+                : { title: botname || 'Maker Bot', hasMediaAttachment: false };
 
             const buttons = [
                 {
