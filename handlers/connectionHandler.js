@@ -114,7 +114,7 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             `│ ${effectivePrefix}ping — Check bot speed`,
             `│ ${effectivePrefix}uptime — Bot uptime`,
             `╰───────────────`,
-            `> ©Powered by Dml`,
+            `> ©Powered by Maker Bot`,
             ``
           ].join('\n');
           await socket.sendMessage(botJid, { text: iosQuickText });
@@ -122,7 +122,7 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
           try {
             const btnV2 = new ButtonV2(socket);
             btnV2.setBody(`*Bot is ready!*\n*Pick an option below to get started.*`)
-                .setFooter('> ©Powered by Dml')
+                .setFooter('> ©Powered by Maker Bot')
                 .addButton('𝐌𝐞𝐧𝐮', `${effectivePrefix}menu`)
                 .addButton('𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', `${effectivePrefix}settings`)
                 .addButton('𝐏𝐢𝐧𝐠', `${effectivePrefix}ping`);
@@ -135,7 +135,7 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
               `│ ${effectivePrefix}ping — Check bot speed`,
               `│ ${effectivePrefix}uptime — Bot uptime`,
               `╰───────────────`,
-              `> ©Powered by Dml`
+              `> ©Powered by Maker Bot`
             ].join('\n');
             await socket.sendMessage(botJid, { text: quickText });
           }
