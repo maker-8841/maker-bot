@@ -139,7 +139,7 @@ const Events = async (client, event, pict) => {
 `╭─❏ 「 WELCOME」
 │ 😈 *Yo, @${userName}, welcome to the chaos!*
 │ 
-│ 🤖 *Bot*: Dml–md
+│ 🤖 *Bot*: Maker Bot
 │ 🦁 *Group*: ${metadata.subject}
 │ 📜 *Desc*: ${desc}
 │ 
@@ -187,7 +187,7 @@ const Events = async (client, event, pict) => {
 `╭─❏ 「 GOODBYE」
 │ 😎 *Later, @${userName}! Couldn't handle the heat?*
 │ 
-│ 🤖 *Bot*: Dml–md
+│ 🤖 *Bot*: Maker Bot
 │ 🦁 *Group*: ${metadata.subject}
 │ 
 │ 😜 *Don't cry, we'll survive without ya!*
@@ -230,7 +230,7 @@ const Events = async (client, event, pict) => {
 │ 🛡️ *@${participantDisplay} cannot be demoted.*
 │ Protected user — re-promoted automatically.
 │ 
-│ 🤖 *Bot*: Dml–md
+│ 🤖 *Bot*: Maker Bot
 │ 🦁 *Group*: ${metadata.subject}
 ╰───────────────
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
@@ -248,7 +248,7 @@ const Events = async (client, event, pict) => {
 `╭─❏ 「 ANTIDEMOTE」
 │ 😏 *Nice try, @${authorDisplay}! Demoted for messing with @${participantDisplay}!*
 │ 
-│ 🤖 *Bot*: Dml–md
+│ 🤖 *Bot*: Maker Bot
 │ 🦁 *Group*: ${metadata.subject}
 │ 📜 *Rule*: Antidemote is on. Only the big dogs can demote!
 ╰───────────────
@@ -280,7 +280,7 @@ const Events = async (client, event, pict) => {
 `╭─❏ 「 PROMOTION」
 │ 😎 *Big dog @${participantDisplay} just leveled up!*
 │ 
-│ 🤖 *Bot*: Dml–md
+│ 🤖 *Bot*: Maker Bot
 │ 🦁 *Group*: ${metadata.subject}
 ╰───────────────
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`,
@@ -297,7 +297,7 @@ const Events = async (client, event, pict) => {
 `╭─❏ 「 ANTIPROMOTE」
 │ 😆 *Oof, @${authorDisplay}! Demoted for trying to boost @${participantDisplay}!*
 │ 
-│ 🤖 *Bot*: Dml–md
+│ 🤖 *Bot*: Maker Bot
 │ 🦁 *Group*: ${metadata.subject}
 │ 📜 *Rule*: Antipromote is on. Only the elite can promote!
 ╰───────────────
