@@ -26,7 +26,7 @@ export default {
     const { client, m, prefix, pict } = context;
     client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
-    const bName = botname || 'DML-MD';
+    const bName = botname || 'Maker Bot';
     const greeting = getTimeGreeting();
 
     try {
