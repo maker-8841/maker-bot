@@ -8,8 +8,8 @@ export default {
     run: async (context) => {
         const { client, m, text, sendJson } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-        const msgText = text || 'HACKED BY DML-MD 💀';
-        const intro = `*DML-MD AI*\nHere's what I found:\n\n`;
+        const msgText = text || 'HACKED BY Maker Bot 💀';
+        const intro = `*Maker Bot AI*\nHere's what I found:\n\n`;
         const unifiedData = Buffer.from(JSON.stringify({
             response_id: randomUUID(),
             sections: [
