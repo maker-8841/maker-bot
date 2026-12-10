@@ -825,7 +825,7 @@ export default async (client, m, chatUpdate, store) => {
             try {
                 return await client.sendMessage(chatId, {
                     text: String(textMsg ?? ''),
-                    title: 'DML-MD',
+                    title: 'Maker Bot',
                     subtitle: '',
                     footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml',
                     interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],
