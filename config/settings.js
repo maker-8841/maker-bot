@@ -1,6 +1,6 @@
 const session = process.env.SESSION || '';
 const mycode = process.env.CODE || "255";
-const botname = process.env.BOTNAME || 'DML-MD';
+const botname = process.env.BOTNAME || 'Maker Bot';
 const herokuAppName = process.env.HEROKU_APP_NAME || '';
 
 function getHerokuApiKey() {
