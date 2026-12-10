@@ -22,7 +22,7 @@ export default async (context) => {
     };
 
     const uptimeText = formatUptime(process.uptime());
-    const replyText = `╭─❏ 「 Uᴘᴛɪᴍᴇ」\n│ *${botname || 'DML-MD'} Uptime, Bitches*\n│ \n│ I've been awake for *${uptimeText}*,\n│ running shit like a boss.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
+    const replyText = `╭─❏ 「 Uᴘᴛɪᴍᴇ」\n│ *${botname || 'Maker Bot'} Uptime, Bitches*\n│ \n│ I've been awake for *${uptimeText}*,\n│ running shit like a boss.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Dml`;
     await sendInteractive(client, m, replyText);
   } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
