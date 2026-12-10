@@ -12,7 +12,7 @@ export default {
   run: async (context) => {
     const { client, m, totalCommands, mode, pict } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-    const botname = 'Dml–md';
+    const botname = 'Maker Bot';
 
     const settings = await getSettings();
     const effectivePrefix = settings.prefix || '';
