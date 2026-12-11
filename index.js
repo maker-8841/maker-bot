@@ -92,6 +92,7 @@ import { exec, spawn, execSync } from 'child_process';
 import axios from 'axios';
 import chalk from 'chalk';
 import express from 'express';
+import crypto from 'crypto';
 import PhoneNumber from 'awesome-phonenumber';
 import { imageToWebp, videoToWebp, writeExifImg, writeExifVid } from './lib/exif.js';
 import { isUrl, generateMessageTag, getBuffer, getSizeMedia, fetchJson, sleep } from './lib/botFunctions.js';
@@ -131,47 +132,9 @@ if (!fs.existsSync(sessionName)) {
 console.clear();
 
 const CHANNEL_JID = '120363403958418756@newsletter';
+
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
-
-const AUTO_CHANNEL_POSTS = [
-  `🤖 MAKER-BOT ONLINE
-
-Karibu kwenye channel yetu! Fuata channel hii kupata taarifa na updates mpya za teknolojia.
-
-Powered by MAKER-TECH.`,
-  `🚀 MAKER-TECH
-
-Tunatoa huduma za teknolojia na WhatsApp automation. Endelea kufuatilia channel yetu kwa taarifa zaidi.`,
-  `✨ ASANTE KWA KUFUATILIA MAKER-BOT
-
-Endelea kuwa nasi kupata updates, huduma na matangazo mapya.`
-];
-
-const AUTO_CHANNEL_INTERVAL = 20 * 60 * 1000;
-let autoChannelTimer = null;
-
-function startAutoChannelPosting(sock) {
-  if (autoChannelTimer) clearInterval(autoChannelTimer);
-
-  autoChannelTimer = setInterval(async () => {
-    try {
-      if (!sock?.user?.id || !sock?.ws?.isOpen) return;
-
-      const post = AUTO_CHANNEL_POSTS[
-        Math.floor(Math.random() * AUTO_CHANNEL_POSTS.length)
-      ];
-
-      await sock.sendMessage(CHANNEL_JID, { text: post });
-      console.log('✅ MAKER-BOT: Ujumbe umetumwa kwenye Channel.');
-    } catch (error) {
-      console.log('❌ MAKER-BOT Channel post error:', error.message);
-    }
-  }, AUTO_CHANNEL_INTERVAL);
-
-  console.log('🕒 MAKER-BOT: Auto-post imewashwa, kila dakika 20.');
-}
-
-const DEV_NUMBER = '255757518841';
+const DEV_NUMBER = '255785591288';
 
 let currentSock = null;
 
@@ -334,8 +297,7 @@ async function autoScanGroupsForSudo(sock, sudoUsers, cachedGroups) {
                     return sNum === phone || phone.endsWith(sNum) || sNum.endsWith(phone);
                 });
                 if (isSudo) cacheLidPhone(pLid, phone);
-            }
-        }
+  }        }
     } catch {}
 }
 
@@ -635,7 +597,7 @@ async function startDml() {
       if (!state.creds.myAppStateKeyId) {
         state.creds.myAppStateKeyId = 'AAAAAIDq';
         try { await saveCreds(); } catch (_) {}
-      }
+              }
     }
 
     const client = dmlConnect({
@@ -934,8 +896,7 @@ async function startDml() {
         if (!bannedUsers.includes(callerNumber)) await banUser(callerNumber);
       } catch (callError) {}
     });
-
-    if (!client._stealthPatched) {
+        if (!client._stealthPatched) {
       client._stealthPatched = true;
       const _origSend = client.sendMessage.bind(client);
       client.sendMessage = async function (jid, content, options) {
@@ -1234,8 +1195,7 @@ async function startDml() {
                     globalThis.lidPhoneCache.set(_lidNum, _sPhone);
                   }
                 }
-              }
-              try { recordAntighostActivity(remoteJid, _sPhone, _pn || ''); } catch {}
+  }              try { recordAntighostActivity(remoteJid, _sPhone, _pn || ''); } catch {}
             }
           }
           try {
@@ -1350,7 +1310,6 @@ async function startDml() {
       }
 
       if (connection === "open") {
-        startAutoChannelPosting(client);
         if (global._dmlReconnectTimer) {
           clearTimeout(global._dmlReconnectTimer);
           global._dmlReconnectTimer = null;
@@ -1533,6 +1492,108 @@ function cleanupSessionFiles() {
     } catch (error) {}
 }
 
+// ============================================================
+// MAKER BOT - CHANNEL UPDATE EDITOR + GITHUB DRAFT WEBHOOK
+// GitHub pushes create a draft only. Nothing is published until
+// the owner reviews/edits the draft and presses SEND.
+// ============================================================
+let pendingChannelDraft = { text: '', source: 'manual', createdAt: null, deliveryId: null };
+const CHANNEL_PANEL_PASSWORD = process.env.CHANNEL_PANEL_PASSWORD || '';
+const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || '';
+const processedGitHubDeliveries = new Set();
+
+function requireChannelPanel(req, res, next) {
+  if (!CHANNEL_PANEL_PASSWORD) return res.status(503).json({ error: 'Weka CHANNEL_PANEL_PASSWORD kwenye Heroku Config Vars kwanza.' });
+  const supplied = Buffer.from(req.get('x-panel-password') || '');
+  const expected = Buffer.from(CHANNEL_PANEL_PASSWORD);
+  if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
+    return res.status(401).json({ error: 'Password si sahihi.' });
+  }
+  next();
+}
+
+// GitHub pushes create an editable draft; they do NOT publish automatically.
+app.post('/github-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  try {
+    if (!GITHUB_WEBHOOK_SECRET) return res.status(503).send('GITHUB_WEBHOOK_SECRET haijawekwa.');
+    const signature = req.get('x-hub-signature-256') || '';
+    const delivery = req.get('x-github-delivery') || '';
+    if (req.get('x-github-event') !== 'push' || !signature || !delivery) return res.status(400).send('Invalid GitHub webhook.');
+    const expected = 'sha256=' + crypto.createHmac('sha256', GITHUB_WEBHOOK_SECRET).update(req.body).digest('hex');
+    const receivedBuffer = Buffer.from(signature);
+    const expectedBuffer = Buffer.from(expected);
+    if (receivedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(receivedBuffer, expectedBuffer)) return res.status(401).send('Invalid webhook signature.');
+    if (processedGitHubDeliveries.has(delivery)) return res.status(200).send('Already processed.');
+    processedGitHubDeliveries.add(delivery);
+    if (processedGitHubDeliveries.size > 500) processedGitHubDeliveries.delete(processedGitHubDeliveries.values().next().value);
+    const payload = JSON.parse(req.body.toString('utf8'));
+    if (payload.ref !== 'refs/heads/main' || payload.deleted || !payload.commits?.length) return res.status(200).send('No main-branch update to draft.');
+    const details = payload.commits.slice(-5).map((commit, i) => {
+      const title = String(commit.message || 'Mabadiliko mapya').split('\n')[0].slice(0, 180);
+      const files = [...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])];
+      return `${i + 1}. ${title}${files.length ? '\n   Mafaili: ' + files.slice(0, 6).join(', ') : ''}`;
+    });
+    pendingChannelDraft = {
+      text: `🚀 *MAKER BOT — UPDATE MPYA!*\n\nTumefanya maboresho mapya kwenye MAKER BOT:\n\n${details.join('\n\n')}\n\n🤖 Endelea kutumia MAKER BOT.\n— MAKER-TECH`,
+      source: 'GitHub', createdAt: new Date().toISOString(), deliveryId: delivery
+    };
+    console.log('📝 [CHANNEL EDITOR] GitHub update imehifadhiwa kama draft. Subiri review.');
+    return res.status(200).send('Draft created. Review it in /channel-updates.');
+  } catch (error) {
+    console.error('[GITHUB WEBHOOK]', error?.message || error);
+    return res.status(500).send('Webhook processing failed.');
+  }
+});
+
+app.get('/api/channel-draft', requireChannelPanel, (req, res) => {
+  res.json({ draft: pendingChannelDraft, connected: !!(currentSock?.ws?.isOpen && currentSock?.user?.id) });
+});
+app.post('/api/channel-draft', express.json({ limit: '100kb' }), requireChannelPanel, (req, res) => {
+  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  if (!text) return res.status(400).json({ error: 'Andika ujumbe kwanza.' });
+  if (text.length > 60000) return res.status(400).json({ error: 'Ujumbe ni mrefu mno.' });
+  pendingChannelDraft = { text, source: 'Manual / Edited', createdAt: new Date().toISOString(), deliveryId: pendingChannelDraft.deliveryId };
+  res.json({ ok: true, draft: pendingChannelDraft });
+});
+app.post('/api/channel-send', express.json({ limit: '100kb' }), requireChannelPanel, async (req, res) => {
+  try {
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    if (!text) return res.status(400).json({ error: 'Hakuna ujumbe wa kutuma.' });
+    const sock = currentSock;
+    if (!sock?.ws?.isOpen || !sock?.user?.id) return res.status(503).json({ error: 'Bot haijaunganishwa WhatsApp kwa sasa.' });
+    await sock.sendMessage(CHANNEL_JID, { text });
+    pendingChannelDraft = { text: '', source: 'Sent', createdAt: new Date().toISOString(), deliveryId: null };
+    console.log('✅ [CHANNEL EDITOR] Ujumbe umetumwa kwenye WhatsApp Channel kwa idhini ya admin.');
+    res.json({ ok: true, message: 'Ujumbe umetumwa kwenye Channel.' });
+  } catch (error) {
+    console.error('[CHANNEL SEND]', error?.message || error);
+    res.status(500).json({ error: 'Imeshindikana kutuma ujumbe.' });
+  }
+});
+app.post('/api/channel-clear', express.json(), requireChannelPanel, (req, res) => {
+  pendingChannelDraft = { text: '', source: 'manual', createdAt: null, deliveryId: null };
+  res.json({ ok: true });
+});
+
+// Private editor: write, preview, edit, then explicitly send.
+app.get('/channel-updates', (req, res) => {
+  res.type('html').send(`<!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAKER BOT — Channel Updates</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#080d16;color:#edf4ff;font-family:Arial,sans-serif}main{max-width:850px;margin:28px auto;padding:18px}.card{background:#111b2b;border:1px solid #26364e;border-radius:16px;padding:20px;margin:14px 0}h1{margin:0 0 8px;color:#55b8ff}p{color:#aabbd0;line-height:1.5}input,textarea{width:100%;background:#08111f;color:#fff;border:1px solid #344963;border-radius:10px;padding:13px;font:15px Arial}textarea{min-height:230px;resize:vertical;line-height:1.55}button{border:0;border-radius:10px;padding:12px 17px;margin:7px 5px 0 0;font-weight:bold;cursor:pointer;background:#168be0;color:white}button.secondary{background:#33445c}button.send{background:#08a66a}.preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#08111f;border:1px solid #344963;border-radius:10px;padding:16px;min-height:100px;line-height:1.55}.status{padding:10px;border-radius:9px;background:#17283b;color:#b9d9f5;margin-top:12px}.small{font-size:13px;color:#91a5bd}</style></head><body><main>
+<h1>MAKER BOT — Channel Editor</h1><p>Andika post au pokea draft kutoka GitHub. Isome, ibadilishe, angalia preview, kisha bonyeza TUMA ukiwa tayari. Hakuna post itakayotumwa yenyewe.</p>
+<section class="card" id="login"><h3>Admin password</h3><input id="password" type="password" placeholder="Weka CHANNEL_PANEL_PASSWORD"><button onclick="login()">Fungua Editor</button><div id="loginStatus" class="status">Inahitaji password ya admin.</div></section>
+<section class="card" id="editor" hidden><div class="small" id="meta">Draft / Manual post</div><h3>Andika au hariri ujumbe</h3><textarea id="draft" placeholder="Andika ujumbe wa WhatsApp Channel hapa..."></textarea><div><button onclick="preview()">ANGALIA PREVIEW</button><button class="secondary" onclick="saveDraft()">HIFADHI DRAFT</button><button class="secondary" onclick="newPost()">POST MPYA</button><button class="send" onclick="sendPost()">TUMA KWENYE CHANNEL</button></div><h3>Preview ya post</h3><div class="preview" id="preview">Ujumbe wako utaonekana hapa.</div><div class="status" id="status">Editor tayari.</div></section>
+</main><script>
+let pass='';const $=id=>document.getElementById(id);
+async function api(url,method='GET',body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json','x-panel-password':pass},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:'Server response si sahihi.'}));if(!r.ok)throw new Error(d.error||'Hitilafu imetokea.');return d;}
+async function login(){pass=$('password').value;try{const d=await api('/api/channel-draft');$('login').hidden=true;$('editor').hidden=false;$('draft').value=d.draft?.text||'';$('meta').textContent='Chanzo: '+(d.draft?.source||'Manual')+' | WhatsApp: '+(d.connected?'Imeunganishwa':'Haijaunganishwa');preview();$('status').textContent='Umeingia. '+(d.connected?'Bot iko online.':'Bot haijaunganishwa kwa sasa.');}catch(e){$('loginStatus').textContent=e.message;}}
+function preview(){$('preview').textContent=$('draft').value||'Hakuna ujumbe bado.';}
+async function saveDraft(){try{await api('/api/channel-draft','POST',{text:$('draft').value});preview();$('status').textContent='Draft imehifadhiwa. Bado haijatumwa.';}catch(e){$('status').textContent=e.message;}}
+function newPost(){$('draft').value='';preview();$('status').textContent='Andika post mpya.';}
+async function sendPost(){const text=$('draft').value.trim();if(!text){$('status').textContent='Andika ujumbe kwanza.';return;}if(!confirm('Una uhakika unataka kutuma post hii kwenye WhatsApp Channel?'))return;try{const d=await api('/api/channel-send','POST',{text});$('draft').value='';preview();$('status').textContent=d.message;}catch(e){$('status').textContent=e.message;}}
+$('draft').addEventListener('input',preview);
+</script></body></html>`);
+});
+
 app.use(express.static('public'));
 app.get("/", (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 app.get("/health", (req, res) => res.json({ status: "ok", uptime: process.uptime() }));
@@ -1540,5 +1601,3 @@ app.listen(port, () => console.log(`Server running on port ${port}`));
 
 startBackupInterval();
 startDml();
-
-export { startDml, invalidateSettingsCache, cacheLidPhone, lidPhoneCache, phoneLidCache, getCleanNumber, getDisplayNumber, resolvePhoneFromLid, resolvePhoneFromLidAsync, resolveSenderFromGroup, autoScanGroupsForSudo };
