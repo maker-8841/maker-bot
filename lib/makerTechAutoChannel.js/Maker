@@ -1,0 +1,96 @@
+
+import { groqChat } from './groqChat.js';
+
+const CHANNEL_JID = '120363403958418756@newsletter';
+const INTERVAL = 60 * 60 * 1000;
+
+let timer = null;
+let isPosting = false;
+let lastPostAt = 0;
+let active = false;
+
+const topics = [
+  'Artificial Intelligence na maendeleo ya teknolojia',
+  'WhatsApp automation na bots',
+  'Cybersecurity na usalama wa mtandao',
+  'Digital business na fursa za teknolojia',
+  'Programming na software development',
+  'Teknolojia mpya duniani'
+];
+
+export async function makerTechPost(sock) {
+  if (!sock || isPosting) return;
+
+  isPosting = true;
+
+  try {
+    const topic = topics[Math.floor(Math.random() * topics.length)];
+
+    const { reply } = await groqChat({
+      messages: [
+        {
+          role: 'system',
+          content: `You are MAKER-TECH, a professional technology news writer.
+Write original, useful and accurate technology updates in Swahili.
+Do not invent breaking news, statistics or fake announcements.
+Make the post engaging, concise and easy to understand.
+End with MAKER-TECH branding.`
+        },
+        {
+          role: 'user',
+          content: `Andika ujumbe mpya kuhusu: ${topic}.
+Uwe na kichwa kizuri, maelezo mafupi na ushauri mmoja muhimu.
+Tumia emoji kwa kiasi.`
+        }
+      ],
+      temperature: 0.7,
+      max_tokens: 500
+    });
+
+    const message =
+`🤖 *MAKER-TECH UPDATE*
+
+${reply}
+
+━━━━━━━━━━━━━━━━
+⚡ Powered by MAKER-TECH
+`;
+
+    await sock.sendMessage(CHANNEL_JID, { text: message });
+
+    lastPostAt = Date.now();
+    console.log('[MAKER-TECH] Channel post sent successfully.');
+
+    return true;
+  } catch (error) {
+    console.error('[MAKER-TECH] Auto post failed:', error.message);
+    return false;
+  } finally {
+    isPosting = false;
+  }
+}
+
+export function startMakerTechAutoChannel(sock) {
+  if (active || !sock) return;
+
+  active = true;
+
+  console.log('[MAKER-TECH] Hourly Channel scheduler started.');
+
+  // First post after one hour, not immediately.
+  timer = setInterval(() => {
+    if (Date.now() - lastPostAt >= INTERVAL) {
+      makerTechPost(sock);
+    }
+  }, INTERVAL);
+
+  timer.unref?.();
+}
+
+export function stopMakerTechAutoChannel() {
+  if (timer) clearInterval(timer);
+  timer = null;
+  active = false;
+
+  console.log('[MAKER-TECH] Auto Channel stopped.');
+}
