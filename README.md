@@ -8,8 +8,6 @@
 
 <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=600&size=15&duration=2500&pause=900&color=B68AFF&center=true&vCenter=true&width=430&height=25&lines=THE+FUTURE+IS+HERE;POWERED+BY+INNOVATION" />
 
-</div>
-
 ### 🔹 Step 1: Generate Session ID
 
 🔐 Pair your WhatsApp device using the server below.
