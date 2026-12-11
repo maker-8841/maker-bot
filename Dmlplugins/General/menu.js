@@ -113,7 +113,7 @@ export default {
             `│ Mode: ${mode || 'public'}\n` +
             `│ Commands: ${totalCommands || ''}\n` +
             `│ \n` +
-            `│ 🌐 Hosting Site: ${HOSTING_URL}\n` +
+            `│ 🌐 Hosting Site: use button below\n` +
             `│ 📂 Categories: use button below or ${prefix || '.'}fullmenu\n` +
             `╰───────────────\n` +
             `> © Powered by Maker Tech`;
