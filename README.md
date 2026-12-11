@@ -6,7 +6,7 @@
 
 <div align="center">
 <a href="https://maker-pairing.onrender.com">
-<img src="https://img.shields.io/badge/PAIR_DEVICE_SERVER-8A2BE2?style=for-the-badge&logo=whatsapp&logoColor=white">
+<img src="https://img.shields.io/badge/PAIR_DEVICE_SERVER-8A2BE2?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Pair Device Server">
 </a>
 </div>---
 
@@ -14,10 +14,12 @@
 
 🚀 Choose your deployment platform.
 
-<div align="center">""Deploy" (https://www.herokucdn.com/deploy/button.svg)" (https://dashboard.heroku.com/new-app?template=https://github.com/maker-8841/maker-bot)
+<div align="center"><a href="https://dashboard.heroku.com/new-app?template=https://github.com/maker-8841/maker-bot">
+<img src="https://www.herokucdn.com/deploy/button.svg" alt="Deploy to Heroku">
+</a><br><br>
 
 <a href="https://github.com/maker-8841/maker-bot">
-<img src="https://img.shields.io/badge/Deploy%20via%20Panel-0B0B45?style=for-the-badge&logo=github&logoColor=white">
+<img src="https://img.shields.io/badge/Deploy%20via%20Panel-0B0B45?style=for-the-badge&logo=github&logoColor=white" alt="Deploy via Panel">
 </a></div>---
 
 👤 Developer Information
