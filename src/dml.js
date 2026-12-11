@@ -11,6 +11,7 @@ import { smsg, formatp, tanggal, formatDate, getTime, sleep, clockString, fetchJ
 import { exec, spawn, execSync } from 'child_process';
 import { TelegraPh, UploadFileUgu } from '../lib/toUrl.js';
 import { commands, aliases, totalCommands } from '../handlers/commandHandler.js';
+import { handlePendingXVideoReply } from '../lib/xvideoSearch.js';
 import status_saver from '../features/status_saver.js';
 import gcPresence from '../features/gcPresence.js';
 import antitaggc from '../features/antitag.js';
