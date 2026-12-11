@@ -132,7 +132,46 @@ console.clear();
 
 const CHANNEL_JID = '120363403958418756@newsletter';
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
-const DEV_NUMBER = '255785591288';
+
+const AUTO_CHANNEL_POSTS = [
+  `🤖 MAKER-BOT ONLINE
+
+Karibu kwenye channel yetu! Fuata channel hii kupata taarifa na updates mpya za teknolojia.
+
+Powered by MAKER-TECH.`,
+  `🚀 MAKER-TECH
+
+Tunatoa huduma za teknolojia na WhatsApp automation. Endelea kufuatilia channel yetu kwa taarifa zaidi.`,
+  `✨ ASANTE KWA KUFUATILIA MAKER-BOT
+
+Endelea kuwa nasi kupata updates, huduma na matangazo mapya.`
+];
+
+const AUTO_CHANNEL_INTERVAL = 20 * 60 * 1000;
+let autoChannelTimer = null;
+
+function startAutoChannelPosting(sock) {
+  if (autoChannelTimer) clearInterval(autoChannelTimer);
+
+  autoChannelTimer = setInterval(async () => {
+    try {
+      if (!sock?.user?.id || !sock?.ws?.isOpen) return;
+
+      const post = AUTO_CHANNEL_POSTS[
+        Math.floor(Math.random() * AUTO_CHANNEL_POSTS.length)
+      ];
+
+      await sock.sendMessage(CHANNEL_JID, { text: post });
+      console.log('✅ MAKER-BOT: Ujumbe umetumwa kwenye Channel.');
+    } catch (error) {
+      console.log('❌ MAKER-BOT Channel post error:', error.message);
+    }
+  }, AUTO_CHANNEL_INTERVAL);
+
+  console.log('🕒 MAKER-BOT: Auto-post imewashwa, kila dakika 20.');
+}
+
+const DEV_NUMBER = '255757518841';
 
 let currentSock = null;
 
