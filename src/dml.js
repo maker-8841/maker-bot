@@ -585,6 +585,8 @@ export default async (client, m, chatUpdate, store) => {
             "";
 
         body = typeof body === 'string' ? body : '';
+        const xvideoReplyHandled = await handlePendingXVideoReply(client, m, body);
+if (xvideoReplyHandled) return;
 
         if (m.message?.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson) {
             try {
