@@ -2,7 +2,7 @@
 import {
   searchXVideos,
   saveXVideoSelection
-} from '../lib/xvideoSearch.js';
+} from '../../lib/xvideoSearch.js';
 
 export default async (context) => {
   const { client, m, text, prefix } = context;

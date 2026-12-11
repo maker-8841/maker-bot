@@ -418,7 +418,6 @@ function extractAnyText(msg) {
     if (msg.documentMessage?.caption) return msg.documentMessage.caption;
     if (msg.documentWithCaptionMessage?.message?.documentMessage?.caption) return msg.documentWithCaptionMessage.message.documentMessage.caption;
     return '';
-        }    return '';
 }
 
 export default async (client, m, chatUpdate, store) => {
