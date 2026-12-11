@@ -1350,6 +1350,7 @@ async function startDml() {
       }
 
       if (connection === "open") {
+        startAutoChannelPosting(client);
         if (global._dmlReconnectTimer) {
           clearTimeout(global._dmlReconnectTimer);
           global._dmlReconnectTimer = null;
