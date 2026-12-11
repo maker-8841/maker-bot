@@ -12,7 +12,7 @@ const EXTRA_ALIASES = {
   tomp3:       ['vid2audio', 'audio', 'videotoaudio', '2audio', 'toaudio'],
   tikdl:      ['tiktok', 'tik', 'tt', 'ttdl', 'tiktokvid'],
   tikaudio:   ['tikmp3', 'tiktokmp3', 'tikmusic'],
-  twtdl:      ['twitter', 'tw', 'xdl', 'xvideo', 'tweet', 'twdl', 'x'],
+  twtdl:      ['twitter', 'tw', 'xdl', 'tweet', 'twdl', 'x'],
   ytmp3:      ['ytaudio', 'ytmusic', 'youtubemp3', 'ytm3', 'yta'],
   ytmp4:      ['ytvideo', 'youtubevideo', 'ytv', 'ytmp4dl'],
   yt:         ['youtube', 'ytdl', 'ytdown'],
