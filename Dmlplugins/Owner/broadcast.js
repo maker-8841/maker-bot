@@ -1,44 +1,69 @@
 
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
-import { sendInteractive } from '../../lib/sendInteractive.js';
 
 export default async (context) => {
     await ownerMiddleware(context, async () => {
         const { client, m, text, pushname } = context;
 
         try {
-            await client.sendMessage(m.chat, {
-                react: { text: '⌛', key: m.reactKey }
-            });
-
-            if (!text) {
-                return sendInteractive(client, m,
-                    '╭─❏ 「 BROADCAST 」\n│ Tafadhali andika ujumbe wa kutangaza.\n╰───────────────\n> © Maker Tech'
-                );
+            if (!text || !text.trim()) {
+                return await client.sendMessage(m.chat, {
+                    text: 'Tafadhali andika ujumbe wa broadcast.'
+                });
             }
 
             if (!m.isGroup) {
-                return sendInteractive(client, m,
-                    '╭─❏ 「 BROADCAST 」\n│ Command hii itumike ndani ya group.\n╰───────────────\n> © Maker Tech'
-                );
+                return await client.sendMessage(m.chat, {
+                    text: 'Tumia command hii ndani ya group.'
+                });
             }
 
-            const message = `╭─❏ 「 BROADCAST 」\n│ Message: ${text}\n│\n│ Written by: ${pushname}\n╰───────────────\n> © Maker Tech`;
-
             await client.sendMessage(m.chat, {
-                text: message
+                text: '⏳ Sending broadcast message...'
             });
 
+            const allGroups = await client.groupFetchAllParticipating();
+            const groupIds = Object.keys(allGroups).filter(
+                id => id.endsWith('@g.us')
+            );
+
+            const announcement =
+                `📢 *MAKER BOT BROADCAST*\n\n` +
+                `${text.trim()}\n\n` +
+                `— ${pushname || 'MAKER BOT'}`;
+
+            let sent = 0;
+            let failed = 0;
+
+            for (const groupId of groupIds) {
+                try {
+                    await client.sendMessage(groupId, {
+                        text: announcement
+                    });
+                    sent++;
+                } catch (error) {
+                    failed++;
+                    console.error(
+                        `[BROADCAST FAILED] ${groupId}:`,
+                        error.message
+                    );
+                }
+            }
+
             await client.sendMessage(m.chat, {
-                react: { text: '✅', key: m.reactKey }
+                text:
+                    `✅ *BROADCAST IMEKAMILIKA*\n\n` +
+                    `Groups zilizopokea: ${sent}\n` +
+                    `Zilizoshindwa: ${failed}\n` +
+                    `Jumla: ${groupIds.length}`
             });
 
         } catch (error) {
             console.error('[BROADCAST ERROR]', error);
 
-            await sendInteractive(client, m,
-                `❌ Broadcast imeshindwa.\nSababu: ${error.message}`
-            );
+            await client.sendMessage(m.chat, {
+                text: `❌ Broadcast imeshindwa: ${error.message}`
+            });
         }
     });
 };
