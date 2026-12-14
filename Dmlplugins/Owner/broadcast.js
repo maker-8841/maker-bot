@@ -1,46 +1,108 @@
+
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
+const sleep = (ms) =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
 export default async (context) => {
     await ownerMiddleware(context, async () => {
-        const { client, m, text, participants, pushname } = context;
-        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+        const { client, m, text, pushname } = context;
 
-if (!text) {
-    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    return sendInteractive(client, m, `╭─❏ 「 BROADCAST 」
-│ \n│ Provide a broadcast message!\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
-}
-if (!m.isGroup) {
-    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    return sendInteractive(client, m, `╭─❏ 「 BROADCAST 」
-│ \n│ This command is meant for groups.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
-}
+        try {
+            await client.sendMessage(m.chat, {
+                react: { text: '⌛', key: m.key }
+            }).catch(() => {});
 
-let getGroups = await client.groupFetchAllParticipating() 
-         let groups = Object.entries(getGroups) 
-             .slice(0) 
-             .map(entry => entry[1]) 
-         let res = groups.map(v => v.id) 
+            if (!text?.trim()) {
+                return sendInteractive(
+                    client,
+                    m,
+                    '❌ Provide a broadcast message!'
+                );
+            }
 
-await sendInteractive(client, m, `╭─❏ 「 BROADCAST」
-│ Sending broadcast message...\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`)
+            if (!m.isGroup) {
+                return sendInteractive(
+                    client,
+                    m,
+                    '❌ This command is meant for groups.'
+                );
+            }
 
-for (let i of res) { 
+            await sendInteractive(
+                client,
+                m,
+                '╭─❏ 「 BROADCAST 」\n' +
+                '│ Preparing broadcast...\n' +
+                '╰───────────────\n' +
+                '> © Powered by Maker Tech'
+            );
 
+            const groupData =
+                await client.groupFetchAllParticipating();
 
-let txt = `╭─❏ 「 BROADCAST」
-│ Message: ${text}\n│ \n│ Written by: ${pushname}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech` 
+            const groups = Object.keys(groupData)
+                .filter(id => id.endsWith('@g.us'));
 
-await client.sendMessage(i, { 
-                 image: { 
-                     url: "https://qu.ax/XxQwp.jpg" 
-                 }, mentions: participants.map(a => a.id),
-                 caption: `${txt}` 
-             }) 
-         } 
-await sendInteractive(client, m, `╭─❏ 「 DONE」
-│ Message sent across all groups.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
-})
+            if (!groups.length) {
+                return sendInteractive(
+                    client,
+                    m,
+                    '❌ No groups found.'
+                );
+            }
 
-}
+            let sent = 0;
+            let failed = 0;
+
+            const message =
+                `╭─❏ 「 MAKER BOT BROADCAST 」\n` +
+                `│\n` +
+                `│ ${text.trim()}\n` +
+                `│\n` +
+                `│ Written by: ${pushname || 'Owner'}\n` +
+                `╰───────────────\n` +
+                `> © Powered by Maker Tech`;
+
+            for (const groupId of groups) {
+                try {
+                    await client.sendMessage(groupId, {
+                        text: message
+                    });
+
+                    sent++;
+                } catch (error) {
+                    failed++;
+                    console.error(
+                        `[BROADCAST ERROR] ${groupId}:`,
+                        error?.message || error
+                    );
+                }
+
+                await sleep(1200);
+            }
+
+            await sendInteractive(
+                client,
+                m,
+                `╭─❏ 「 BROADCAST REPORT 」\n` +
+                `│ Total Groups: ${groups.length}\n` +
+                `│ Successfully Sent: ${sent}\n` +
+                `│ Failed: ${failed}\n` +
+                `│ Status: ${failed === 0 ? 'SUCCESS ✅' : 'COMPLETED WITH ERRORS ⚠️'}\n` +
+                `╰───────────────\n` +
+                `> © Powered by Maker Tech`
+            );
+
+        } catch (error) {
+            console.error('[BROADCAST FATAL ERROR]', error);
+
+            await sendInteractive(
+                client,
+                m,
+                `❌ BROADCAST ERROR\n${error?.message || 'Unknown error'}`
+            ).catch(() => {});
+        }
+    });
+};
