@@ -1,7 +1,8 @@
 
 import {
   searchXVideos,
-  saveXVideoSelection
+  saveXVideoSelection,
+  handlePendingXVideoReply
 } from '../../lib/xvideoSearch.js';
 
 export default async (context) => {
@@ -9,9 +10,30 @@ export default async (context) => {
 
   const query = String(text || '').trim();
 
+  // HANDLE VIDEO NUMBER SELECTION FIRST
+  const handled = await handlePendingXVideoReply(
+    client,
+    m,
+    query
+  ).catch(async (error) => {
+    await client.sendMessage(m.chat, {
+      text: `❌ Imeshindikana kuchagua video:\n\n${error.message}`
+    });
+    return true;
+  });
+
+  if (handled) return;
+
   if (!query) {
     return client.sendMessage(m.chat, {
-      text: `╭─❏ 「 XVideos Search 」\n│\n│ Tafuta video kwa kuandika:\n│ ${prefix}xvideo jina la utafutaji\n│\n╰───────────────\n> MAKER BOT`
+      text:
+        `╭─❏ 「 XVideos Search 」\n` +
+        `│\n` +
+        `│ Tafuta video kwa kuandika:\n` +
+        `│ ${prefix}xvideo jina la utafutaji\n` +
+        `│\n` +
+        `╰───────────────\n` +
+        `> MAKER BOT`
     });
   }
 
