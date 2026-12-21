@@ -297,7 +297,8 @@ async function autoScanGroupsForSudo(sock, sudoUsers, cachedGroups) {
                     return sNum === phone || phone.endsWith(sNum) || sNum.endsWith(phone);
                 });
                 if (isSudo) cacheLidPhone(pLid, phone);
-  }        }
+            }
+        }
     } catch {}
 }
 
@@ -358,7 +359,18 @@ async function resolveLidForStatus(sock, rawLidJid) {
     const n = String(fromCache).replace(/\D/g, '');
     if (n && n !== lidNum) { console.log(`[LID] Cache hit: ${rawLidJid} → ${n}@s.whatsapp.net`); return n + '@s.whatsapp.net'; }
   }
-  if (sock.signalRepository?.lidMapping?.getPNForLID) {
+  try {
+    const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(rawLidJid);
+    if (pn) {
+      const n = String(pn).split('@')[0].split(':')[0].replace(/\D/g, '');
+      if (n && n.length >= 7 && n !== lidNum) {
+        cacheLidPhone(lidNum, n);
+        return n + '@s.whatsapp.net';
+      }
+    }
+  } catch {}
+  return rawLidJid;
+}  if (sock.signalRepository?.lidMapping?.getPNForLID) {
     const variants = [rawLidJid, `${lidNum}:0@lid`, `${lidNum}:1@lid`, `${lidNum}@s.whatsapp.net`];
     for (const v of variants) {
       try {
@@ -446,7 +458,7 @@ async function handleAutoViewStatus(sock, m) {
 }
 
 function resolveStatusPosterJid(key = {}) {
-  const rawParticipant = key.remoteJidAlt || key.participant || '';
+  const rawParticipant = key.participantAlt || key.participant || '';
   if (!rawParticipant) return '';
   const decoded = rawParticipant.split('@');
   const user = (decoded[0] || '').split(':')[0];
@@ -537,8 +549,7 @@ async function startDml() {
           if (!global._dmlReconnectTimer) {
             global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, 3000);
           }
-        } else {
-          try {
+        } else {          try {
             await cl.query({ tag: 'iq', attrs: { to: 's.whatsapp.net', xmlns: 'passive', type: 'set' }, content: [{ tag: 'active', attrs: {} }] });
           } catch(e) {
             console.log('⚠️ [WATCHDOG] Ping failed — forcing reconnect...');
@@ -713,62 +724,10 @@ async function startDml() {
 
     client.sessionConfig = { autoViewStatus: settingss?.autoview === true || settingss?.autoview === 'true' || settingss?.autoview === 1 };
 
-    client.ws.on('CB:status', async (node) => {
-      try {
-        const _from = node?.attrs?.from || '';
-        if (_from !== 'status@broadcast') return;
-        const _id = node?.attrs?.id || '';
-        const _participant = node?.attrs?.participant || '';
-        if (!_id || !_participant) return;
-        const _st = getCachedSettingsSync() || {};
-        const _autoviewOn = client.sessionConfig?.autoViewStatus === true || _st.autoview === true || _st.autoview === 'true' || _st.autoview === 1;
-        const _autolikeOn = _st.autolike === true || _st.autolike === 'true' || _st.autolike === 1;
-        if (!_autoviewOn && !_autolikeOn) return;
-        const _likeStatus = (_jid) => {
-          try {
-            const _botJid = client.decodeJid(client.user.id);
-            let _emoji = _st?.autolikeemoji;
-            if (!_emoji || _emoji === 'random') {
-              const _E = ['❤️','🩶','🔥','🤍','♦️','🎉','💚','💯','✨','☢️','😍','🎊'];
-              _emoji = _E[Math.floor(Math.random() * _E.length)];
-            }
-            const _reactKey = { remoteJid: 'status@broadcast', id: _id, participant: _jid };
-            client.sendMessage('status@broadcast',
-              { react: { text: _emoji, key: _reactKey } },
-              { statusJidList: [_jid, _botJid].filter(Boolean) }
-            ).catch(() => {});
-          } catch (e) {}
-        };
-        const _viewAndLike = (_jid) => {
-          const _key = { remoteJid: 'status@broadcast', id: _id, participant: _jid };
-          if (_autoviewOn) client.readMessages([_key]).catch(() => {});
-          if (_autolikeOn) _likeStatus(_jid);
-        };
-        let _posterJid = _participant;
-        let _needsResolve = false;
-        if (_participant.endsWith('@lid')) {
-          const _lidNum = _participant.split('@')[0].split(':')[0];
-          const _cached = lidPhoneCache?.get(_lidNum);
-          if (_cached) {
-            const _n = String(_cached).replace(/\D/g, '');
-            if (_n && _n !== _lidNum) _posterJid = _n + '@s.whatsapp.net';
-          } else {
-            _needsResolve = true;
-          }
-        }
-        _viewAndLike(_posterJid);
-        if (_needsResolve) {
-          resolveLidForStatus(client, _participant).then((_r) => {
-            if (_r && _r !== _participant) _viewAndLike(_r);
-          }).catch(() => {});
-        }
-      } catch {}
-    });
+    // Status view/reaction is handled centrally in messages.upsert to avoid duplicate processing.
 
     store.bind(client.ev);
-    try { crmstore.bind(client); } catch (e) { console.log("CRMStore bind:", e.message); }
-
-    {
+    try { crmstore.bind(client); } catch (e) { console.log("CRMStore bind:", e.message); }    {
       const _origChatModify = typeof client.chatModify === 'function' ? client.chatModify.bind(client) : null;
       if (_origChatModify) {
         client.chatModify = async function (mod, jid) {
@@ -941,194 +900,13 @@ async function startDml() {
             }
             (async () => {
               const _svSettings = getCachedSettingsSync();
-              const _rawP = mek.key.participant || '';
+              const _rawP = mek.key.participantAlt || mek.key.participant || '';
               const _pDomain = (_rawP.split('@')[1] || '').toLowerCase();
               const _autoviewOn = _svSettings?.autoview === true || _svSettings?.autoview === 'true' || _svSettings?.autoview === 1;
               const _autolikeOn = _svSettings?.autolike === true || _svSettings?.autolike === 'true' || _svSettings?.autolike === 1;
               let _posterJid = _rawP || null;
               let _needsResolve = false;
-              if (_pDomain === 'lid') {
-                const _lidNum = _rawP.split('@')[0].split(':')[0];
-                const _cached = lidPhoneCache?.get(_lidNum);
-                if (_cached) {
-                  const _n = String(_cached).replace(/\D/g, '');
-                  if (_n && _n !== _lidNum) _posterJid = _n + '@s.whatsapp.net';
-                } else {
-                  _needsResolve = true;
-                }
-              }
-              const _resolvedKey = _posterJid ? { ...mek.key, participant: _posterJid } : mek.key;
-              if (_autoviewOn) {
-                client.readMessages([_resolvedKey]).catch(() => {});
-              }
-              const _likeStatus = (_jid) => {
-                try {
-                  const _botJid = client.decodeJid(client.user.id);
-                  let _emoji = _svSettings?.autolikeemoji;
-                  if (!_emoji || _emoji === 'random') {
-                    const _E = ['❤️','🩶','🔥','🤍','♦️','🎉','💚','💯','✨','☢️','😍','🎊'];
-                    _emoji = _E[Math.floor(Math.random() * _E.length)];
-                  }
-                  const _reactKey = { ...mek.key, participant: _jid };
-                  client.sendMessage('status@broadcast',
-                    { react: { text: _emoji, key: _reactKey } },
-                    { statusJidList: [_jid, _botJid].filter(Boolean) }
-                  ).catch(() => {});
-                } catch (e) {}
-              };
-              if (_needsResolve) {
-                resolveLidForStatus(client, _rawP).then(_r => {
-                  if (_r && _r !== _rawP) {
-                    if (_autoviewOn) client.readMessages([{ ...mek.key, participant: _r }]).catch(() => {});
-                    if (_autolikeOn) _likeStatus(_r);
-                  } else if (_autolikeOn) {
-                    _likeStatus(_posterJid || _rawP);
-                  }
-                }).catch(() => {
-                  if (_autolikeOn) _likeStatus(_posterJid || _rawP);
-                });
-              } else if (_autolikeOn) {
-                _likeStatus(_posterJid || _rawP);
-              }
-            })();
-            continue;
-          }
-
-          let remoteJid;
-          if (mek.key.remoteJidAlt) {
-            remoteJid = mek.key.remoteJidAlt;
-          } else if (mek.key.remoteJid && mek.key.remoteJid.endsWith('@lid')) {
-            const lidNum = mek.key.remoteJid.split('@')[0].split(':')[0];
-            const mapped = lidPhoneCache.get(lidNum);
-            if (mapped) {
-              remoteJid = mapped + '@s.whatsapp.net';
-            } else {
-              if (client.signalRepository?.lidMapping?.getPNForLID) {
-                Promise.resolve(client.signalRepository.lidMapping.getPNForLID(mek.key.remoteJid)).then(pn => {
-                  if (pn) {
-                    const phone = String(pn).split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
-                    if (phone.length >= 7) cacheLidPhone(lidNum, phone);
-                  }
-                }).catch(() => {});
-              }
-              remoteJid = resolveLidToJid(mek.key.remoteJid);
-            }
-          } else {
-            remoteJid = resolveLidToJid(mek.key.remoteJid);
-          }
-
-          if (type !== 'notify' && !mek.key.fromMe && remoteJid !== 'status@broadcast' && !remoteJid?.endsWith('@newsletter')) continue;
-          if (!global._dmlSeenIds) global._dmlSeenIds = new Map();
-          const _msgId = mek?.key?.id;
-          const _dedupKey = remoteJid?.endsWith('@newsletter') ? `nl_${remoteJid}_${_msgId}` : _msgId;
-          const _hasContent = mek.message ? Object.keys(mek.message).some(k => k !== 'senderKeyDistributionMessage' && k !== 'messageContextInfo') : false;
-          if (_dedupKey) {
-            const _seenContent = global._dmlSeenIds.get(_dedupKey);
-            if (_seenContent !== undefined && (_seenContent || !_hasContent)) {
-              continue;
-            }
-            global._dmlSeenIds.set(_dedupKey, _hasContent);
-            if (global._dmlSeenIds.size > 500) { const _old = global._dmlSeenIds.keys().next().value; global._dmlSeenIds.delete(_old); }
-          }
-          if (remoteJid?.endsWith('@newsletter') && mek.message) {
-            try {
-              const _raw = mek.message.ephemeralMessage?.message || mek.message;
-              const _keys = ['imageMessage', 'videoMessage', 'documentMessage', 'audioMessage', 'stickerMessage'];
-              let _type = '';
-              let _media = null;
-              let _text = '';
-              for (const _k of _keys) {
-                if (_raw[_k]) { _type = _k.replace('Message', '').toLowerCase(); _media = pickMediaFields(_raw[_k]); _text = _raw[_k].caption || ''; break; }
-              }
-              if (!_type) {
-                _text = _raw.extendedTextMessage?.text || _raw.conversation || '';
-                if (_text) _type = 'text';
-              }
-              if (_type) {
-                recordChannelPost(remoteJid, {
-                  id: mek.key?.id || '',
-                  serverId: mek.key?.server_id || mek.newsletterServerId || '',
-                  participant: mek.key?.participant || '',
-                  fromMe: !!mek.key?.fromMe,
-                  ts: mek.messageTimestamp ? Number(mek.messageTimestamp) * 1000 : Date.now(),
-                  type: _type,
-                  media: _media,
-                  text: _text,
-                  sender: ''
-                });
-              }
-            } catch {}
-          }
-          const settings = getCachedSettingsSync();
-          getCachedSettings().catch(() => {});
-          const { autolike, autoview, presence, autolikeemoji } = settings;
-          try { client.sessionConfig.autoViewStatus = autoview === true || autoview === 'true' || autoview === 1; } catch {}
-          if (remoteJid === "status@broadcast") {
-            (async () => {
-              try {
-                await handleAutoViewStatus(client, mek);
-                if (autolike === true || autolike === 'true' || autolike === 1) {
-                  const nickk = client.decodeJid(client.user.id);
-                  const posterJid = resolveStatusPosterJid(mek.key);
-                  if (posterJid) {
-                    let reactEmoji = autolikeemoji;
-                    if (!reactEmoji || reactEmoji === 'random') { const _e = ['❤️','🩶','🔥','🤍','♦️','🎉','💚','💯','✨','☢️','😍','🎊']; reactEmoji = _e[Math.floor(Math.random() * _e.length)]; }
-                    await client.sendMessage(remoteJid, { react: { text: reactEmoji, key: { ...mek.key, participant: posterJid } } }, { statusJidList: [posterJid, nickk] }).catch(() => {});
-                  }
-                }
-              } catch (e) {}
-            })();
-            continue;
-          }
-          if (remoteJid === CHANNEL_JID) {
-            (async () => {
-              try {
-                const messageId = mek.key?.server_id || mek.newsletterServerId || mek.key.id;
-                if (!messageId || !client?.user?.id) {
-                  return;
-                }
-                const emoji = CHANNEL_EMOJIS[Math.floor(Math.random() * CHANNEL_EMOJIS.length)];
-                const delay = 3000 + Math.floor(Math.random() * 7000);
-                await new Promise(r => setTimeout(r, delay));
-                if (typeof client.newsletterReactMessage === 'function') {
-                  await client.newsletterReactMessage(remoteJid, messageId.toString(), emoji);
-                }
-              } catch (e) {}
-            })();
-            continue;
-          }
-          if (!mek.message) continue;
-          mek.message = Object.keys(mek.message)[0] === "ephemeralMessage" ? mek.message.ephemeralMessage.message : mek.message;
-          if (!mek.message) continue;
-          const isStealthOn = settings.stealth === 'true' || settings.stealth === true;
-          if (!client.public && !mek.key.fromMe) continue;
-
-          let sender = mek.key.participant || mek.key.remoteJid;
-          if (mek.key.participantAlt) {
-            sender = mek.key.participantAlt;
-          } else if (mek.key.remoteJidAlt) {
-            sender = mek.key.remoteJidAlt;
-          }
-          sender = resolveLidToJid(sender);
-
-          if (!remoteJid.endsWith('@g.us') && remoteJid.includes('@lid')) {
-            const numericPart = getCleanNumber(remoteJid);
-            if (numericPart.length >= 10) {
-              remoteJid = numericPart + '@s.whatsapp.net';
-            }
-          }
-
-          if (mek.message?.interactiveResponseMessage) {
-            try {
-              const nfr = mek.message.interactiveResponseMessage.nativeFlowResponseMessage;
-              if (nfr?.paramsJson) {
-                const parsed = typeof nfr.paramsJson === 'string' ? JSON.parse(nfr.paramsJson) : nfr.paramsJson;
-                const selectedCmd = parsed?.id;
-                if (selectedCmd) {
-                  const effectivePrefix = settings?.prefix || '.';
-                  const command = selectedCmd.startsWith(effectivePrefix) ? selectedCmd.slice(effectivePrefix.length).toLowerCase() : selectedCmd.toLowerCase();
-                  const effectiveSender = mek.key.fromMe ? (client.user?.id || sender) : sender;
-                  const cleanSender = effectiveSender && effectiveSender.includes(':') && !effectiveSender.endsWith('@lid') ? effectiveSender.split(':')[0] + '@' + effectiveSender.split('@')[1] : effectiveSender;
+              if (_pDomain === 'lid') {                  const cleanSender = effectiveSender && effectiveSender.includes(':') && !effectiveSender.endsWith('@lid') ? effectiveSender.split(':')[0] + '@' + effectiveSender.split('@')[1] : effectiveSender;
                   const nfM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
                   dml(client, nfM, { type: "notify" }, store).catch(e => console.log('❌ [DML INTERACTIVE]:', e.message));
                   continue;
@@ -1307,9 +1085,7 @@ async function startDml() {
         if (global._dmlDrainInterval) { clearInterval(global._dmlDrainInterval); global._dmlDrainInterval = null; }
         if (global._dmlDrainTimer) { clearTimeout(global._dmlDrainTimer); global._dmlDrainTimer = null; }
         if (global._dmlGhost) { clearInterval(global._dmlGhost); global._dmlGhost = null; }
-      }
-
-      if (connection === "open") {
+      }      if (connection === "open") {
         if (global._dmlReconnectTimer) {
           clearTimeout(global._dmlReconnectTimer);
           global._dmlReconnectTimer = null;
@@ -1487,8 +1263,7 @@ function cleanupSessionFiles() {
                     const hoursOld = (Date.now() - stats.mtimeMs) / (1000 * 60 * 60);
                     if (hoursOld > 24) fs.unlinkSync(filePath);
                 }
-            } catch (fileError) {}
-        });
+            } catch (fileError) {}        });
     } catch (error) {}
 }
 
