@@ -1,3 +1,4 @@
+```js
 import { commands, aliases, totalCommands } from '../handlers/commandHandler.js';
 import { BufferJSON, WA_DEFAULT_EPHEMERAL, generateWAMessageFromContent, proto, generateWAMessageContent, generateWAMessage, prepareWAMessageMedia, areJidsSameUser, getContentType, downloadContentFromMessage } from '@whiskeysockets/baileys';
 import fs from 'fs';
@@ -157,8 +158,7 @@ function resolveLidToPhoneNumber(lidJid) {
                 path.join(__dirname, '../Session'),
                 path.join(process.cwd(), 'Session'),
                 path.join(__dirname, '../session')
-            ];
-            for (const sessionDir of sessionDirs) {
+            ];            for (const sessionDir of sessionDirs) {
                 if (!fs.existsSync(sessionDir)) continue;
                 const revFile = path.join(sessionDir, `lid-mapping-${lidNumber}_reverse.json`);
                 if (fs.existsSync(revFile)) {
@@ -316,9 +316,7 @@ function mediaKindOf(inner) {
     if (inner.videoMessage) return 'video';
     if (inner.audioMessage || inner.pttMessage) return 'audio';
     return null;
-}
-
-async function downloadDeletedMedia(client, store, chatJid, senderJid, mediaMsg, type) {
+}async function downloadDeletedMedia(client, store, chatJid, senderJid, mediaMsg, type) {
     if (mediaMsg && hasMediaKeys(mediaMsg)) {
         try {
             const buf = await downloadMedia(client, mediaMsg, type);
@@ -479,6 +477,7 @@ export default async (client, m, chatUpdate, store) => {
               global._dmlMsgCounts[_cPhone] = (global._dmlMsgCounts[_cPhone] || 0) + 1;
               global._dmlMsgCountsToday[_cPhone] = (global._dmlMsgCountsToday[_cPhone] || 0) + 1;
           }
+      }          }
       }
 
     if (shouldStoreMessage(m)) {
@@ -605,44 +604,13 @@ if (xvideoReplyHandled) return;
 
         const timestamp = speed();
         const toxicspeed = speed() - timestamp;
-        const pict = _dmlPict;
-
-        const ALL_PREFIXES = ['.','!','#','/','$','?','+','-','*','\~','@','%','&','^','=','|'];
-        const _pfx = typeof prefix === 'string' ? prefix.trim() : prefix;
-        let commandName = null;
-        let usedPrefix = _pfx;
-
-        if (body) {
-            if (multiprefix === 'true' || multiprefix === true) {
-                const mp = ALL_PREFIXES.find(p => body.startsWith(p));
-                if (mp) {
-                    const _r1 = body.slice(mp.length).trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r1.replace(/^[^\w+]+/, '') || _r1;
-                    usedPrefix = mp;
-                } else if (!_pfx) {
-                    const _r4 = body.trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r4.replace(/^[^\w+]+/, '') || _r4;
-                }
-            } else {
-                if (_pfx && body.startsWith(_pfx)) {
-                    const _r2 = body.slice(_pfx.length).trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r2.replace(/^[^\w+]+/, '') || _r2;
-                    usedPrefix = _pfx;
-                } else if (body.startsWith('/') && _pfx !== '/') {
-                    const _r3 = body.slice(1).trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r3.replace(/^[^\w+]+/, '') || _r3;
-                    usedPrefix = '/';
-                } else if (!_pfx) {
-                    const _r4 = body.trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r4.replace(/^[^\w+]+/, '') || _r4;
-                }
-            }
-        }
-
-        let resolvedCommandName = aliases[commandName] || commandName;
+        const pict = _dmlPict;        let resolvedCommandName = aliases[commandName] || commandName;
         let cmd = commands[resolvedCommandName];
         if (cmd) console.log('⚡ [CMD]', resolvedCommandName, 'from', (m.sender||'').split('@')[0]);
-        const args = body.slice(usedPrefix.length).trim().split(/ +/).slice(1);
+        // Build command arguments safely for normal, multi-prefix and prefix-free modes.
+        const _activePrefix = typeof usedPrefix === 'string' ? usedPrefix : '';
+        const _commandSource = commandName ? body.slice(_activePrefix.length).trim() : '';
+        const args = _commandSource ? _commandSource.split(/\s+/).slice(1) : [];
         const pushname = m.pushName || "No Name";
         if (!_cachedBotNumber && client?.user?.id) {
             _cachedBotNumber = client.decodeJid(client.user.id);
@@ -772,8 +740,7 @@ if (xvideoReplyHandled) return;
                 const botMatchLid = _botLidNum && pLidNum && _botLidNum === pLidNum;
                 if (isAdminRole && (senderMatchPhone || senderMatchLid)) isAdmin = true;
                 if (isAdminRole && (_numMatch(pNum, botNumP) || botMatchLid)) isBotAdmin = true;
-            }
-            const lastRecheck = _botAdminRecheckAt.get(m.chat) || 0;
+            }            const lastRecheck = _botAdminRecheckAt.get(m.chat) || 0;
             if (!isBotAdmin && m.isGroup && participants.length > 0 && Date.now() - lastRecheck >= BOT_ADMIN_RECHECK_MS) {
                 _botAdminRecheckAt.set(m.chat, Date.now());
                 if (_botAdminRecheckAt.size > 200) _botAdminRecheckAt.delete(_botAdminRecheckAt.keys().next().value);
@@ -931,9 +898,7 @@ if (xvideoReplyHandled) return;
                 }
                 return;
             }
-        }
-
-        const _rT = new Set(['w', 'wow', 'xd', 'p', 'uhm']);
+        }        const _rT = new Set(['w', 'wow', 'xd', 'p', 'uhm']);
         if (_rT.has(String(body || '').trim().toLowerCase()) && (m.quoted || m.msg?.contextInfo?.quotedMessage)) {
             try {
                 const _q = m.msg?.contextInfo?.quotedMessage || m.quoted?.fakeObj?.message || m.quoted || null;
@@ -1052,70 +1017,7 @@ if (xvideoReplyHandled) return;
                         const deleteTime = new Date().toLocaleString('en-US', { timeZone: 'Africa/Nairobi' });
                         const rawMessage = deletedMessage.message || {};
                         const messageType = getMessageType(rawMessage);
-                        const voMedia = isViewOnceMessage(rawMessage) ? getViewOnceMedia(rawMessage) : null;
-                        try {
-                            if (voMedia) {
-                                const hdr = `╭─❏ 「 DELETED MSG 」\n│ Time: ${deleteTime}\n│ Chat: ${groupName}\n│ Type: ${messageType}\n│ Deleted by: @${deleter}\n│ Sender: @${sender.split('@')[0]}\n╰───────────────`;
-                                const senderJid = deletedMessage.key.participant || deletedMessage.key.remoteJid || '';
-                                if (voMedia.image) {
-                                    const buf = await downloadDeletedMedia(client, store, chatJidToSearch, senderJid, voMedia.image, 'image');
-                                    if (buf?.length) await client.sendMessage(botJid, { image: buf, caption: hdr + '\n\n👁️ *Deleted View Once Image*', mentions: [sender] });
-                                    else await client.sendMessage(botJid, { text: hdr + '\n\n👁️ *Deleted View Once Image (media unavailable)*', mentions: [sender] });
-                                }
-                                else if (voMedia.video) {
-                                    const buf = await downloadDeletedMedia(client, store, chatJidToSearch, senderJid, voMedia.video, 'video');
-                                    if (buf?.length) await client.sendMessage(botJid, { video: buf, caption: hdr + '\n\n👁️ *Deleted View Once Video*', mentions: [sender] });
-                                    else await client.sendMessage(botJid, { text: hdr + '\n\n👁️ *Deleted View Once Video (media unavailable)*', mentions: [sender] });
-                                }
-                                else if (voMedia.audio) {
-                                    const buf = await downloadDeletedMedia(client, store, chatJidToSearch, senderJid, voMedia.audio, 'audio');
-                                    if (buf?.length) { await client.sendMessage(botJid, { text: hdr + '\n\n👁️ *Deleted View Once Audio*', mentions: [sender] }); await client.sendMessage(botJid, { audio: buf, ptt: voMedia.audio.ptt || false, mimetype: voMedia.audio.mimetype || 'audio/ogg; codecs=opus' }); }
-                                    else await client.sendMessage(botJid, { text: hdr + '\n\n👁️ *Deleted View Once Audio (media unavailable)*', mentions: [sender] });
-                                }
-                                else { await client.sendMessage(botJid, { text: hdr + '\n\n👁️ *Deleted View Once (media unavailable)*', mentions: [sender] }); }
-                            } else {
-                                const msg = extractInnerMessage(rawMessage);
-                                const hdr = `╭─❏ 「 DELETED MSG 」\n│ Time: ${deleteTime}\n│ Chat: ${groupName}\n│ Type: ${messageType}\n│ Deleted by: @${deleter}\n│ Sender: @${sender.split('@')[0]}`;
-                                if (msg.conversation) { await client.sendMessage(botJid, { text: hdr + `\n\n│\n│ 📝 *Deleted Content:*\n${msg.conversation}`, mentions: [sender] }); }
-                                else if (msg.extendedTextMessage?.text) { await client.sendMessage(botJid, { text: hdr + `\n╰───────☉\n\n📝 *Deleted Content:*\n${msg.extendedTextMessage.text}`, mentions: [sender] }); }
-                                else if (msg.imageMessage) { const buf = await downloadMedia(client, msg.imageMessage, 'image'); await client.sendMessage(botJid, { image: buf, caption: hdr + `\n╰───────────────\n\n📸 *Deleted Image:*\n${msg.imageMessage.caption || ''}`, mentions: [sender] }); }
-                                else if (msg.videoMessage) { const buf = await downloadMedia(client, msg.videoMessage, 'video'); await client.sendMessage(botJid, { video: buf, caption: hdr + `\n╰───────────────\n\n🎥 *Deleted Video:*\n${msg.videoMessage.caption || ''}`, mentions: [sender] }); }
-                                else if (msg.audioMessage) { const buf = await downloadMedia(client, msg.audioMessage, 'audio'); await client.sendMessage(botJid, { text: hdr + `\n╰───────────────\n\n🎵 *Deleted Audio*`, mentions: [sender] }); await client.sendMessage(botJid, { audio: buf, ptt: msg.audioMessage.ptt || false, mimetype: 'audio/mpeg' }); }
-                                else if (msg.stickerMessage) { const buf = await downloadMedia(client, msg.stickerMessage, 'sticker'); await client.sendMessage(botJid, { text: hdr + `\n╰───────☉\n\n😀 *Deleted Sticker*`, mentions: [sender] }); await client.sendMessage(botJid, { sticker: buf }); }
-                                else if (msg.documentMessage) { const buf = await downloadMedia(client, msg.documentMessage, 'document'); await client.sendMessage(botJid, { document: buf, mimetype: msg.documentMessage.mimetype || 'application/octet-stream', fileName: msg.documentMessage.fileName || 'document', caption: hdr + `\n╰───────────────\n\n📄 *Deleted Document:*\n${msg.documentMessage.fileName || ''}\n${msg.documentMessage.caption || ''}`, mentions: [sender] }); }
-                                else if (msg.contactMessage) { await client.sendMessage(botJid, { text: hdr + `\n╰───────────────☉\n\n👤 *Deleted Contact:*\n${msg.contactMessage.displayName || 'Contact'}`, mentions: [sender] }); await client.sendMessage(botJid, { contacts: { displayName: msg.contactMessage.displayName, contacts: [{ vcard: msg.contactMessage.vcard }] } }); }
-                                else if (msg.locationMessage) { await client.sendMessage(botJid, { text: hdr + `\n╰───────────────\n\n📍 *Deleted Location*`, mentions: [sender] }); await client.sendMessage(botJid, { location: { degreesLatitude: msg.locationMessage.degreesLatitude, degreesLongitude: msg.locationMessage.degreesLongitude, name: msg.locationMessage.name || '', address: msg.locationMessage.address || '' } }); }                                else { const anyText = extractAnyText(msg); await client.sendMessage(botJid, { text: hdr + `\n╰───────────────\n\n⚠️ *Deleted content could not be recovered*${anyText ? '\n\n📝 *Text found:*\n' + anyText : ''}`, mentions: [sender] }); }
-                            }
-                        } catch (error) { console.log('❌ [ANTIDELETE ERROR]:', error.message); }
-                }
-            }
-
-            if (m.message?.protocolMessage?.type === 14 || m.message?.editedMessage) {
-                const _aeSettings = await getCachedSettings();
-                if (_aeSettings?.antiedit === true && store?.chats && store?.messageMap) {
-                    try {
-                        const editedProto = m.message.protocolMessage || {};
-                        const editKey = editedProto.key || m.message.editedMessage?.message?.protocolMessage?.key;
-                        const newMessage = editedProto.editedMessage?.message || m.message.editedMessage?.message;
-                        if (editKey && newMessage) {
-                            const editedMessageId = editKey.id;
-                            const editedRemoteJid = editKey.remoteJid || m.chat;
-                            if (editedRemoteJid !== 'status@broadcast' && !editedRemoteJid.includes('@broadcast') && !editedRemoteJid.includes('@newsletter')) {
-                                const normalizedEditJid = editedRemoteJid.includes('@lid') ? editedRemoteJid.split('@')[0] + '@s.whatsapp.net' : editedRemoteJid;
-                                let originalMessage = null;
-                                let chatJid = store.messageMap[editedMessageId]?.normalizedJid || normalizedEditJid;
-                                if (store.chats[chatJid]) originalMessage = store.chats[chatJid].find(msg => msg.key.id === editedMessageId);
-                                if (!originalMessage) { for (const [jid, messages] of Object.entries(store.chats)) { if (['key', 'idGetter', 'dict', 'array'].includes(jid)) continue; const found = messages.find(msg => msg.key.id === editedMessageId); if (found) { originalMessage = found; break; } } }
-                                const botJid = client.decodeJid(client.user.id);
-                                const editor = m.key.participant ? m.key.participant.split('@')[0] : (m.sender || '').split('@')[0] || 'Unknown';
-                                let groupName = 'Private Chat';
-                                if (editedRemoteJid.endsWith('@g.us')) { try { const gMeta = await fastGroupMetadata(client, editedRemoteJid); groupName = gMeta?.subject || 'Unknown Group'; } catch {} }
-                                const editTime = new Date().toLocaleString('en-US', { timeZone: 'Africa/Nairobi' });
-                                let originalText = '';
-                                if (originalMessage?.message) { const origMsg = extractInnerMessage(originalMessage.message); originalText = origMsg.conversation || origMsg.extendedTextMessage?.text || origMsg.imageMessage?.caption || origMsg.videoMessage?.caption || ''; }
-                                const newInner = extractInnerMessage(newMessage);
-                                const newText = newInner.conversation || newInner.extendedTextMessage?.text || newInner.imageMessage?.caption || newInner.videoMessage?.caption || '';
-                                if (newText) {
+                        const voMedia = isViewOnceMessage(rawMessage) ? getViewOnceMedia(rawMessage) : null;                                if (newText) {
                                     let fullMsg = `╭─❏ 「 EDITED MSG 」\n│ Time: ${editTime}\n│ Chat: ${groupName}\n│ Edited by: @${editor}\n╰───────────────`;
                                     if (originalText) fullMsg += `\n\nOriginal:\n${originalText}`;
                                     else fullMsg += `\n\n📌 *Original message not in cache.*`;
