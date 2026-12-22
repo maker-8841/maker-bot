@@ -1,12 +1,11 @@
 
 import { Boom } from '@hapi/boom';
 import { DateTime } from 'luxon';
-import { DisconnectReason } from '@whiskeysockets/baileys';
+import { DisconnectReason, ButtonV2 } from '@whiskeysockets/baileys';
 import { addSudoUser, getSudoUsers } from '../database/config.js';
 import { getCachedSettings } from '../lib/settingsCache.js';
 import { totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 const botName = process.env.BOTNAME || 'MAKER-BOT';
 
@@ -19,6 +18,7 @@ function getGreeting() {
     if (hour >= 5 && hour < 12) return 'Good morning!';
     if (hour >= 12 && hour < 18) return 'Good afternoon!';
     if (hour >= 18 && hour < 22) return 'Good evening!';
+
     return 'Hello!';
 }
 
@@ -36,18 +36,19 @@ async function sendStartMessage(socket) {
     }
 
     startMessagePromise = (async () => {
-        const userId = socket.user?.id
-            ?.split(':')[0]
-            ?.split('@')[0];
-
-        if (!userId) {
-            throw new Error('WhatsApp user ID is not available.');
+        if (!socket?.user?.id) {
+            throw new Error('WhatsApp user ID haipatikani.');
         }
 
-        const settings = await getCachedSettings();
-        const sudoUsers = await getSudoUsers();
+        const userId = socket.user.id
+            .split(':')[0]
+            .split('@')[0];
 
         const botJid = `${userId}@s.whatsapp.net`;
+
+        const settings = await getCachedSettings() || {};
+        const sudoUsers = await getSudoUsers();
+
         const isNewUser = !sudoUsers.includes(userId);
 
         if (isNewUser) {
@@ -60,8 +61,8 @@ async function sendStartMessage(socket) {
             }
         }
 
-        const prefix = settings?.prefix || '.';
-        const mode = settings?.mode || 'public';
+        const prefix = settings.prefix || '.';
+        const mode = settings.mode || 'public';
 
         const firstMessage = [
             '◈━━━━━━━━━━━━━━━━◈',
@@ -76,7 +77,10 @@ async function sendStartMessage(socket) {
             `🕒 *Time*: ${getCurrentTime()}`,
             '',
             ...(isNewUser
-                ? ['│❒ *New User Alert*: You have been added to the sudo list.', '']
+                ? [
+                    '│❒ *New User Alert*: You have been added to the sudo list.',
+                    ''
+                ]
                 : []),
             '◈━━━━━━━━━━━━━━━━◈'
         ].join('\n');
@@ -85,7 +89,7 @@ async function sendStartMessage(socket) {
             text: firstMessage
         });
 
-        console.log(`[START MESSAGE] Successfully delivered to ${botJid}`);
+        console.log(`[START MESSAGE] Welcome message sent to ${botJid}`);
 
         const device = await getDeviceMode();
 
@@ -117,11 +121,12 @@ async function sendStartMessage(socket) {
                     .addButton('𝐏𝐢𝐧𝐠', `${prefix}ping`);
 
                 await btnV2.send(botJid, {
-                    userJid: socket.user?.id || ''
+                    userJid: socket.user.id
                 });
+
             } catch (error) {
                 console.error(
-                    '[START MESSAGE] Button message failed:',
+                    '[START MESSAGE] Button failed:',
                     error?.message || error
                 );
 
@@ -142,6 +147,7 @@ async function sendStartMessage(socket) {
         }
 
         hasSentStartMessage = true;
+
         console.log('[START MESSAGE] Startup messages completed.');
 
     })();
@@ -149,12 +155,13 @@ async function sendStartMessage(socket) {
     try {
         await startMessagePromise;
     } catch (error) {
+        hasSentStartMessage = false;
+
         console.error(
-            '[START MESSAGE] Delivery failed:',
+            '[START MESSAGE] Delivery error:',
             error?.stack || error
         );
 
-        hasSentStartMessage = false;
         throw error;
     } finally {
         startMessagePromise = null;
@@ -173,23 +180,13 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         const statusCode = new Boom(lastDisconnect?.error)
             .output?.statusCode;
 
-        console.log('[CONNECTION] Closed. Status:', statusCode);
+        console.log('[CONNECTION] Connection closed:', statusCode);
 
         if (statusCode === DisconnectReason.loggedOut) {
             hasSentStartMessage = false;
             startMessagePromise = null;
-            console.log('[CONNECTION] Logged out.');
-        }
 
-        if (typeof reconnect === 'function') {
-            try {
-                await reconnect();
-            } catch (error) {
-                console.error(
-                    '[CONNECTION] Reconnect failed:',
-                    error?.message || error
-                );
-            }
+            console.log('[CONNECTION] WhatsApp logged out.');
         }
 
         return;
@@ -211,8 +208,8 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             await sendStartMessage(socket);
         } catch (error) {
             console.error(
-                '[CONNECTION] Startup message process failed:',
-                error?.stack || error
+                '[CONNECTION] Starting message failed:',
+                error?.message || error
             );
         }
     }
