@@ -1318,6 +1318,77 @@ function requireChannelPanel(req, res, next) {
   next();
 }
 
+/* MAKER CHANNEL MESSAGES API */
+const CHANNEL_API_KEY = process.env.CHANNEL_API_KEY || '';
+const channelApiDeliveries = new Map();
+
+app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async (req, res) => {
+  const key = Buffer.from(req.get('x-api-key') || '');
+  const expected = Buffer.from(CHANNEL_API_KEY);
+
+  if (!CHANNEL_API_KEY || key.length !== expected.length ||
+      !crypto.timingSafeEqual(key, expected)) {
+    return res.status(401).json({ success: false, error: 'Unauthorized' });
+  }
+
+  const { messageId, title, text } = req.body || {};
+
+  if (typeof messageId !== 'string' || !messageId.trim() ||
+      typeof title !== 'string' || !title.trim() ||
+      typeof text !== 'string' || !text.trim()) {
+    return res.status(400).json({ success: false, error: 'Invalid message data' });
+  }
+
+  if (channelApiDeliveries.has(messageId)) {
+    return res.status(409).json({
+      success: false,
+      status: channelApiDeliveries.get(messageId),
+      error: 'Message already processed. No retry.'
+    });
+  }
+
+  const sock = currentSock;
+
+  if (!sock?.ws?.isOpen || !sock?.user?.id) {
+    return res.status(503).json({
+      success: false,
+      status: 'failed',
+      error: 'WhatsApp connection unavailable'
+    });
+  }
+
+  channelApiDeliveries.set(messageId, 'sending');
+
+  try {
+    const message = `*${title.trim()}*\n\n${text.trim()}`;
+
+    const result = await sock.sendMessage(CHANNEL_JID, {
+      text: message
+    });
+
+    channelApiDeliveries.set(messageId, 'sent');
+
+    return res.json({
+      success: true,
+      status: 'sent',
+      messageId,
+      whatsappMessageId: result?.key?.id || null
+    });
+
+  } catch (error) {
+    channelApiDeliveries.set(messageId, 'unknown');
+
+    console.error('[MAKER CHANNEL AUTOMATION]', error.message);
+
+    return res.status(502).json({
+      success: false,
+      status: 'unknown',
+      error: 'Delivery status unknown. Do not retry.'
+    });
+  }
+});
+
+
 // GitHub pushes create an editable draft; they do NOT publish automatically.
 app.post('/github-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   try {
