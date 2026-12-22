@@ -1,4 +1,3 @@
-```js
 import { commands, aliases, totalCommands } from '../handlers/commandHandler.js';
 import { BufferJSON, WA_DEFAULT_EPHEMERAL, generateWAMessageFromContent, proto, generateWAMessageContent, generateWAMessage, prepareWAMessageMedia, areJidsSameUser, getContentType, downloadContentFromMessage } from '@whiskeysockets/baileys';
 import fs from 'fs';
@@ -178,7 +177,7 @@ function resolveLidToPhoneNumber(lidJid) {
                         if (!/^\d{7,15}$/.test(pnCandidate)) continue;
                         try {
                             const val = JSON.parse(fs.readFileSync(path.join(sessionDir, f), 'utf-8'));
-                            const lidVal = String(val).split('@')[0].split(':')[0].replace(/\D/g, '');
+                                                        const lidVal = String(val).split('@')[0].split(':')[0].replace(/\D/g, '');
                             if (lidVal === lidNumber) {
                                 lidMappingCache.set(lidNumber, pnCandidate);
                                 if (globalThis.lidPhoneCache) globalThis.lidPhoneCache.set(lidNumber, pnCandidate);
@@ -244,6 +243,7 @@ function getMessageType(message) {
     }
     if (message.imageMessage?.viewOnce) return '👁️ View Once Image';
     if (message.videoMessage?.viewOnce) return '👁️ View Once Video';
+    if (message.audioMessage?.viewOnce) return '👁️ View Once Audio';
     if (message.conversation) return '📝 Text';
     if (message.imageMessage) return '🖼️ Image';
     if (message.videoMessage) return '🎥 Video';
@@ -357,8 +357,7 @@ function describeInteractive(msg) {
         if (im.header?.subtitle) parts.push(im.header.subtitle);
         if (im.footer?.text) parts.push(im.footer.text);
         const flow = im.nativeFlowMessage;
-        if (flow?.buttons) {
-            for (const b of flow.buttons) {
+        if (flow?.buttons) {            for (const b of flow.buttons) {
                 if (b?.name) parts.push('[' + b.name + ']');
             }
         }
@@ -538,7 +537,7 @@ export default async (client, m, chatUpdate, store) => {
             if (msg.viewOnceMessageV2?.message) return _deepText(msg.viewOnceMessageV2.message);
             if (msg.viewOnceMessageV2Extension?.message) return _deepText(msg.viewOnceMessageV2Extension.message);
             try {
-                const id = msg.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
+                                const id = msg.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
                 if (id) return (typeof id === 'string' ? JSON.parse(id) : id)?.id || '';
             } catch {}
             return msg.buttonsResponseMessage?.selectedButtonId || msg.templateButtonReplyMessage?.selectedId || '';
@@ -718,7 +717,7 @@ if (xvideoReplyHandled) return;
             };
             const _numMatch = (a, b) => {
                 if (!a || !b) return false;
-                if (a === b) return true;
+                                if (a === b) return true;
                 const s = a.length < b.length ? a : b;
                 const l = a.length < b.length ? b : a;
                 return l.endsWith(s) && s.length >= 7;
@@ -897,8 +896,7 @@ if (xvideoReplyHandled) return;
                     client.sendMessage = _origSendSt;
                 }
                 return;
-            }
-        }        const _rT = new Set(['w', 'wow', 'xd', 'p', 'uhm']);
+            }        }        const _rT = new Set(['w', 'wow', 'xd', 'p', 'uhm']);
         if (_rT.has(String(body || '').trim().toLowerCase()) && (m.quoted || m.msg?.contextInfo?.quotedMessage)) {
             try {
                 const _q = m.msg?.contextInfo?.quotedMessage || m.quoted?.fakeObj?.message || m.quoted || null;
@@ -1077,8 +1075,7 @@ if (xvideoReplyHandled) return;
                                     globalThis.resolvePhoneFromLidAsync(jid).catch(() => null),
                                     new Promise(r => setTimeout(() => r(null), 2500))
                                 ]);
-                                if (asyncResult && typeof asyncResult === 'string') {
-                                    phone = asyncResult.split('@')[0].replace(/\D/g, '');
+                                if (asyncResult && typeof asyncResult === 'string') {                                    phone = asyncResult.split('@')[0].replace(/\D/g, '');
                                 }
                             }
                             resolved.push(phone ? phone + '@s.whatsapp.net' : jid);
