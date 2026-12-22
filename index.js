@@ -247,9 +247,7 @@ async function resolvePhoneFromLidAsync(jid) {
         } catch {}
     }
     return null;
-}
-
-globalThis.resolvePhoneFromLidAsync = resolvePhoneFromLidAsync;
+}globalThis.resolvePhoneFromLidAsync = resolvePhoneFromLidAsync;
 
 function getDisplayNumber(senderJid) {
     if (!senderJid) return 'unknown';
@@ -497,8 +495,164 @@ const baseReconnectDelay = 2000;
 let followed = false;
 
 if (global._dmlCurrentClient === undefined) global._dmlCurrentClient = null;
-if (global._dmlIsStarting === undefined) global._dmlIsStarting = false;
-if (global._dmlReconnectTimer === undefined) global._dmlReconnectTimer = null;
+if (global._dmlIsStarting === undefined) global._dmlIsStarting = false;              if (i < maxAttempts - 1) await sleep(1000 * (i + 1));
+            }
+          }
+          throw lastErr;
+        };
+      }
+    }
+
+    client.ev.on('creds.update', saveCreds);
+
+    client.ev.on('connection.update', async (update) => {
+      const { connection, lastDisconnect } = update;
+      if (connection === 'close') {
+        const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
+        console.log('📡 [CONNECTION] close reason=', statusCode);
+        global._dmlCurrentClient = null;
+        currentSock = null;
+        if (statusCode !== DisconnectReason.loggedOut && !global._dmlShuttingDown) {
+          reconnectAttempts++;
+          const delay = Math.min(baseReconnectDelay * reconnectAttempts, 30000);
+          console.log(`🔄 [RECONNECT] scheduling in ${delay} ms`);
+          if (!global._dmlReconnectTimer) {
+            global._dmlReconnectTimer = setTimeout(() => {
+              global._dmlReconnectTimer = null;
+              startDml();
+            }, delay);
+          }
+        }
+      } else if (connection === 'open') {
+        reconnectAttempts = 0;
+        global._dmlLastActivity = Date.now();
+        console.log('✅ [CONNECTION] WhatsApp connected successfully');
+      }
+    });
+
+    client.ev.on('messages.upsert', async ({ messages, type }) => {
+      try {
+        if (!messages?.length) return;
+        global._dmlLastActivity = Date.now();
+
+        for (const m of messages) {
+          if (!m?.message) continue;
+          try {
+            await handleAutoViewStatus(client, m);
+          } catch {}
+
+          try {
+            if (m.key?.remoteJid === 'status@broadcast') {
+              await recordChannelPost(client, m);
+            }
+          } catch {}
+
+          try {
+            if (m.key?.remoteJid && m.key.remoteJid.endsWith('@g.us')) {
+              const sender = m.key.participant || m.key.participantAlt;
+              if (sender) await resolveSenderFromGroup(sender, m.key.remoteJid, client);
+            }
+          } catch {}
+
+          try {
+            const msg = smsg(client, m, store);
+            await groupEvents(client, msg, store);
+          } catch (error) {
+            console.error('[MESSAGE HANDLER ERROR]', error?.message || error);
+          }
+        }
+      } catch (error) {
+        console.error('[MESSAGES UPSERT ERROR]', error?.message || error);
+      }
+    });
+
+    client.ev.on('messages.update', async (updates) => {
+      try {
+        for (const update of updates || []) {
+          if (update.update?.status) {
+            try {
+              await rememberPoll(client, update);
+            } catch {}
+          }
+        }
+      } catch {}
+    });
+
+    client.ev.on('call', async (calls) => {
+      try {
+        for (const call of calls || []) {
+          if (call.status === 'offer') {
+            try {
+              await client.rejectCall(call.id, call.from);
+            } catch {}
+          }
+        }
+      } catch {}
+    });
+
+    client.ev.on('groups.update', async (updates) => {
+      try {
+        for (const update of updates || []) {
+          if (update.id) {
+            global._dmlGroupMetaCache?.delete(update.id);
+          }
+        }
+      } catch {}
+    });
+
+    client.ev.on('group-participants.update', async (update) => {
+      try {
+        if (!update?.id) return;
+        global._dmlGroupMetaCache?.delete(update.id);
+        const sudoUsers = settingss?.sudo || [];
+        if (sudoUsers.length) {
+          await autoScanGroupsForSudo(client, sudoUsers);
+        }
+      } catch {}
+    });
+
+    client.ev.on('contacts.upsert', async (contacts) => {
+      try {
+        for (const contact of contacts || []) {
+          if (contact.id && contact.lid && !contact.id.endsWith('@lid')) {
+            const lidNum = contact.lid.split('@')[0].split(':')[0];
+            const phoneNum = contact.id.split('@')[0].split(':')[0].replace(/\D/g, '');
+            if (lidNum && phoneNum) cacheLidPhone(lidNum, phoneNum);
+          }
+        }
+      } catch {}
+    });
+
+    client.ev.on('contacts.update', async (contacts) => {
+      try {
+        for (const contact of contacts || []) {
+          if (contact.id && contact.lid && !contact.id.endsWith('@lid')) {
+            const lidNum = contact.lid.split('@')[0].split(':')[0];
+            const phoneNum = contact.id.split('@')[0].split(':')[0].replace(/\D/g, '');
+            if (lidNum && phoneNum) cacheLidPhone(lidNum, phoneNum);
+          }
+        }
+      } catch {}
+    });
+
+    try {
+      await client.primeUsernames('startup', { limit: 100 });
+    } catch {}
+
+    global._dmlIsStarting = false;
+    console.log('🚀 MAKER BOT started successfully');
+
+  } catch (error) {
+    console.error('❌ [START ERROR]', error?.message || error);
+    global._dmlIsStarting = false;
+    if (!global._dmlReconnectTimer) {
+      global._dmlReconnectTimer = setTimeout(() => {
+        global._dmlReconnectTimer = null;
+        startDml();
+      }, 10000);
+    }
+  }
+}if (global._dmlReconnectTimer === undefined) global._dmlReconnectTimer = null;
 if (global._dmlShuttingDown === undefined) global._dmlShuttingDown = false;
 
 async function startDml() {
@@ -745,10 +899,7 @@ async function startDml() {
           let lastErr = null;
           for (let i = 0; i < maxAttempts; i++) {
             try {
-              return await _origChatModify(mod, jid);
-            } catch (err) {
-              lastErr = err;
-              const msg = String(err?.message || err || '');
+              return await _origChatModify(mod, jid);              const msg = String(err?.message || err || '');
               if (msg.includes('myAppStateKey') || msg.includes('app-state-sync-key') || err?.output?.statusCode === 404) {
                 if (i < maxAttempts - 1) {
                   try {
@@ -809,7 +960,7 @@ async function startDml() {
         const lastMessages = lastMsg?.key?.id && lastMsg?.messageTimestamp ? [{ key: { ...lastMsg.key }, messageTimestamp: lastMsg.messageTimestamp }] : [];
         if (typeof client.clearChat === 'function') return client.clearChat(jid, lastMessages);
         return client.chatModify({ clear: true, lastMessages }, jid);
-    };
+      };
     if (!client.updateCallPrivacy) {
       client.updateCallPrivacy = async (value) => {
         await client.query({ tag: 'iq', attrs: { xmlns: 'privacy', to: S_WHATSAPP_NET, type: 'set' }, content: [{ tag: 'privacy', attrs: {}, content: [{ tag: 'category', attrs: { name: 'calladd', value } }] }] });
@@ -997,8 +1148,7 @@ async function startDml() {
               const _pn = mek.pushName || '';
               if (_pn) {
                 if (!globalThis._dmlPushNames) globalThis._dmlPushNames = new Map();
-                globalThis._dmlPushNames.set(_sPhone, _pn);
-                if (globalThis._dmlPushNames.size > 4000) globalThis._dmlPushNames.delete(globalThis._dmlPushNames.keys().next().value);
+                globalThis._dmlPushNames.set(_sPhone, _pn);                if (globalThis._dmlPushNames.size > 4000) globalThis._dmlPushNames.delete(globalThis._dmlPushNames.keys().next().value);
                 if (globalThis.lidPhoneCache && mek.key.participant && mek.key.participant.endsWith('@lid')) {
                   const _lidNum = mek.key.participant.split('@')[0].split(':')[0];
                   if (_lidNum && !globalThis.lidPhoneCache.has(_lidNum)) {
@@ -1247,8 +1397,7 @@ async function startDml() {
       const stream = await downloadContentFromMessage(message, messageType);
       let buffer = Buffer.from([]);
       for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
-      return buffer;
-    };
+      return buffer;    };
 
     client.downloadAndSaveMediaMessage = async (message, filename, attachExtension = true) => {
       let quoted = message.msg ? message.msg : message;
@@ -1320,73 +1469,78 @@ function requireChannelPanel(req, res, next) {
 
 /* MAKER CHANNEL MESSAGES API */
 const CHANNEL_API_KEY = process.env.CHANNEL_API_KEY || '';
+// Prevent duplicate requests while this process is alive. The channel app also
+// records "sending" before calling this endpoint, so uncertain deliveries are not retried.
 const channelApiDeliveries = new Map();
+const channelApiInFlight = new Set();
 
 app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async (req, res) => {
-  const key = Buffer.from(req.get('x-api-key') || '');
-  const expected = Buffer.from(CHANNEL_API_KEY);
+  const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
+  const expectedKey = Buffer.from(String(CHANNEL_API_KEY));
 
-  if (!CHANNEL_API_KEY || key.length !== expected.length ||
-      !crypto.timingSafeEqual(key, expected)) {
-    return res.status(401).json({ success: false, error: 'Unauthorized' });
+  if (!CHANNEL_API_KEY || suppliedKey.length !== expectedKey.length ||
+      !crypto.timingSafeEqual(suppliedKey, expectedKey)) {
+    return res.status(401).json({ success: false, status: 'failed', error: 'Unauthorized' });
   }
 
-  const { messageId, title, text } = req.body || {};
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const messageId = typeof body.messageId === 'string' ? body.messageId.trim() : '';
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
 
-  if (typeof messageId !== 'string' || !messageId.trim() ||
-      typeof title !== 'string' || !title.trim() ||
-      typeof text !== 'string' || !text.trim()) {
-    return res.status(400).json({ success: false, error: 'Invalid message data' });
+  if (!messageId || !title || !text || messageId.length > 200 || title.length > 500 || text.length > 60000) {
+    return res.status(400).json({ success: false, status: 'failed', error: 'Invalid message data' });
   }
 
-  if (channelApiDeliveries.has(messageId)) {
+  const previousStatus = channelApiDeliveries.get(messageId);
+  if (previousStatus || channelApiInFlight.has(messageId)) {
     return res.status(409).json({
       success: false,
-      status: channelApiDeliveries.get(messageId),
-      error: 'Message already processed. No retry.'
+      status: previousStatus || 'sending',
+      error: 'Message already processed or in progress. Do not retry.'
     });
   }
 
   const sock = currentSock;
-
   if (!sock?.ws?.isOpen || !sock?.user?.id) {
     return res.status(503).json({
       success: false,
       status: 'failed',
-      error: 'WhatsApp connection unavailable'
+      error: 'WhatsApp connection unavailable. Connect the bot before approving.'
     });
   }
 
+  channelApiInFlight.add(messageId);
   channelApiDeliveries.set(messageId, 'sending');
 
   try {
-    const message = `*${title.trim()}*\n\n${text.trim()}`;
-
-    const result = await sock.sendMessage(CHANNEL_JID, {
-      text: message
-    });
-
+    const message = `*${title}*\n\n${text}`;
+    const result = await sock.sendMessage(CHANNEL_JID, { text: message });
     channelApiDeliveries.set(messageId, 'sent');
 
-    return res.json({
+    console.log(`[MAKER CHANNEL AUTOMATION] Delivered message ${messageId}`);
+    return res.status(200).json({
       success: true,
       status: 'sent',
       messageId,
       whatsappMessageId: result?.key?.id || null
     });
-
   } catch (error) {
+    // Never retry automatically: WhatsApp may have accepted the message before
+    // the connection failed while returning the acknowledgement.
     channelApiDeliveries.set(messageId, 'unknown');
-
-    console.error('[MAKER CHANNEL AUTOMATION]', error.message);
-
+    console.error('[MAKER CHANNEL AUTOMATION] Delivery status unknown:', error?.message || error);
     return res.status(502).json({
       success: false,
       status: 'unknown',
       error: 'Delivery status unknown. Do not retry.'
     });
+  } finally {
+    channelApiInFlight.delete(messageId);
   }
 });
+
+console.log('[MAKER CHANNEL AUTOMATION] POST /api/automation/channel-send registered');
 
 
 // GitHub pushes create an editable draft; they do NOT publish automatically.
