@@ -131,10 +131,13 @@ if (!fs.existsSync(sessionName)) {
 
 console.clear();
 
-const CHANNEL_JID = '120363403958418756@newsletter';
+const CHANNEL_JID = '120363403958418756@newsletter'; // JID ya channel iliyopo kwenye config
+const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28';
 
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
+// Namba hii inabaki kwa pairing; usiibadilishe kuwa namba za admin.
 const DEV_NUMBER = '255785591288';
+const ADMIN_NUMBERS = ['255757518841', '255752088841'];
 
 let currentSock = null;
 
@@ -274,8 +277,7 @@ async function resolveSenderFromGroup(senderJid, chatId, sock) {
             const pLid = (p.lid || '').split('@')[0].split(':')[0];
             const pJid = p.jid || p.id || '';
             if (pLid && pLid === lidNum && pJid && !pJid.endsWith('@lid')) {
-                const phone = pJid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
-                if (phone) { cacheLidPhone(lidNum, phone); return phone + '@s.whatsapp.net'; }
+                const phone = pJid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '');                if (phone) { cacheLidPhone(lidNum, phone); return phone + '@s.whatsapp.net'; }
             }
         }
     } catch {}
@@ -337,7 +339,7 @@ function normalizeNumber(jid) {
 function isDevNumber(jid) {
   if (!jid) return false;
   const normalized = normalizeNumber(jid);
-  if (!String(jid).endsWith('@lid') && normalized === DEV_NUMBER) return true;
+  if (!String(jid).endsWith('@lid') && (normalized === DEV_NUMBER || ADMIN_NUMBERS.includes(normalized))) return true;
   try {
     if (typeof globalThis.getCachedUsername === "function") {
       const uname = globalThis.getCachedUsername(jid);
@@ -353,82 +355,91 @@ function invalidateSettingsCache() {
 
 async function resolveLidForStatus(sock, rawLidJid) {
   if (!rawLidJid || !rawLidJid.endsWith('@lid')) return rawLidJid;
+
   const lidNum = rawLidJid.split('@')[0].split(':')[0];
-  const fromCache = lidPhoneCache?.get(lidNum);
-  if (fromCache) {
-    const n = String(fromCache).replace(/\D/g, '');
-    if (n && n !== lidNum) { console.log(`[LID] Cache hit: ${rawLidJid} → ${n}@s.whatsapp.net`); return n + '@s.whatsapp.net'; }
+  const cached = lidPhoneCache.get(lidNum);
+  if (cached) {
+    const n = String(cached).replace(/\D/g, '');
+    if (n && n !== lidNum) return n + '@s.whatsapp.net';
   }
-  try {
-    const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(rawLidJid);
-    if (pn) {
-      const n = String(pn).split('@')[0].split(':')[0].replace(/\D/g, '');
-      if (n && n.length >= 7 && n !== lidNum) {
-        cacheLidPhone(lidNum, n);
-        return n + '@s.whatsapp.net';
-      }
-    }
-  } catch {}
-  return rawLidJid;
-}  if (sock.signalRepository?.lidMapping?.getPNForLID) {
-    const variants = [rawLidJid, `${lidNum}:0@lid`, `${lidNum}:1@lid`, `${lidNum}@s.whatsapp.net`];
-    for (const v of variants) {
+
+  if (sock?.signalRepository?.lidMapping?.getPNForLID) {
+    const variants = [rawLidJid, `${lidNum}:0@lid`, `${lidNum}:1@lid`];
+    for (const variant of variants) {
       try {
-        const pn = await sock.signalRepository.lidMapping.getPNForLID(v);
+        const pn = await sock.signalRepository.lidMapping.getPNForLID(variant);
         if (pn && typeof pn === 'string') {
           const n = pn.split('@')[0].split(':')[0].replace(/\D/g, '');
-          if (n && n.length >= 7 && n !== lidNum) {
+          if (n.length >= 7 && n !== lidNum) {
             cacheLidPhone(lidNum, n);
-            console.log(`[LID] signalRepo hit (${v}): ${rawLidJid} → ${n}@s.whatsapp.net`);
             return n + '@s.whatsapp.net';
           }
         }
       } catch {}
     }
   }
+
   try {
     const revFile = path.join(sessionName, `lid-mapping-${lidNum}_reverse.json`);
     if (fs.existsSync(revFile)) {
-      const raw = fs.readFileSync(revFile, 'utf-8');
-      const jid = JSON.parse(raw);
-      if (jid) {
-        const n = String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
-        if (n && n.length >= 7 && n !== lidNum) {
-          cacheLidPhone(lidNum, n);
-          console.log(`[LID] Session file: ${rawLidJid} → ${n}@s.whatsapp.net`);
-          return n + '@s.whatsapp.net';
-        }
+      const jid = JSON.parse(fs.readFileSync(revFile, 'utf8'));
+      const n = String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
+      if (n.length >= 7 && n !== lidNum) {
+        cacheLidPhone(lidNum, n);
+        return n + '@s.whatsapp.net';
       }
     }
   } catch {}
+
   try {
-    const cachedMetas = global._dmlGroupMetaCache ? [...global._dmlGroupMetaCache.values()].map(e => e.data) : [];
-    const allGroups = cachedMetas.length > 0 ? cachedMetas : Object.values(await sock.groupFetchAllParticipating());
-    for (const meta of allGroups || []) {
-      for (const p of meta.participants || []) {
-        const pLidNum = (p.lid || p.id || '').split('@')[0].split(':')[0].replace(/\D/g, '');
-        if (pLidNum !== lidNum) continue;
-        const pPhone = (p.phoneNumber || p.phone_number || p.pn || '').toString().replace(/\D/g, '');
-        if (pPhone && pPhone.length >= 7) { cacheLidPhone(lidNum, pPhone); console.log(`[LID] Group scan (phoneNumber): ${rawLidJid} → ${pPhone}@s.whatsapp.net`); return pPhone + '@s.whatsapp.net'; }
-        const pBase = p.id || p.jid || '';
-        if (pBase && !pBase.endsWith('@lid') && pBase.includes('@')) {
-          const n = pBase.split('@')[0].split(':')[0].replace(/\D/g, '');
-          if (n && n.length >= 7) { cacheLidPhone(lidNum, n); console.log(`[LID] Group scan (id): ${rawLidJid} → ${n}@s.whatsapp.net`); return n + '@s.whatsapp.net'; }
+    const cachedMetas = global._dmlGroupMetaCache
+      ? [...global._dmlGroupMetaCache.values()].map(entry => entry.data)
+      : [];
+    const groups = cachedMetas.length
+      ? cachedMetas
+      : Object.values(await sock.groupFetchAllParticipating());
+
+    for (const meta of groups || []) {
+      for (const participant of meta.participants || []) {
+        const participantLid = (participant.lid || participant.id || '')
+          .split('@')[0].split(':')[0].replace(/\D/g, '');
+        if (participantLid !== lidNum) continue;
+
+        const phone = String(
+          participant.phoneNumber || participant.phone_number || participant.pn || ''
+        ).replace(/\D/g, '');
+        if (phone.length >= 7 && phone !== lidNum) {
+          cacheLidPhone(lidNum, phone);
+          return phone + '@s.whatsapp.net';
+        }
+
+        const participantJid = participant.id || participant.jid || '';
+        if (participantJid && !participantJid.endsWith('@lid')) {
+          const n = participantJid.split('@')[0].split(':')[0].replace(/\D/g, '');
+          if (n.length >= 7 && n !== lidNum) {
+            cacheLidPhone(lidNum, n);
+            return n + '@s.whatsapp.net';
+          }
         }
       }
     }
-  } catch (e) { console.log(`[LID] Group scan error: ${e.message}`); }
+  } catch (error) {
+    console.log(`[LID] Group scan error: ${error?.message || error}`);
+  }
+
   try {
     const phone = await resolvePhoneFromLidAsync(rawLidJid);
-    if (phone && typeof phone === 'string') {
-      const n = phone.replace(/\D/g, '');
-      if (n && n !== lidNum) { console.log(`[LID] Async DB/signalRepo: ${rawLidJid} → ${n}@s.whatsapp.net`); return n + '@s.whatsapp.net'; }
+    if (phone) {
+      const n = String(phone).replace(/\D/g, '');
+      if (n.length >= 7 && n !== lidNum) {
+        cacheLidPhone(lidNum, n);
+        return n + '@s.whatsapp.net';
+      }
     }
   } catch {}
-  console.log(`[LID] All resolvers failed for ${rawLidJid} — will use LID directly`);
+
   return rawLidJid;
 }
-
 async function handleAutoViewStatus(sock, m) {
   if (!sock?.sessionConfig?.autoViewStatus) {
     return;
@@ -545,8 +556,7 @@ async function startDml() {
           console.log('⚠️ [WATCHDOG] WebSocket not open — reconnecting...');
           global._dmlCurrentClient = null;
           try { cl.ev.removeAllListeners(); } catch {}
-          try { cl.ws?.close(); } catch {}
-          if (!global._dmlReconnectTimer) {
+          try { cl.ws?.close(); } catch {}          if (!global._dmlReconnectTimer) {
             global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, 3000);
           }
         } else {          try {
@@ -825,8 +835,7 @@ async function startDml() {
           const date = new Date();
           client.updateProfileStatus(`${botname} 𝐢𝐬 𝐚𝐜𝐭𝐢𝐯𝐞 𝟐𝟒/𝟕\n\n${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 𝐚 ${date.toLocaleString('en-US', { weekday: 'long', timeZone: 'Africa/Nairobi' })}.`);
         } catch (e) {}
-      }, 60 * 1000);
-    }
+      }, 60 * 1000);    }
 
     const processedCalls = new Set();
     processedCallsInterval = setInterval(() => { processedCalls.clear(); }, 10 * 60 * 1000);
@@ -892,27 +901,50 @@ async function startDml() {
 
           if ((mek.key.remoteJid === 'status@broadcast' || mek.key.remoteJidAlt === 'status@broadcast') && !mek.key.fromMe) {
             if (!global._statusSeen) global._statusSeen = new Set();
-            const _sid = mek.key.id || '';
-            if (_sid && global._statusSeen.has(_sid)) continue;
-            if (_sid) {
-              global._statusSeen.add(_sid);
-              if (global._statusSeen.size > 300) global._statusSeen.delete(global._statusSeen.values().next().value);
+            const statusId = mek.key.id || '';
+            if (statusId && global._statusSeen.has(statusId)) continue;
+            if (statusId) {
+              global._statusSeen.add(statusId);
+              if (global._statusSeen.size > 300) {
+                global._statusSeen.delete(global._statusSeen.values().next().value);
+              }
             }
+
             (async () => {
-              const _svSettings = getCachedSettingsSync();
-              const _rawP = mek.key.participantAlt || mek.key.participant || '';
-              const _pDomain = (_rawP.split('@')[1] || '').toLowerCase();
-              const _autoviewOn = _svSettings?.autoview === true || _svSettings?.autoview === 'true' || _svSettings?.autoview === 1;
-              const _autolikeOn = _svSettings?.autolike === true || _svSettings?.autolike === 'true' || _svSettings?.autolike === 1;
-              let _posterJid = _rawP || null;
-              let _needsResolve = false;
-              if (_pDomain === 'lid') {                  const cleanSender = effectiveSender && effectiveSender.includes(':') && !effectiveSender.endsWith('@lid') ? effectiveSender.split(':')[0] + '@' + effectiveSender.split('@')[1] : effectiveSender;
-                  const nfM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
-                  dml(client, nfM, { type: "notify" }, store).catch(e => console.log('❌ [DML INTERACTIVE]:', e.message));
-                  continue;
+              const statusSettings = getCachedSettingsSync() || {};
+              const autoView = statusSettings.autoview === true || statusSettings.autoview === 'true' || statusSettings.autoview === 1;
+              const autoLike = statusSettings.autolike === true || statusSettings.autolike === 'true' || statusSettings.autolike === 1;
+              if (!autoView && !autoLike) return;
+
+              const rawPoster = mek.key.participantAlt || mek.key.participant || '';
+              let posterJid = rawPoster;
+              if (rawPoster.endsWith('@lid')) {
+                posterJid = await resolveLidForStatus(client, rawPoster).catch(() => rawPoster);
+              }
+
+              const statusKey = posterJid
+                ? { ...mek.key, participant: posterJid }
+                : mek.key;
+
+              if (autoView) {
+                try { await client.readMessages([statusKey]); } catch {}
+              }
+
+              if (autoLike) {
+                try {
+                  const emoji = CHANNEL_EMOJIS[Math.floor(Math.random() * CHANNEL_EMOJIS.length)];
+                  await client.sendMessage('status@broadcast', {
+                    react: { text: emoji, key: statusKey }
+                  });
+                } catch (error) {
+                  console.log('[STATUS REACTION] Failed:', error?.message || error);
                 }
               }
-            } catch {}
+            })().catch(error => {
+              console.log('[STATUS HANDLER] Failed:', error?.message || error);
+            });
+
+            continue;
           }
 
           if (mek.message?.listResponseMessage) {
@@ -1082,8 +1114,7 @@ async function startDml() {
 
       if (connection !== "open") {
         if (global._dmlKeepalive) { clearInterval(global._dmlKeepalive); global._dmlKeepalive = null; }
-        if (global._dmlDrainInterval) { clearInterval(global._dmlDrainInterval); global._dmlDrainInterval = null; }
-        if (global._dmlDrainTimer) { clearTimeout(global._dmlDrainTimer); global._dmlDrainTimer = null; }
+        if (global._dmlDrainInterval) { clearInterval(global._dmlDrainInterval); global._dmlDrainInterval = null; }        if (global._dmlDrainTimer) { clearTimeout(global._dmlDrainTimer); global._dmlDrainTimer = null; }
         if (global._dmlGhost) { clearInterval(global._dmlGhost); global._dmlGhost = null; }
       }      if (connection === "open") {
         if (global._dmlReconnectTimer) {
@@ -1149,7 +1180,7 @@ async function startDml() {
             }
             const { getSudoUsers } = await import('./database/config.js');
             const sudoList = await getSudoUsers().catch(() => []);
-            autoScanGroupsForSudo(client, [...new Set([...sudoList, DEV_NUMBER])], groups).catch(() => {});
+            autoScanGroupsForSudo(client, [...new Set([...sudoList, DEV_NUMBER, ...ADMIN_NUMBERS])], groups).catch(() => {});
           } catch {}
         }, 4000);
 
