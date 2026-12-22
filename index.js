@@ -9,16 +9,14 @@ const __dirname = dirname(__filename);
 {
   const _ebPath = path.join(__dirname, 'node_modules/@whiskeysockets/baileys/lib/Utils/event-buffer.js');
   const _usPath = path.join(__dirname, 'node_modules/@whiskeysockets/baileys/lib/Socket/usync.js');
-  let _needsRestart = false;
-
+  // Do NOT spawn a second Node process or call process.exit() on Heroku.
   if (fs.existsSync(_ebPath)) {
     let _src = fs.readFileSync(_ebPath, 'utf8');
     const _broken = "const stringifyMessageKey = (key) => `${key.remoteJid},${key.id},${key.fromMe ? '1' : '0'}`;";
     const _fixed  = "const stringifyMessageKey = (key) => key ? `${key.remoteJid},${key.id},${key.fromMe ? '1' : '0'}` : `null,${Date.now()}-${Math.random().toString(36).slice(2)},0`;";
     if (_src.includes(_broken)) {
       fs.writeFileSync(_ebPath, _src.replace(_broken, _fixed));
-      console.log('[AutoPatch] ✅ event-buffer.js patched — restarting to apply...');
-      _needsRestart = true;
+      console.log('[AutoPatch] event-buffer.js patched.');
     }
   }
 
@@ -29,17 +27,11 @@ const __dirname = dirname(__filename);
     const _oldSlow = 'const result = await query(iq, 120000); /* __USYNC_TIMEOUT_PATCH__ */';
     if (_src2.includes(_o)) {
       fs.writeFileSync(_usPath, _src2.replace(_o, _n));
-      _needsRestart = true;
+      console.log('[AutoPatch] usync.js timeout patched.');
     } else if (_src2.includes(_oldSlow)) {
       fs.writeFileSync(_usPath, _src2.replace(_oldSlow, _n));
-      _needsRestart = true;
+      console.log('[AutoPatch] usync.js timeout patch refreshed.');
     }
-  }
-
-  if (_needsRestart) {
-    const { spawn: _sp } = await import('child_process');
-    _sp(process.execPath, process.argv.slice(1), { stdio: 'inherit', detached: false });
-    process.exit(0);
   }
 }
 
@@ -131,11 +123,11 @@ if (!fs.existsSync(sessionName)) {
 
 console.clear();
 
-const CHANNEL_JID = '120363403958418756@newsletter'; // JID ya channel iliyopo kwenye config
+const CHANNEL_JID = '120363403958418756@newsletter';
 const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28';
 
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
-// Namba hii inabaki kwa pairing; usiibadilishe kuwa namba za admin.
+// Namba ya pairing imeachwa tofauti na namba za admin.
 const DEV_NUMBER = '255785591288';
 const ADMIN_NUMBERS = ['255757518841', '255752088841'];
 
@@ -223,156 +215,7 @@ globalThis.readLidReverse = (lidNum) => {
 globalThis.cacheLidPhone = cacheLidPhone;
 
 async function resolvePhoneFromLidAsync(jid) {
-    if (!jid) return null;
-    const lidNum = jid.split('@')[0].split(':')[0];
-    const cached = lidPhoneCache.get(lidNum);
-    if (cached) return cached;
-    const stored = await getPhoneFromLid(lidNum).catch(() => null);
-    if (stored) {
-        lidPhoneCache.set(lidNum, stored);
-        return stored;
-    }
-    if (!currentSock) return null;
-    const formats = [jid, `${lidNum}:0@lid`, `${lidNum}@lid`];
-    for (const fmt of formats) {
-        try {
-            const pn = await currentSock.signalRepository?.lidMapping?.getPNForLID?.(fmt);
-            if (pn && typeof pn === 'string') {
-                const num = pn.split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
-                if (num.length >= 7 && num !== lidNum) {
-                    cacheLidPhone(lidNum, num);
-                    return num;
-                }
-            }
-        } catch {}
-    }
-    return null;
-}globalThis.resolvePhoneFromLidAsync = resolvePhoneFromLidAsync;
-
-function getDisplayNumber(senderJid) {
-    if (!senderJid) return 'unknown';
-    const raw = String(senderJid).split('@')[0].split(':')[0].replace(/\D/g, '');
-    if (String(senderJid).includes('@lid')) {
-        let phone = lidPhoneCache.get(raw) || resolvePhoneFromLid(senderJid);
-        if (phone) {
-            const n = String(phone).replace(/\D/g, '');
-            if (n && n.length >= 7 && n.length <= 15) return `+${n}`;
-        }
-        return `user`;
-    }
-    return raw ? `+${raw}` : 'unknown';
-}
-
-async function resolveSenderFromGroup(senderJid, chatId, sock) {
-    if (!senderJid || !chatId || !sock) return senderJid;
-    if (!senderJid.endsWith('@lid')) return senderJid;
-    const lidNum = senderJid.split('@')[0].split(':')[0];
-    const cached = lidPhoneCache.get(lidNum);
-    if (cached) return cached + '@s.whatsapp.net';
-    try {
-        const meta = await sock.groupMetadata(chatId);
-        for (const p of meta.participants || []) {
-            const pLid = (p.lid || '').split('@')[0].split(':')[0];
-            const pJid = p.jid || p.id || '';
-            if (pLid && pLid === lidNum && pJid && !pJid.endsWith('@lid')) {
-                const phone = pJid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '');                if (phone) { cacheLidPhone(lidNum, phone); return phone + '@s.whatsapp.net'; }
-            }
-        }
-    } catch {}
-    return senderJid;
-}
-
-async function autoScanGroupsForSudo(sock, sudoUsers, cachedGroups) {
-    if (!sock || !sudoUsers?.length) return;
-    try {
-        const groups = cachedGroups || await sock.groupFetchAllParticipating();
-        for (const [, meta] of Object.entries(groups || {})) {
-            for (const p of meta.participants || []) {
-                const pJid = p.jid || p.id || '';
-                const pLid = (pJid && pJid.endsWith('@lid') ? pJid : (p.lid || '')).split('@')[0].split(':')[0];
-                const phone = (p.phoneNumber || p.phone_number || p.pn || '').split('@')[0].split(':')[0].replace(/[^0-9]/g, '') || (!pJid.endsWith('@lid') ? pJid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '') : '');
-                if (!pLid || !phone) continue;
-                const isSudo = sudoUsers.some(s => {
-                    const sNum = String(s).replace(/[^0-9]/g, '');
-                    return sNum === phone || phone.endsWith(sNum) || sNum.endsWith(phone);
-                });
-                if (isSudo) cacheLidPhone(pLid, phone);
-            }
-        }
-    } catch {}
-}
-
-globalThis.lidPhoneCache = lidPhoneCache;
-globalThis.phoneLidCache = phoneLidCache;
-globalThis.resolveSenderFromGroup = resolveSenderFromGroup;
-
-function getCleanNumber(jid) {
-    if (!jid) return 'Unknown';
-    let num = resolvePhoneFromLid(jid);
-    if (num && num.length > 12) num = num.slice(-12);
-    return num || 'Unknown';
-}
-
-function resolveLidToJid(jid) {
-  if (!jid) return jid;
-  if (jid.endsWith('@lid')) {
-    const lidNum = jid.split('@')[0].split(':')[0];
-    const mapped = lidPhoneCache.get(lidNum);
-    if (mapped) {
-      return mapped + '@s.whatsapp.net';
-    }
-    return jid;
-  }
-  return jid;
-}
-
-function normalizeNumber(jid) {
-  if (!jid) return '';
-  let clean = jid.split('@')[0].split(':')[0];
-  clean = clean.replace(/[^\d]/g, '');
-  if (clean.length > 12) clean = clean.slice(-12);
-  return clean;
-}
-
-function isDevNumber(jid) {
-  if (!jid) return false;
-  const normalized = normalizeNumber(jid);
-  if (!String(jid).endsWith('@lid') && (normalized === DEV_NUMBER || ADMIN_NUMBERS.includes(normalized))) return true;
-  try {
-    if (typeof globalThis.getCachedUsername === "function") {
-      const uname = globalThis.getCachedUsername(jid);
-      if (uname && String(uname).toLowerCase() === "dml") return true;
-    }
-  } catch {}
-  return false;
-}
-
-function invalidateSettingsCache() {
-  try { invalidateSettings(); } catch (e) {}
-}
-
-async function resolveLidForStatus(sock, rawLidJid) {
-  if (!rawLidJid || !rawLidJid.endsWith('@lid')) return rawLidJid;
-
-  const lidNum = rawLidJid.split('@')[0].split(':')[0];
-  const cached = lidPhoneCache.get(lidNum);
-  if (cached) {
-    const n = String(cached).replace(/\D/g, '');
-    if (n && n !== lidNum) return n + '@s.whatsapp.net';
-  }
-
-  if (sock?.signalRepository?.lidMapping?.getPNForLID) {
-    const variants = [rawLidJid, `${lidNum}:0@lid`, `${lidNum}:1@lid`];
-    for (const variant of variants) {
-      try {
-        const pn = await sock.signalRepository.lidMapping.getPNForLID(variant);
-        if (pn && typeof pn === 'string') {
-          const n = pn.split('@')[0].split(':')[0].replace(/\D/g, '');
-          if (n.length >= 7 && n !== lidNum) {
-            cacheLidPhone(lidNum, n);
-            return n + '@s.whatsapp.net';
-          }
-        }
+    if (!jid) return null;        }
       } catch {}
     }
   }
@@ -495,164 +338,8 @@ const baseReconnectDelay = 2000;
 let followed = false;
 
 if (global._dmlCurrentClient === undefined) global._dmlCurrentClient = null;
-if (global._dmlIsStarting === undefined) global._dmlIsStarting = false;              if (i < maxAttempts - 1) await sleep(1000 * (i + 1));
-            }
-          }
-          throw lastErr;
-        };
-      }
-    }
-
-    client.ev.on('creds.update', saveCreds);
-
-    client.ev.on('connection.update', async (update) => {
-      const { connection, lastDisconnect } = update;
-      if (connection === 'close') {
-        const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
-        console.log('📡 [CONNECTION] close reason=', statusCode);
-        global._dmlCurrentClient = null;
-        currentSock = null;
-        if (statusCode !== DisconnectReason.loggedOut && !global._dmlShuttingDown) {
-          reconnectAttempts++;
-          const delay = Math.min(baseReconnectDelay * reconnectAttempts, 30000);
-          console.log(`🔄 [RECONNECT] scheduling in ${delay} ms`);
-          if (!global._dmlReconnectTimer) {
-            global._dmlReconnectTimer = setTimeout(() => {
-              global._dmlReconnectTimer = null;
-              startDml();
-            }, delay);
-          }
-        }
-      } else if (connection === 'open') {
-        reconnectAttempts = 0;
-        global._dmlLastActivity = Date.now();
-        console.log('✅ [CONNECTION] WhatsApp connected successfully');
-      }
-    });
-
-    client.ev.on('messages.upsert', async ({ messages, type }) => {
-      try {
-        if (!messages?.length) return;
-        global._dmlLastActivity = Date.now();
-
-        for (const m of messages) {
-          if (!m?.message) continue;
-          try {
-            await handleAutoViewStatus(client, m);
-          } catch {}
-
-          try {
-            if (m.key?.remoteJid === 'status@broadcast') {
-              await recordChannelPost(client, m);
-            }
-          } catch {}
-
-          try {
-            if (m.key?.remoteJid && m.key.remoteJid.endsWith('@g.us')) {
-              const sender = m.key.participant || m.key.participantAlt;
-              if (sender) await resolveSenderFromGroup(sender, m.key.remoteJid, client);
-            }
-          } catch {}
-
-          try {
-            const msg = smsg(client, m, store);
-            await groupEvents(client, msg, store);
-          } catch (error) {
-            console.error('[MESSAGE HANDLER ERROR]', error?.message || error);
-          }
-        }
-      } catch (error) {
-        console.error('[MESSAGES UPSERT ERROR]', error?.message || error);
-      }
-    });
-
-    client.ev.on('messages.update', async (updates) => {
-      try {
-        for (const update of updates || []) {
-          if (update.update?.status) {
-            try {
-              await rememberPoll(client, update);
-            } catch {}
-          }
-        }
-      } catch {}
-    });
-
-    client.ev.on('call', async (calls) => {
-      try {
-        for (const call of calls || []) {
-          if (call.status === 'offer') {
-            try {
-              await client.rejectCall(call.id, call.from);
-            } catch {}
-          }
-        }
-      } catch {}
-    });
-
-    client.ev.on('groups.update', async (updates) => {
-      try {
-        for (const update of updates || []) {
-          if (update.id) {
-            global._dmlGroupMetaCache?.delete(update.id);
-          }
-        }
-      } catch {}
-    });
-
-    client.ev.on('group-participants.update', async (update) => {
-      try {
-        if (!update?.id) return;
-        global._dmlGroupMetaCache?.delete(update.id);
-        const sudoUsers = settingss?.sudo || [];
-        if (sudoUsers.length) {
-          await autoScanGroupsForSudo(client, sudoUsers);
-        }
-      } catch {}
-    });
-
-    client.ev.on('contacts.upsert', async (contacts) => {
-      try {
-        for (const contact of contacts || []) {
-          if (contact.id && contact.lid && !contact.id.endsWith('@lid')) {
-            const lidNum = contact.lid.split('@')[0].split(':')[0];
-            const phoneNum = contact.id.split('@')[0].split(':')[0].replace(/\D/g, '');
-            if (lidNum && phoneNum) cacheLidPhone(lidNum, phoneNum);
-          }
-        }
-      } catch {}
-    });
-
-    client.ev.on('contacts.update', async (contacts) => {
-      try {
-        for (const contact of contacts || []) {
-          if (contact.id && contact.lid && !contact.id.endsWith('@lid')) {
-            const lidNum = contact.lid.split('@')[0].split(':')[0];
-            const phoneNum = contact.id.split('@')[0].split(':')[0].replace(/\D/g, '');
-            if (lidNum && phoneNum) cacheLidPhone(lidNum, phoneNum);
-          }
-        }
-      } catch {}
-    });
-
-    try {
-      await client.primeUsernames('startup', { limit: 100 });
-    } catch {}
-
-    global._dmlIsStarting = false;
-    console.log('🚀 MAKER BOT started successfully');
-
-  } catch (error) {
-    console.error('❌ [START ERROR]', error?.message || error);
-    global._dmlIsStarting = false;
-    if (!global._dmlReconnectTimer) {
-      global._dmlReconnectTimer = setTimeout(() => {
-        global._dmlReconnectTimer = null;
-        startDml();
-      }, 10000);
-    }
-  }
-}if (global._dmlReconnectTimer === undefined) global._dmlReconnectTimer = null;
+if (global._dmlIsStarting === undefined) global._dmlIsStarting = false;
+if (global._dmlReconnectTimer === undefined) global._dmlReconnectTimer = null;
 if (global._dmlShuttingDown === undefined) global._dmlShuttingDown = false;
 
 async function startDml() {
@@ -897,9 +584,11 @@ async function startDml() {
         client.chatModify = async function (mod, jid) {
           const maxAttempts = 3;
           let lastErr = null;
-          for (let i = 0; i < maxAttempts; i++) {
-            try {
-              return await _origChatModify(mod, jid);              const msg = String(err?.message || err || '');
+          for (let i = 0; i < maxAttempts; i++) {            try {
+              return await _origChatModify(mod, jid);
+            } catch (err) {
+              lastErr = err;
+              const msg = String(err?.message || err || '');
               if (msg.includes('myAppStateKey') || msg.includes('app-state-sync-key') || err?.output?.statusCode === 404) {
                 if (i < maxAttempts - 1) {
                   try {
@@ -960,7 +649,7 @@ async function startDml() {
         const lastMessages = lastMsg?.key?.id && lastMsg?.messageTimestamp ? [{ key: { ...lastMsg.key }, messageTimestamp: lastMsg.messageTimestamp }] : [];
         if (typeof client.clearChat === 'function') return client.clearChat(jid, lastMessages);
         return client.chatModify({ clear: true, lastMessages }, jid);
-      };
+    };
     if (!client.updateCallPrivacy) {
       client.updateCallPrivacy = async (value) => {
         await client.query({ tag: 'iq', attrs: { xmlns: 'privacy', to: S_WHATSAPP_NET, type: 'set' }, content: [{ tag: 'privacy', attrs: {}, content: [{ tag: 'category', attrs: { name: 'calladd', value } }] }] });
@@ -1098,63 +787,7 @@ async function startDml() {
             continue;
           }
 
-          if (mek.message?.listResponseMessage) {
-            const selectedCmd = mek.message.listResponseMessage.singleSelectReply?.selectedRowId;
-            if (selectedCmd) {
-              const effectivePrefix = settings?.prefix || '.';
-              const command = selectedCmd.startsWith(effectivePrefix) ? selectedCmd.slice(effectivePrefix.length).toLowerCase() : selectedCmd.toLowerCase();
-              const effectiveSenderL = mek.key.fromMe ? (client.user?.id || sender) : sender;
-              const cleanSender = effectiveSenderL && effectiveSenderL.includes(':') && !effectiveSenderL.endsWith('@lid') ? effectiveSenderL.split(':')[0] + '@' + effectiveSenderL.split('@')[1] : effectiveSenderL;
-              const listM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
-              dml(client, listM, { type: "notify" }, store).catch(e => console.log('❌ [DML LIST]:', e.message));
-              setImmediate(() => {
-                  if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
-                  if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off') {
-                    try {
-                      if (presence === 'online') client.sendPresenceUpdate('available', remoteJid).catch(() => {});
-                      else if (presence === 'typing') client.sendPresenceUpdate('composing', remoteJid).catch(() => {});
-                      else if (presence === 'recording') client.sendPresenceUpdate('recording', remoteJid).catch(() => {});
-                    } catch {}
-                  }
-                });
-              continue;
-            }
-          }
-          const m = smsg(client, mek, store, remoteJid);
-          if (sender && sender.includes(':') && !sender.endsWith('@lid')) {
-            sender = sender.split(':')[0] + '@' + sender.split('@')[1];
-          }
-          m.sender = sender;
-          m.chat = remoteJid;
-          if (remoteJid && remoteJid.endsWith('@g.us') && !mek.key.fromMe) {
-            const _altJid = mek.key.participantAlt || mek.key.remoteJidAlt || '';
-            const _resolvedSender = (_altJid && !_altJid.endsWith('@lid')) ? _altJid : sender;
-            const _sPhone = _resolvedSender.split('@')[0].split(':')[0].replace(/\D/g, '');
-            if (_sPhone && !_sPhone.includes('@')) {
-              if (!global._dmlMsgCounts) global._dmlMsgCounts = {};
-              if (!global._dmlMsgCountsToday) global._dmlMsgCountsToday = {};
-              if (!global._dmlMsgCountsByGroup) global._dmlMsgCountsByGroup = {};
-              global._dmlMsgCounts[_sPhone] = (global._dmlMsgCounts[_sPhone] || 0) + 1;
-              global._dmlMsgCountsToday[_sPhone] = (global._dmlMsgCountsToday[_sPhone] || 0) + 1;
-              const _gKey = remoteJid + ':' + _sPhone;
-              global._dmlMsgCountsByGroup[_gKey] = (global._dmlMsgCountsByGroup[_gKey] || 0) + 1;
-              const _isSticker = !!(mek.message?.stickerMessage || mek.message?.ephemeralMessage?.message?.stickerMessage || mek.message?.viewOnceMessage?.message?.stickerMessage);
-              if (_isSticker) {
-                if (!global._dmlStickerCounts) global._dmlStickerCounts = {};
-                if (!global._dmlStickerCountsByGroup) global._dmlStickerCountsByGroup = {};
-                global._dmlStickerCounts[_sPhone] = (global._dmlStickerCounts[_sPhone] || 0) + 1;
-                global._dmlStickerCountsByGroup[_gKey] = (global._dmlStickerCountsByGroup[_gKey] || 0) + 1;
-              }
-              const _pn = mek.pushName || '';
-              if (_pn) {
-                if (!globalThis._dmlPushNames) globalThis._dmlPushNames = new Map();
-                globalThis._dmlPushNames.set(_sPhone, _pn);                if (globalThis._dmlPushNames.size > 4000) globalThis._dmlPushNames.delete(globalThis._dmlPushNames.keys().next().value);
-                if (globalThis.lidPhoneCache && mek.key.participant && mek.key.participant.endsWith('@lid')) {
-                  const _lidNum = mek.key.participant.split('@')[0].split(':')[0];
-                  if (_lidNum && !globalThis.lidPhoneCache.has(_lidNum)) {
-                    globalThis.lidPhoneCache.set(_lidNum, _sPhone);
-                  }
-                }
+          if (mek.message?.listResponseMessage) {                }
   }              try { recordAntighostActivity(remoteJid, _sPhone, _pn || ''); } catch {}
             }
           }
@@ -1336,9 +969,7 @@ async function startDml() {
 
         if (global._dmlBatchPoll) clearInterval(global._dmlBatchPoll);
         global._dmlBatchPoll = null;
-      }
-
-      if (connection === "close") {
+      }      if (connection === "close") {
         console.log('📡 [CONNECTION] close reason=', reason, lastDisconnect?.error?.message || '');
         if (global._dmlShuttingDown) return;
         global._dmlCurrentClient = null;
@@ -1397,7 +1028,89 @@ async function startDml() {
       const stream = await downloadContentFromMessage(message, messageType);
       let buffer = Buffer.from([]);
       for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
-      return buffer;    };
+      return buffer;
+    };
+
+    client.downloadAndSaveMediaMessage = async (message, filename, attachExtension = true) => {
+      let quoted = message.msg ? message.msg : message;
+      let mime = (message.msg || message).mimetype || '';
+      let messageType = message.mtype ? message.mtype.replace(/Message/gi, '') : mime.split('/')[0];
+      const validSaveTypes = ['image', 'video', 'audio', 'sticker', 'document', 'ptv'];
+      if (!validSaveTypes.includes(messageType)) {
+        if (mime.startsWith('application/') || mime.startsWith('text/')) messageType = 'document';
+        else if (mime.startsWith('image/')) messageType = 'image';
+        else if (mime.startsWith('video/')) messageType = 'video';
+        else if (mime.startsWith('audio/')) messageType = 'audio';
+        else messageType = 'document';
+      }
+      const stream = await downloadContentFromMessage(quoted, messageType);
+      let buffer = Buffer.from([]);
+      for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
+      const type = await FileType.fromBuffer(buffer);
+      const trueFileName = attachExtension ? `${filename}.${type?.ext || 'bin'}` : filename;
+      fs.writeFileSync(trueFileName, buffer);
+      return trueFileName;
+    };      if (connection === "close") {
+        console.log('📡 [CONNECTION] close reason=', reason, lastDisconnect?.error?.message || '');
+        if (global._dmlShuttingDown) return;
+        global._dmlCurrentClient = null;
+
+        if (reason === DisconnectReason.loggedOut || reason === 401) {
+          global._dmlShuttingDown = true;
+          if (global._dmlReconnectTimer) { clearTimeout(global._dmlReconnectTimer); global._dmlReconnectTimer = null; }
+          try { fs.rmSync(sessionName, { recursive: true, force: true }); } catch (e) {}
+          invalidateSettingsCache();
+          console.log(chalk.red('\n╭─❏ 「 SESSION LOGGED OUT 」'));
+          console.log(chalk.red('│ The WhatsApp session is no longer valid (401 / logged out).'));
+          console.log(chalk.yellow('│ Generate a fresh SESSION, set it, then start the bot again.'));
+          console.log(chalk.red('│ Stopping now to avoid an endless reconnect loop.'));
+          console.log(chalk.red('╰───────────────\n'));
+          setTimeout(() => process.exit(0), 1500);
+          return;
+        }
+
+        if (reason === DisconnectReason.connectionClosed || reason === DisconnectReason.connectionLost || reason === DisconnectReason.timedOut || reason === 408 || reason === 503 || reason === 500 || reason === 515) {
+          const delay = Math.min(baseReconnectDelay * Math.pow(1.5, reconnectAttempts), 30000);
+          reconnectAttempts++;
+          const wait = Math.max(delay, 5000);
+          console.log('🔄 [RECONNECT] scheduling in', wait, 'ms');
+          if (!global._dmlReconnectTimer) global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, wait);
+          return;
+        }
+
+        if (reconnectAttempts < maxReconnectAttempts) {
+          const delay = Math.min(baseReconnectDelay * Math.pow(2, reconnectAttempts), 60000);
+          reconnectAttempts++;
+          if (!global._dmlReconnectTimer) global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, delay);
+          return;
+        } else {
+          reconnectAttempts = 0;
+          if (!global._dmlReconnectTimer) global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, 30000);
+          return;
+        }
+      }
+
+      try { await connectionHandler(client, update, startDml); } catch (error) {}
+    });
+
+    client.sendText = (jid, text, quoted = "", options) => client.sendMessage(jid, { text, ...options }, { quoted });
+
+    client.downloadMediaMessage = async (message) => {
+      let mime = (message.msg || message).mimetype || '';
+      let messageType = message.mtype ? message.mtype.replace(/Message/gi, '') : mime.split('/')[0];
+      const validTypes = ['image', 'video', 'audio', 'sticker', 'document', 'ptv'];
+      if (!validTypes.includes(messageType)) {
+        if (mime.startsWith('application/') || mime.startsWith('text/')) messageType = 'document';
+        else if (mime.startsWith('image/')) messageType = 'image';
+        else if (mime.startsWith('video/')) messageType = 'video';
+        else if (mime.startsWith('audio/')) messageType = 'audio';
+        else messageType = 'document';
+      }
+      const stream = await downloadContentFromMessage(message, messageType);
+      let buffer = Buffer.from([]);
+      for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
+      return buffer;
+    };
 
     client.downloadAndSaveMediaMessage = async (message, filename, attachExtension = true) => {
       let quoted = message.msg ? message.msg : message;
