@@ -1,4 +1,3 @@
-
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -158,7 +157,11 @@ const EXTRA_ALIASES = {
   gpp: ['setgpp', 'setgrouppp', 'setgcprofile', 'gcprofile', 'changegpp', 'grouppp', 'gcpp', 'groupphoto', 'setgroupphoto', 'gcpic', 'setgcpic', 'grouppic', 'setgrouppic'],
   xreport: ['xrp', 'reportspam', 'interopspam'],
   updatebails: ['ub', 'updatebaileys', 'reinstall', 'npmi'],
-  gcname: ['changename', 'changegcname', 'groupname', 'editgcname', 'renamegc', 'setgcname', 'gcnm', 'renamegroup', 'gname']
+  gcname: ['changename', 'changegcname', 'groupname', 'editgcname', 'renamegc', 'setgcname', 'gcnm', 'renamegroup', 'gname'],
+
+  // MAKER AI PRO aliases
+  aiassistantpro: ['aipro', 'askpro', 'makerai'],
+  aipro: ['askpro', 'makerai']
 };
 
 export const commands = {};
@@ -210,7 +213,9 @@ export const commandsReady = (async () => {
             commands[commandName] = cmd;
             totalCommands++;
 
-            const allAliases = [...(EXTRA_ALIASES[commandName] || [])];
+            const allAliases = [
+              ...(EXTRA_ALIASES[commandName] || [])
+            ];
 
             for (const alias of allAliases) {
               if (!aliases[alias]) aliases[alias] = commandName;
@@ -237,4 +242,6 @@ export const commandsReady = (async () => {
   }
 
   await loadPlugins(pluginsPath);
+
+  console.log(`✅ MAKER BOT: ${totalCommands} commands loaded`);
 })();
