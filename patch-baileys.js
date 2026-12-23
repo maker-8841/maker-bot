@@ -1,57 +1,101 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
-{
-  "name": "maker-bot",
-  "version": "1.2.34",
-  "description": "A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.",
-  "main": "index.js",
-  "type": "module",
-  "scripts": {
-    "start": "node diagnose.mjs",
-    "prestart": "node patch-baileys.js"
-  },
-  "engines": {
-    "node": "22.x"
-  },
-  "dependencies": {
-    "@ffmpeg-installer/ffmpeg": "1.1.0",
-    "@hapi/boom": "^10.0.1",
-    "@vitalets/google-translate-api": "^9.2.0",
-    "@whiskeysockets/baileys": "github:DAUDY17/Dml-Baileys1.git",
-    "acrcloud": "^1.2.0",
-    "awesome-phonenumber": "^6.2.0",
-    "axios": "1.21.0",
-    "chalk": "^4.1.2",
-    "compile-run": "2.3.4",
-    "express": "^4.21.2",
-    "file-type": "^16.5.4",
-    "fluent-ffmpeg": "^2.1.3",
-    "form-data": "4.0.6",
-    "google-tts-api": "^2.0.2",
-    "human-readable": "^0.2.1",
-    "jimp": "1.6.1",
-    "jimp-legacy": "npm:jimp@0.16.3",
-    "jszip": "^3.10.1",
-    "luxon": "^3.6.0",
-    "javascript-obfuscator": "5.9.0",
-    "moment-timezone": "^0.5.48",
-    "node-fetch": "^2.7.0",
-    "node-webpmux": "^3.1.7",
-    "performance-now": "^2.1.0",
-    "pino": "^9.0.0",
-    "qrcode": "^1.5.4",
-    "sharp": "^0.34.0",
-    "wa-sticker-formatter": "^4.4.4",
-    "wikipedia": "^2.1.2",
-    "yt-search": "^2.10.4",
-    "pg": "^8.16.0",
-    "adm-zip": "^0.5.16",
-    "@napi-rs/canvas": "^0.1.70",
-    "https-proxy-agent": "^7.0.6",
-    "cheerio": "^1.0.0"
-  },
-  "optionalDependencies": {
-    "bufferutil": "^4.0.8",
-    "canvas": "^2.11.2",
-    "canvacord": "^5.4.10"
-  }
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+console.log('[MAKER-BOT] Starting Baileys patch...');
+
+const baileysPath = path.join(
+    __dirname,
+    'node_modules',
+    '@whiskeysockets',
+    'baileys',
+    'lib'
+);
+
+// Hakikisha Baileys ipo
+if (!fs.existsSync(baileysPath)) {
+    console.log('[MAKER-BOT] Baileys folder not found. Skipping patch.');
+    process.exit(0);
 }
+
+// ========================================
+// PATCH 1: EVENT BUFFER
+// ========================================
+
+const eventBufferPath = path.join(
+    baileysPath,
+    'Utils',
+    'event-buffer.js'
+);
+
+if (fs.existsSync(eventBufferPath)) {
+    try {
+        let eventBuffer = fs.readFileSync(eventBufferPath, 'utf8');
+
+        const oldFunction =
+            "const stringifyMessageKey = (key) => `${key.remoteJid},${key.id},${key.fromMe ? '1' : '0'}`;";
+
+        const newFunction =
+            "const stringifyMessageKey = (key) => key ? `${key.remoteJid},${key.id},${key.fromMe ? '1' : '0'}` : `null,${Date.now()}-${Math.random().toString(36).slice(2)},0`;";
+
+        if (eventBuffer.includes(oldFunction)) {
+            eventBuffer = eventBuffer.replace(
+                oldFunction,
+                newFunction
+            );
+
+            fs.writeFileSync(
+                eventBufferPath,
+                eventBuffer,
+                'utf8'
+            );
+
+            console.log('[MAKER-BOT] Event buffer patch applied.');
+        } else if (
+            eventBuffer.includes(
+                'const stringifyMessageKey = (key) => key ?'
+            )
+        ) {
+            console.log('[MAKER-BOT] Event buffer already patched.');
+        } else {
+            console.log('[MAKER-BOT] Event buffer pattern not found. Skipping.');
+        }
+    } catch (error) {
+        console.error(
+            '[MAKER-BOT] Event buffer patch error:',
+            error.stack || error
+        );
+        process.exitCode = 1;
+    }
+} else {
+    console.log('[MAKER-BOT] event-buffer.js not found. Skipping.');
+}
+
+// ========================================
+// PATCH 2: MESSAGES RECV
+// ========================================
+
+// Hatufuti declaration ya placeholderResendCache
+// bila kuthibitisha muundo wa Baileys iliyosakinishwa.
+
+const messagesRecvPath = path.join(
+    baileysPath,
+    'Socket',
+    'messages-recv.js'
+);
+
+if (fs.existsSync(messagesRecvPath)) {
+    console.log(
+        '[MAKER-BOT] messages-recv.js found. Original code preserved.'
+    );
+} else {
+    console.log(
+        '[MAKER-BOT] messages-recv.js not found. Skipping.'
+    );
+}
+
+console.log('[MAKER-BOT] Baileys patch process completed.');
