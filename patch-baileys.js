@@ -1,40 +1,57 @@
-import fs from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import path from 'path';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
-const baileysBase = path.join(__dirname, 'node_modules', '@whiskeysockets', 'baileys', 'lib', 'Socket');
-const baileysTypes = path.join(__dirname, 'node_modules', '@whiskeysockets', 'baileys', 'lib', 'Types');
-
-const eventBufferPath = path.join(__dirname, 'node_modules', '@whiskeysockets', 'baileys', 'lib', 'Utils', 'event-buffer.js');
-
-if (fs.existsSync(eventBufferPath)) {
-    let eventBuffer = fs.readFileSync(eventBufferPath, 'utf8');
-    if (!eventBuffer.includes('const stringifyMessageKey = (key) => key ?')) {
-        const oldFn = "const stringifyMessageKey = (key) => `${key.remoteJid},${key.id},${key.fromMe ? '1' : '0'}`;";
-        const newFn = "const stringifyMessageKey = (key) => key ? `${key.remoteJid},${key.id},${key.fromMe ? '1' : '0'}` : `null,${Date.now()}-${Math.random().toString(36).slice(2)},0`;";
-        if (eventBuffer.includes(oldFn)) {
-            eventBuffer = eventBuffer.replace(oldFn, newFn);
-            fs.writeFileSync(eventBufferPath, eventBuffer);
-        }
-    }
-}
-
-const messagesRecvPath = path.join(baileysBase, 'messages-recv.js');
-
-if (fs.existsSync(messagesRecvPath)) {
-    let messagesRecv = fs.readFileSync(messagesRecvPath, 'utf8');
-    if (!messagesRecv.includes('__PLACEHOLDER_RESEND_PATCH__')) {
-        const constDecl = `\n    const placeholderResendCache = config.placeholderResendCache ||\n        new NodeCache({\n            stdTTL: DEFAULT_CACHE_TTLS.MSG_RETRY,\n            useClones: false\n        });`;
-        const constDeclIndex = messagesRecv.indexOf(constDecl);
-        const hasConstDecl = constDeclIndex !== -1;
-        const allOccurrences = [...messagesRecv.matchAll(/placeholderResendCache/g)];
-        const appearsBeforeConst = hasConstDecl && allOccurrences.some(m => m.index < constDeclIndex);
-        if (hasConstDecl && appearsBeforeConst) {
-            messagesRecv = messagesRecv.replace(constDecl, '\n    /* __PLACEHOLDER_RESEND_PATCH__ */');
-            fs.writeFileSync(messagesRecvPath, messagesRecv);
-        }
-    }
+{
+  "name": "maker-bot",
+  "version": "1.2.34",
+  "description": "A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node diagnose.mjs",
+    "prestart": "node patch-baileys.js"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "@hapi/boom": "^10.0.1",
+    "@vitalets/google-translate-api": "^9.2.0",
+    "@whiskeysockets/baileys": "github:DAUDY17/Dml-Baileys1.git",
+    "acrcloud": "^1.2.0",
+    "awesome-phonenumber": "^6.2.0",
+    "axios": "1.21.0",
+    "chalk": "^4.1.2",
+    "compile-run": "2.3.4",
+    "express": "^4.21.2",
+    "file-type": "^16.5.4",
+    "fluent-ffmpeg": "^2.1.3",
+    "form-data": "4.0.6",
+    "google-tts-api": "^2.0.2",
+    "human-readable": "^0.2.1",
+    "jimp": "1.6.1",
+    "jimp-legacy": "npm:jimp@0.16.3",
+    "jszip": "^3.10.1",
+    "luxon": "^3.6.0",
+    "javascript-obfuscator": "5.9.0",
+    "moment-timezone": "^0.5.48",
+    "node-fetch": "^2.7.0",
+    "node-webpmux": "^3.1.7",
+    "performance-now": "^2.1.0",
+    "pino": "^9.0.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.0",
+    "wa-sticker-formatter": "^4.4.4",
+    "wikipedia": "^2.1.2",
+    "yt-search": "^2.10.4",
+    "pg": "^8.16.0",
+    "adm-zip": "^0.5.16",
+    "@napi-rs/canvas": "^0.1.70",
+    "https-proxy-agent": "^7.0.6",
+    "cheerio": "^1.0.0"
+  },
+  "optionalDependencies": {
+    "bufferutil": "^4.0.8",
+    "canvas": "^2.11.2",
+    "canvacord": "^5.4.10"
+  }
 }
