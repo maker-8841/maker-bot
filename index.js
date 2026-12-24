@@ -213,74 +213,72 @@ globalThis.readLidReverse = (lidNum) => {
     return r || null;
 };
 globalThis.cacheLidPhone = cacheLidPhone;
-
 async function resolvePhoneFromLidAsync(jid) {
-    if (!jid) return null;        }
-      } catch {}
-    }
-  }
+  if (!jid || typeof jid !== 'string') return null;
+  const lidNum = jid.split('@')[0].split(':')[0].replace(/\D/g, '');
+  if (!lidNum) return null;
 
+  const cached = lidPhoneCache.get(lidNum);
+  if (cached) return `${cached}@s.whatsapp.net`;
+
+  // Baileys stores LID reverse mappings alongside the active auth state.
   try {
-    const revFile = path.join(sessionName, `lid-mapping-${lidNum}_reverse.json`);
-    if (fs.existsSync(revFile)) {
-      const jid = JSON.parse(fs.readFileSync(revFile, 'utf8'));
-      const n = String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
-      if (n.length >= 7 && n !== lidNum) {
-        cacheLidPhone(lidNum, n);
-        return n + '@s.whatsapp.net';
+    const dirs = [sessionName, path.join(process.cwd(), 'Session')];
+    for (const dir of new Set(dirs)) {
+      const reverseFile = path.join(dir, `lid-mapping-${lidNum}_reverse.json`);
+      if (!fs.existsSync(reverseFile)) continue;
+      const value = JSON.parse(fs.readFileSync(reverseFile, 'utf8'));
+      const number = String(value).split('@')[0].split(':')[0].replace(/\D/g, '');
+      if (number.length >= 7 && number.length <= 15 && number !== lidNum) {
+        cacheLidPhone(lidNum, number);
+        return `${number}@s.whatsapp.net`;
       }
     }
-  } catch {}
+  } catch (error) {
+    console.log('[LID] Reverse mapping read failed:', error?.message || error);
+  }
 
+  const sock = global._dmlCurrentClient || currentSock;
   try {
-    const cachedMetas = global._dmlGroupMetaCache
-      ? [...global._dmlGroupMetaCache.values()].map(entry => entry.data)
+    let groups = global._dmlGroupMetaCache
+      ? [...global._dmlGroupMetaCache.values()].map(entry => entry?.data).filter(Boolean)
       : [];
-    const groups = cachedMetas.length
-      ? cachedMetas
-      : Object.values(await sock.groupFetchAllParticipating());
+    if (!groups.length && sock?.groupFetchAllParticipating) {
+      groups = Object.values(await sock.groupFetchAllParticipating());
+    }
 
-    for (const meta of groups || []) {
-      for (const participant of meta.participants || []) {
-        const participantLid = (participant.lid || participant.id || '')
+    for (const meta of groups) {
+      for (const participant of meta?.participants || []) {
+        const participantLid = String(participant.lid || participant.id || '')
           .split('@')[0].split(':')[0].replace(/\D/g, '');
         if (participantLid !== lidNum) continue;
-
-        const phone = String(
-          participant.phoneNumber || participant.phone_number || participant.pn || ''
-        ).replace(/\D/g, '');
-        if (phone.length >= 7 && phone !== lidNum) {
-          cacheLidPhone(lidNum, phone);
-          return phone + '@s.whatsapp.net';
-        }
-
-        const participantJid = participant.id || participant.jid || '';
-        if (participantJid && !participantJid.endsWith('@lid')) {
-          const n = participantJid.split('@')[0].split(':')[0].replace(/\D/g, '');
-          if (n.length >= 7 && n !== lidNum) {
-            cacheLidPhone(lidNum, n);
-            return n + '@s.whatsapp.net';
-          }
+        const candidate = String(participant.phoneNumber || participant.phone_number || participant.pn || participant.jid || '')
+          .split('@')[0].split(':')[0].replace(/\D/g, '');
+        if (candidate.length >= 7 && candidate.length <= 15 && candidate !== lidNum) {
+          cacheLidPhone(lidNum, candidate);
+          return `${candidate}@s.whatsapp.net`;
         }
       }
     }
   } catch (error) {
-    console.log(`[LID] Group scan error: ${error?.message || error}`);
+    console.log('[LID] Group scan error:', error?.message || error);
   }
-
-  try {
-    const phone = await resolvePhoneFromLidAsync(rawLidJid);
-    if (phone) {
-      const n = String(phone).replace(/\D/g, '');
-      if (n.length >= 7 && n !== lidNum) {
-        cacheLidPhone(lidNum, n);
-        return n + '@s.whatsapp.net';
-      }
-    }
-  } catch {}
-
-  return rawLidJid;
+  return null;
 }
+
+function resolveLidToJid(jid) {
+  if (!jid || typeof jid !== 'string' || !jid.endsWith('@lid')) return jid;
+  const number = resolvePhoneFromLid(jid);
+  return number ? `${number}@s.whatsapp.net` : jid;
+}
+
+async function resolveLidForStatus(sock, jid) {
+  if (!jid || !jid.endsWith('@lid')) return jid;
+  const cached = resolveLidToJid(jid);
+  if (cached !== jid) return cached;
+  return (await resolvePhoneFromLidAsync(jid)) || jid;
+}
+
 async function handleAutoViewStatus(sock, m) {
   if (!sock?.sessionConfig?.autoViewStatus) {
     return;
@@ -428,45 +426,26 @@ async function startDml() {
         global._dmlShuttingDown = false;
       }
     }
-
-        // Load settings safely; retry if the database/cache is not ready yet.
+        // Retry settings loading: database/cache may still be initializing after deploy.
     let settingss = null;
-
     for (let attempt = 1; attempt <= 5; attempt++) {
       try {
         settingss = await getCachedSettings();
-
-        if (settingss && typeof settingss === 'object') {
-          break;
-        }
-
-        console.log(`[SETTINGS] Settings not ready. Attempt ${attempt}/5`);
-      } catch (error) {
-        console.log(
-          `[SETTINGS] Load failed on attempt ${attempt}/5:`,
-          error?.message || error
-        );
+        if (settingss && typeof settingss === 'object') break;
+      } catch (settingsError) {
+        console.error(`[SETTINGS] Attempt ${attempt}/5 failed:`, settingsError?.message || settingsError);
       }
-
-      if (attempt < 5) {
-        await new Promise(resolve => setTimeout(resolve, 3000));
-      }
+      if (attempt < 5) await new Promise(resolve => setTimeout(resolve, 3000));
     }
-
     if (!settingss || typeof settingss !== 'object') {
-      console.error(
-        '❌ [STARTUP] Settings could not be loaded after 5 attempts.'
-      );
-
+      console.error('❌ [STARTUP] Settings unavailable after 5 attempts; retrying startup in 10 seconds.');
       global._dmlIsStarting = false;
-
       if (!global._dmlReconnectTimer) {
         global._dmlReconnectTimer = setTimeout(() => {
           global._dmlReconnectTimer = null;
           startDml();
         }, 10000);
       }
-
       return;
     }
 
@@ -591,16 +570,12 @@ async function startDml() {
       }
     });
 
-    if (!fs.existsSync(path.join(sessionName, 'creds.json'))) {
-      console.log('📱 No session found, requesting pairing code...');
-      setTimeout(async () => {
-        try {
-          const code = await client.requestPairingCode(DEV_NUMBER);
-          console.log('🔐 PAIRING CODE:', code);
-        } catch (err) {
-          console.log('❌ Pairing code error:', err.message);
-        }
-      }, 3000);
+    // Protect the existing WhatsApp login: never request a new pairing code automatically.
+    if (state?.creds?.registered === true) {
+      console.log('✅ [SESSION] Registered SQLite WhatsApp session loaded.');
+    } else {
+      console.error('⚠️ [SESSION] SQLite credentials are not marked registered.');
+      console.error('⚠️ [SESSION] Automatic pairing is disabled to protect the existing account.');
     }
 
     if (client?.ev && typeof client.ev.buffer === 'function') {
@@ -666,7 +641,7 @@ async function startDml() {
         const pinType = type === undefined ? 1 : type;
         const durations = { 1: '604800', 2: '86400', 3: '2592000' };
         const isPinning = pinType !== 0;
-        const duration = durations[pinType] || '604800';
+                const duration = durations[pinType] || '604800';
         const tag = isPinning ? 'add' : 'remove';
         const msgId = (typeof messageKey === 'string') ? messageKey : (messageKey.id || '');
         const itemAttrs = { id: msgId };
@@ -728,7 +703,7 @@ async function startDml() {
         if (!callId || !callerJid) return;
         if (callerJid.endsWith('@g.us')) return;
         callerJid = resolveLidToJid(callerJid);
-        const callerNumber = normalizeNumber(callerJid);
+        const callerNumber = String(callerJid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
         if (processedCalls.has(callId)) return;
         processedCalls.add(callId);
         const fakeQuoted = { key: { participant: '0@s.whatsapp.net', remoteJid: '0@s.whatsapp.net', id: callId }, message: { conversation: "Verified" }, contextInfo: { mentionedJid: [callerJid], forwardingScore: 999, isForwarded: true } };
@@ -756,103 +731,111 @@ async function startDml() {
       };
     }
     client.ev.on("messages.upsert", async ({ messages, type }) => {
-          global._dmlLastActivity = Date.now();
-          if (!messages || !messages.length) return;
-          for (const mek of messages) {
-        try {
-          if (!mek || !mek.key) continue;
+      if (!Array.isArray(messages) || messages.length === 0) return;
+      global._dmlLastActivity = Date.now();
 
-          if (!mek.message && mek.key.remoteJid !== 'status@broadcast' && !mek.key.remoteJid?.endsWith('@newsletter')) {
-            const _gjid = mek.key.remoteJidAlt || mek.key.remoteJid || '';
-            if (_gjid.endsWith('@g.us') && !mek.key.fromMe) {
-                const _pjid = mek.key.participantAlt || mek.key.participant || '';
-                if (_pjid) {
-                    antibot(client, { chat: _gjid, id: mek.key.id || '', key: mek.key, sender: _pjid, body: '', text: '' }).catch(() => {});
-                }
+      for (const mek of messages) {
+        try {
+          if (!mek?.key) continue;
+          const rawRemoteJid = mek.key.remoteJid || '';
+          const remoteJid = mek.key.remoteJidAlt || rawRemoteJid;
+
+          // Empty group protocol notifications still feed anti-bot detection.
+          if (!mek.message && rawRemoteJid !== 'status@broadcast' && !rawRemoteJid.endsWith('@newsletter')) {
+            if (remoteJid.endsWith('@g.us') && !mek.key.fromMe) {
+              const sender = mek.key.participantAlt || mek.key.participant || '';
+              if (sender) {
+                Promise.resolve(antibot(client, {
+                  chat: remoteJid, id: mek.key.id || '', key: mek.key,
+                  sender, body: '', text: ''
+                })).catch(() => {});
+              }
             }
             continue;
           }
 
-          if ((mek.key.remoteJid === 'status@broadcast' || mek.key.remoteJidAlt === 'status@broadcast') && !mek.key.fromMe) {
+          // Status updates are handled separately and never passed to command parsing.
+          if ((rawRemoteJid === 'status@broadcast' || mek.key.remoteJidAlt === 'status@broadcast') && !mek.key.fromMe) {
             if (!global._statusSeen) global._statusSeen = new Set();
             const statusId = mek.key.id || '';
             if (statusId && global._statusSeen.has(statusId)) continue;
             if (statusId) {
               global._statusSeen.add(statusId);
-              if (global._statusSeen.size > 300) {
-                global._statusSeen.delete(global._statusSeen.values().next().value);
-              }
+              if (global._statusSeen.size > 300) global._statusSeen.delete(global._statusSeen.values().next().value);
             }
 
             (async () => {
               const statusSettings = getCachedSettingsSync() || {};
-              const autoView = statusSettings.autoview === true || statusSettings.autoview === 'true' || statusSettings.autoview === 1;
-              const autoLike = statusSettings.autolike === true || statusSettings.autolike === 'true' || statusSettings.autolike === 1;
+              const autoView = [true, 'true', 1].includes(statusSettings.autoview);
+              const autoLike = [true, 'true', 1].includes(statusSettings.autolike);
               if (!autoView && !autoLike) return;
-
               const rawPoster = mek.key.participantAlt || mek.key.participant || '';
-              let posterJid = rawPoster;
-              if (rawPoster.endsWith('@lid')) {
-                posterJid = await resolveLidForStatus(client, rawPoster).catch(() => rawPoster);
-              }
-
-              const statusKey = posterJid
-                ? { ...mek.key, participant: posterJid }
-                : mek.key;
-
-              if (autoView) {
-                try { await client.readMessages([statusKey]); } catch {}
-              }
-
+              const posterJid = rawPoster.endsWith('@lid')
+                ? await resolveLidForStatus(client, rawPoster).catch(() => rawPoster)
+                : rawPoster;
+              const statusKey = posterJid ? { ...mek.key, participant: posterJid } : mek.key;
+              if (autoView) { try { await client.readMessages([statusKey]); } catch {} }
               if (autoLike) {
                 try {
                   const emoji = CHANNEL_EMOJIS[Math.floor(Math.random() * CHANNEL_EMOJIS.length)];
-                  await client.sendMessage('status@broadcast', {
-                    react: { text: emoji, key: statusKey }
-                  });
+                  await client.sendMessage('status@broadcast', { react: { text: emoji, key: statusKey } });
                 } catch (error) {
                   console.log('[STATUS REACTION] Failed:', error?.message || error);
                 }
               }
-            })().catch(error => {
-              console.log('[STATUS HANDLER] Failed:', error?.message || error);
-            });
-
+            })().catch(error => console.log('[STATUS HANDLER] Failed:', error?.message || error));
             continue;
           }
 
-          if (mek.message?.listResponseMessage) {                }
-  }              try { recordAntighostActivity(remoteJid, _sPhone, _pn || ''); } catch {}
+          const m = smsg(client, mek, store);
+          const settings = await getCachedSettings().catch(() => ({})) || {};
+          const presence = settings.presence || 'off';
+          const senderJid = mek.key.participantAlt || mek.key.participant || remoteJid;
+          const senderPhone = String(resolveLidToJid(senderJid) || senderJid).split('@')[0].split(':')[0].replace(/\D/g, '');
+          const remotePhone = String(remoteJid).split('@')[0].split(':')[0].replace(/\D/g, '');
+
+          try { recordAntighostActivity(remoteJid, senderPhone, remotePhone); } catch {}
+
+          try {
+            const pollContent = mek.message?.pollCreationMessageV3 || mek.message?.pollCreationMessage;
+            if (pollContent) {
+              const secret = mek.message?.messageContextInfo?.messageSecret || mek.message?.messageContextInfo?.messageSecret || null;
+              const creator = mek.key.participant || mek.key.remoteJid || remoteJid;
+              const opts = (pollContent.options || []).map(option => option.optionName).filter(Boolean);
+              if (secret) rememberPoll(remoteJid, mek.key.id, secret, creator, {
+                participantAlt: mek.key.participantAlt || '', remoteJidAlt: mek.key.remoteJidAlt || '',
+                addressingMode: mek.key.addressingMode || '', options: opts
+              });
             }
+          } catch (error) {
+            console.log('[POLL] Store failed:', error?.message || error);
           }
+
           try {
-            const _pollContent = mek.message?.pollCreationMessageV3 || mek.message?.pollCreationMessage;
-            if (_pollContent) {
-              const _sec = mek.message?.messageContextInfo?.messageSecret || mek.messageContextInfo?.messageSecret || m.message?.messageContextInfo?.messageSecret || m.messageContextInfo?.messageSecret || null;
-              const _creator = mek.key.participant || mek.key.remoteJid || remoteJid;
-              const _key = mek.key || {};
-              const _opts = (_pollContent.options || []).map(o => o.optionName).filter(Boolean);
-              if (_sec) rememberPoll(remoteJid, mek.key.id, _sec, _creator, { participantAlt: _key.participantAlt || '', remoteJidAlt: _key.remoteJidAlt || '', addressingMode: _key.addressingMode || '', options: _opts });
-            }
+            const preview = String(m?.text || m?.body || '').trim().slice(0, 50);
+            if (preview) console.log('📩 [MSG]', remoteJid.slice(0, 28), preview);
           } catch {}
-          try {
-            const _preview = (m?.text || m?.body || '').toString().trim().slice(0, 50);
-            if (_preview) console.log('📩 [MSG]', (remoteJid || '').slice(0, 28), _preview);
-          } catch {}
-          dml(client, m, { type: "notify" }, store).catch(e => console.log('❌ [DML ASYNC]:', e?.message || e));
+
+          Promise.resolve(dml(client, m, { type: type || 'notify' }, store))
+            .catch(error => console.log('❌ [DML ASYNC]:', error?.message || error));
+
           setImmediate(() => {
-              if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
-              if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off') {
-                try {
-                  if (presence === 'online') client.sendPresenceUpdate('available', remoteJid).catch(() => {});
-                  else if (presence === 'typing') client.sendPresenceUpdate('composing', remoteJid).catch(() => {});
-                  else if (presence === 'recording') client.sendPresenceUpdate('recording', remoteJid).catch(() => {});
-                } catch {}
-              }
-            });
-        } catch (syncErr) { console.log('❌ [UPSERT SYNC]:', syncErr?.message || String(syncErr)); }
-          }
-      });
+            if ([true, 'true', 1].includes(settings.autoread)) {
+              client.readMessages([mek.key]).catch(() => {});
+            }
+            if (remoteJid.endsWith('@s.whatsapp.net') && presence !== 'off') {
+              try {
+                if (presence === 'online') client.sendPresenceUpdate('available', remoteJid).catch(() => {});
+                else if (presence === 'typing') client.sendPresenceUpdate('composing', remoteJid).catch(() => {});
+                else if (presence === 'recording') client.sendPresenceUpdate('recording', remoteJid).catch(() => {});
+              } catch {}
+            }
+          });
+        } catch (syncErr) {
+          console.log('❌ [UPSERT SYNC]:', syncErr?.stack || syncErr?.message || String(syncErr));
+        }
+      }
+    });
 
     client.ev.on("messages.update", (updates) => {
       Promise.all(updates.map(async (update) => {
@@ -873,8 +856,7 @@ async function startDml() {
         return (decode.user && decode.server && decode.user + "@" + decode.server) || jid;
       } else return jid;
     };
-
-    client.getName = (jid, withoutContact = false) => {
+        client.getName = (jid, withoutContact = false) => {
       const id = client.decodeJid(jid);
       withoutContact = client.withoutContact || withoutContact;
       let v;
@@ -997,7 +979,9 @@ async function startDml() {
             }
             const { getSudoUsers } = await import('./database/config.js');
             const sudoList = await getSudoUsers().catch(() => []);
-            autoScanGroupsForSudo(client, [...new Set([...sudoList, DEV_NUMBER, ...ADMIN_NUMBERS])], groups).catch(() => {});
+            if (typeof autoScanGroupsForSudo === 'function') {
+              Promise.resolve(autoScanGroupsForSudo(client, [...new Set([...sudoList, DEV_NUMBER, ...ADMIN_NUMBERS])], groups)).catch(() => {});
+            }
           } catch {}
         }, 4000);
 
@@ -1011,8 +995,8 @@ async function startDml() {
         if (reason === DisconnectReason.loggedOut || reason === 401) {
           global._dmlShuttingDown = true;
           if (global._dmlReconnectTimer) { clearTimeout(global._dmlReconnectTimer); global._dmlReconnectTimer = null; }
-          try { fs.rmSync(sessionName, { recursive: true, force: true }); } catch (e) {}
-          invalidateSettingsCache();
+          // Preserve the existing auth directory. Never erase a user's session automatically.
+          invalidateSettings();
           console.log(chalk.red('\n╭─❏ 「 SESSION LOGGED OUT 」'));
           console.log(chalk.red('│ The WhatsApp session is no longer valid (401 / logged out).'));
           console.log(chalk.yellow('│ Generate a fresh SESSION, set it, then start the bot again.'));
@@ -1084,90 +1068,8 @@ async function startDml() {
       const trueFileName = attachExtension ? `${filename}.${type?.ext || 'bin'}` : filename;
       fs.writeFileSync(trueFileName, buffer);
       return trueFileName;
-    };      if (connection === "close") {
-        console.log('📡 [CONNECTION] close reason=', reason, lastDisconnect?.error?.message || '');
-        if (global._dmlShuttingDown) return;
-        global._dmlCurrentClient = null;
-
-        if (reason === DisconnectReason.loggedOut || reason === 401) {
-          global._dmlShuttingDown = true;
-          if (global._dmlReconnectTimer) { clearTimeout(global._dmlReconnectTimer); global._dmlReconnectTimer = null; }
-          try { fs.rmSync(sessionName, { recursive: true, force: true }); } catch (e) {}
-          invalidateSettingsCache();
-          console.log(chalk.red('\n╭─❏ 「 SESSION LOGGED OUT 」'));
-          console.log(chalk.red('│ The WhatsApp session is no longer valid (401 / logged out).'));
-          console.log(chalk.yellow('│ Generate a fresh SESSION, set it, then start the bot again.'));
-          console.log(chalk.red('│ Stopping now to avoid an endless reconnect loop.'));
-          console.log(chalk.red('╰───────────────\n'));
-          setTimeout(() => process.exit(0), 1500);
-          return;
-        }
-
-        if (reason === DisconnectReason.connectionClosed || reason === DisconnectReason.connectionLost || reason === DisconnectReason.timedOut || reason === 408 || reason === 503 || reason === 500 || reason === 515) {
-          const delay = Math.min(baseReconnectDelay * Math.pow(1.5, reconnectAttempts), 30000);
-          reconnectAttempts++;
-          const wait = Math.max(delay, 5000);
-          console.log('🔄 [RECONNECT] scheduling in', wait, 'ms');
-          if (!global._dmlReconnectTimer) global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, wait);
-          return;
-        }
-
-        if (reconnectAttempts < maxReconnectAttempts) {
-          const delay = Math.min(baseReconnectDelay * Math.pow(2, reconnectAttempts), 60000);
-          reconnectAttempts++;
-          if (!global._dmlReconnectTimer) global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, delay);
-          return;
-        } else {
-          reconnectAttempts = 0;
-          if (!global._dmlReconnectTimer) global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, 30000);
-          return;
-        }
-      }
-
-      try { await connectionHandler(client, update, startDml); } catch (error) {}
-    });
-
-    client.sendText = (jid, text, quoted = "", options) => client.sendMessage(jid, { text, ...options }, { quoted });
-
-    client.downloadMediaMessage = async (message) => {
-      let mime = (message.msg || message).mimetype || '';
-      let messageType = message.mtype ? message.mtype.replace(/Message/gi, '') : mime.split('/')[0];
-      const validTypes = ['image', 'video', 'audio', 'sticker', 'document', 'ptv'];
-      if (!validTypes.includes(messageType)) {
-        if (mime.startsWith('application/') || mime.startsWith('text/')) messageType = 'document';
-        else if (mime.startsWith('image/')) messageType = 'image';
-        else if (mime.startsWith('video/')) messageType = 'video';
-        else if (mime.startsWith('audio/')) messageType = 'audio';
-        else messageType = 'document';
-      }
-      const stream = await downloadContentFromMessage(message, messageType);
-      let buffer = Buffer.from([]);
-      for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
-      return buffer;
     };
-
-    client.downloadAndSaveMediaMessage = async (message, filename, attachExtension = true) => {
-      let quoted = message.msg ? message.msg : message;
-      let mime = (message.msg || message).mimetype || '';
-      let messageType = message.mtype ? message.mtype.replace(/Message/gi, '') : mime.split('/')[0];
-      const validSaveTypes = ['image', 'video', 'audio', 'sticker', 'document', 'ptv'];
-      if (!validSaveTypes.includes(messageType)) {
-        if (mime.startsWith('application/') || mime.startsWith('text/')) messageType = 'document';
-        else if (mime.startsWith('image/')) messageType = 'image';
-        else if (mime.startsWith('video/')) messageType = 'video';
-        else if (mime.startsWith('audio/')) messageType = 'audio';
-        else messageType = 'document';
-      }
-      const stream = await downloadContentFromMessage(quoted, messageType);
-      let buffer = Buffer.from([]);
-      for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
-      let type = await FileType.fromBuffer(buffer);
-      const trueFileName = attachExtension && type?.ext ? (filename + '.' + type.ext) : filename;
-      fs.writeFileSync(trueFileName, buffer);
-      return trueFileName;
-    };
-
-    global._dmlIsStarting = false;
+        global._dmlIsStarting = false;
   } catch (error) {
     console.log('❌ [START TOXIC ERROR]:', error);
     global._dmlCurrentClient = null;
@@ -1180,7 +1082,8 @@ function cleanupSessionFiles() {
     try {
         if (!fs.existsSync(sessionName)) return;
         const files = fs.readdirSync(sessionName);
-        const keepFiles = ['creds.json', 'auth.db', 'app-state-sync-version-', 'pre-key-', 'session-', 'sender-key-', 'app-state-sync-key-', 'lid-mapping-'];
+        // Keep SQLite sidecar/journal files too; deleting them can corrupt auth.db.
+        const keepFiles = ['creds.json', 'auth.db', 'auth.db-wal', 'auth.db-shm', 'auth.db-journal', 'app-state-sync-version-', 'pre-key-', 'session-', 'sender-key-', 'app-state-sync-key-', 'lid-mapping-'];
         files.forEach(file => {
             const filePath = path.join(sessionName, file);
             try {
