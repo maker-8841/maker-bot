@@ -429,10 +429,44 @@ async function startDml() {
       }
     }
 
-    let settingss = await getCachedSettings();
-    if (!settingss) {
-      console.log('❌ Maker Bot FAILED TO CONNECT - Settings not found');
+        // Load settings safely; retry if the database/cache is not ready yet.
+    let settingss = null;
+
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      try {
+        settingss = await getCachedSettings();
+
+        if (settingss && typeof settingss === 'object') {
+          break;
+        }
+
+        console.log(`[SETTINGS] Settings not ready. Attempt ${attempt}/5`);
+      } catch (error) {
+        console.log(
+          `[SETTINGS] Load failed on attempt ${attempt}/5:`,
+          error?.message || error
+        );
+      }
+
+      if (attempt < 5) {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+    }
+
+    if (!settingss || typeof settingss !== 'object') {
+      console.error(
+        '❌ [STARTUP] Settings could not be loaded after 5 attempts.'
+      );
+
       global._dmlIsStarting = false;
+
+      if (!global._dmlReconnectTimer) {
+        global._dmlReconnectTimer = setTimeout(() => {
+          global._dmlReconnectTimer = null;
+          startDml();
+        }, 10000);
+      }
+
       return;
     }
 
