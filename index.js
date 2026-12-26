@@ -754,15 +754,112 @@ async function startDml() {
             continue;
           }
 
-          // Status updates are handled separately and never passed to command parsing.
-          if ((rawRemoteJid === 'status@broadcast' || mek.key.remoteJidAlt === 'status@broadcast') && !mek.key.fromMe) {
-            if (!global._statusSeen) global._statusSeen = new Set();
-            const statusId = mek.key.id || '';
-            if (statusId && global._statusSeen.has(statusId)) continue;
-            if (statusId) {
-              global._statusSeen.add(statusId);
-              if (global._statusSeen.size > 300) global._statusSeen.delete(global._statusSeen.values().next().value);
+          /// Status updates are handled separately and never passed to command parsing.
+if (
+  rawRemoteJid === 'status@broadcast' ||
+  mek.key.remoteJidAlt === 'status@broadcast'
+) {
+  if (!global._statusSeen) global._statusSeen = new Set();
+
+  const statusId = mek.key.id || '';
+
+  if (statusId && global._statusSeen.has(statusId)) continue;
+
+  if (statusId) {
+    global._statusSeen.add(statusId);
+
+    if (global._statusSeen.size > 300) {
+      global._statusSeen.delete(
+        global._statusSeen.values().next().value
+      );
+    }
+  }
+
+  (async () => {
+    // Read settings through the async cache loader.
+    const statusSettings = await getCachedSettings().catch(() => ({}));
+
+    const autoView = [true, 'true', 1].includes(statusSettings.autoview);
+    const autoLike = [true, 'true', 1].includes(statusSettings.autolike);
+
+    if (!autoView && !autoLike) return;
+
+    const rawPoster =
+      mek.key.participantAlt ||
+      mek.key.participant ||
+      '';
+
+    let posterJid = rawPoster;
+
+    if (rawPoster.endsWith('@lid')) {
+      posterJid = await resolveLidForStatus(client, rawPoster)
+        .catch(() => rawPoster);
+    }
+
+    const statusKey = {
+      ...mek.key,
+      remoteJid: 'status@broadcast',
+      participant: posterJid || rawPoster
+    };
+
+    // Auto view status
+    if (autoView) {
+      try {
+        await client.readMessages([statusKey]);
+      } catch (error) {
+        console.log(
+          '[STATUS VIEW] Failed:',
+          error?.message || error
+        );
+      }
+    }
+
+    // Auto like status
+    if (autoLike) {
+      try {
+        const configuredEmoji = statusSettings.autolikeemoji;
+
+        const emojis = [
+          '❤️', '🔥', '😂', '😍', '👏',
+          '🥰', '💯', '😭', '🤣', '🙏',
+          '👌', '💪', '🤩', '😎', '🥳',
+          '✨', '💀', '🤯', '😤', '👀'
+        ];
+
+        const emoji =
+          !configuredEmoji || configuredEmoji === 'random'
+            ? emojis[Math.floor(Math.random() * emojis.length)]
+            : configuredEmoji;
+
+        await client.sendMessage(
+          'status@broadcast',
+          {
+            react: {
+              text: emoji,
+              key: statusKey
             }
+          }
+        );
+
+        console.log(
+          `[STATUS REACTION] Success: ${emoji} -> ${statusId}`
+        );
+      } catch (error) {
+        console.log(
+          '[STATUS REACTION] Failed:',
+          error?.message || error
+        );
+      }
+    }
+  })().catch(error => {
+    console.log(
+      '[STATUS HANDLER] Failed:',
+      error?.message || error
+    );
+  });
+
+  continue;
+}
 
             (async () => {
               const statusSettings = getCachedSettingsSync() || {};
