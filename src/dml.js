@@ -65,7 +65,7 @@ cleanupOldMessages();
 
 let _dmlPict = Buffer.alloc(0);
 try {
-    _dmlPict = fs.readFileSync(path.resolve(__dirname, '../dml.jpg'));
+    _dmlPict = fs.readFileSync(path.resolve(__dirname, '../maker-bot.jpg'));
 } catch (e) {
     _dmlPict = Buffer.alloc(0);
 }
@@ -171,14 +171,7 @@ function resolveLidToPhoneNumber(lidJid) {
                         return n + '@s.whatsapp.net';
                     }
                 }
-                try {
-                    for (const f of fs.readdirSync(sessionDir)) {
-                        if (!f.startsWith('lid-mapping-') || !f.endsWith('.json') || f.includes('_reverse')) continue;
-                        const pnCandidate = f.replace('lid-mapping-', '').replace('.json', '');
-                        if (!/^\d{7,15}$/.test(pnCandidate)) continue;
-                        try {
-                            const val = JSON.parse(fs.readFileSync(path.join(sessionDir, f), 'utf-8'));
-                            const lidVal = String(val).split('@')[0].split(':')[0].replace(/\D/g, '');
+                                            const lidVal = String(val).split('@')[0].split(':')[0].replace(/\D/g, '');
                             if (lidVal === lidNumber) {
                                 lidMappingCache.set(lidNumber, pnCandidate);
                                 if (globalThis.lidPhoneCache) globalThis.lidPhoneCache.set(lidNumber, pnCandidate);
@@ -358,7 +351,7 @@ function describeInteractive(msg) {
         if (im.body?.text) parts.push(im.body.text);
         if (im.header?.title) parts.push(im.header.title);
         if (im.header?.subtitle) parts.push(im.header.subtitle);
-        if (im.footer?.text) parts.push(im.footer.text);
+                if (im.footer?.text) parts.push(im.footer.text);
         const flow = im.nativeFlowMessage;
         if (flow?.buttons) {
             for (const b of flow.buttons) {
@@ -525,20 +518,7 @@ export default async (client, m, chatUpdate, store) => {
         await handlePollVoteTap(client, m, resolveLidToPhoneNumber).catch(e => console.log('❌ [POLLVOTE]:', e?.message || e));
         return;
     }
-
-        if (m.key?.fromMe || m.fromMe) {
-        const _allPfx = ['.','!','#','/','$','?','+','-','*','\~','@','%','&','^','=','|'];
-        const _deepText = (msg) => {
-            if (!msg || typeof msg !== 'object') return '';
-            if (typeof msg.conversation === 'string') return msg.conversation;
-            if (typeof msg.extendedTextMessage?.text === 'string') return msg.extendedTextMessage.text;
-            if (typeof msg.imageMessage?.caption === 'string') return msg.imageMessage.caption;
-            if (typeof msg.videoMessage?.caption === 'string') return msg.videoMessage.caption;
-            if (msg.deviceSentMessage?.message) return _deepText(msg.deviceSentMessage.message);
-            if (msg.ephemeralMessage?.message) return _deepText(msg.ephemeralMessage.message);
-            if (msg.viewOnceMessage?.message) return _deepText(msg.viewOnceMessage.message);
-            if (msg.viewOnceMessageV2?.message) return _deepText(msg.viewOnceMessageV2.message);
-            if (msg.viewOnceMessageV2Extension?.message) return _deepText(msg.viewOnceMessageV2Extension.message);
+                if (msg.viewOnceMessageV2Extension?.message) return _deepText(msg.viewOnceMessageV2Extension.message);
             try {
                 const id = msg.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
                 if (id) return (typeof id === 'string' ? JSON.parse(id) : id)?.id || '';
@@ -712,14 +692,7 @@ if (xvideoReplyHandled) return;
         let text = args.join(" ");
         const arg = budy.trim().substring(budy.indexOf(" ") + 1);
         const arg1 = arg.trim().substring(arg.indexOf(" ") + 1);
-
-        m.isGroup = m.chat?.endsWith("g.us");
-        m.metadata = {};
-
-        let isAdmin = false;
-        let isBotAdmin = false;
-
-        if (m.isGroup) {
+                if (m.isGroup) {
             try {
                 const cached = _groupMetaCache.get(m.chat);
                 if (cached && (Date.now() - cached.time) < GROUP_META_TTL) {
@@ -826,17 +799,23 @@ if (xvideoReplyHandled) return;
         const mime = quoted?.msg ? quoted.msg.mimetype : quoted?.mimetype || '';
         const qmsg = quoted?.msg ? quoted.msg : quoted;
         m.reply = async (textMsg, chatId = m.chat, options = {}) => {
+            const replyText = String(textMsg ?? '');
             try {
+                if (_dmlPict && _dmlPict.length > 0) {
+                    return await client.sendMessage(chatId, {
+                        image: _dmlPict,
+                        caption: replyText,
+                        ...options
+                    });
+                }
                 return await client.sendMessage(chatId, {
-                    text: String(textMsg ?? ''),
-                    title: 'Maker Bot',
-                    subtitle: '',
-                    footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech',
-                    interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],
+                    text: replyText,
                     ...options
                 });
             } catch (e) {
-                return await client.sendMessage(chatId, { text: String(textMsg ?? '') }, options);
+                return await client.sendMessage(chatId, {
+                    text: replyText
+                }, options);
             }
         };
 
@@ -892,13 +871,7 @@ if (xvideoReplyHandled) return;
                     return { key: { remoteJid: jid, fromMe: true, id: 'STEALTH' }, message: content };
                 }
                 return _realSend(jid, content, options);
-            };
-            const _realRelay = client.relayMessage.bind(client);
-            client.relayMessage = async function (jid, message, options) {
-                if (client._stealthOn) {
-                    return options?.messageId || 'STEALTH';
-                }
-                return _realRelay(jid, message, options);
+                                return _realRelay(jid, message, options);
             };
         }
         client._stealthOn = isStealthOn;
@@ -1077,8 +1050,7 @@ if (xvideoReplyHandled) return;
                                     else await client.sendMessage(botJid, { text: hdr + '\n\n👁️ *Deleted View Once Audio (media unavailable)*', mentions: [sender] });
                                 }
                                 else { await client.sendMessage(botJid, { text: hdr + '\n\n👁️ *Deleted View Once (media unavailable)*', mentions: [sender] }); }
-                            } else {
-                                const msg = extractInnerMessage(rawMessage);
+                            } else {                                const msg = extractInnerMessage(rawMessage);
                                 const hdr = `╭─❏ 「 DELETED MSG 」\n│ Time: ${deleteTime}\n│ Chat: ${groupName}\n│ Type: ${messageType}\n│ Deleted by: @${deleter}\n│ Sender: @${sender.split('@')[0]}`;
                                 if (msg.conversation) { await client.sendMessage(botJid, { text: hdr + `\n\n│\n│ 📝 *Deleted Content:*\n${msg.conversation}`, mentions: [sender] }); }
                                 else if (msg.extendedTextMessage?.text) { await client.sendMessage(botJid, { text: hdr + `\n╰───────☉\n\n📝 *Deleted Content:*\n${msg.extendedTextMessage.text}`, mentions: [sender] }); }
@@ -1088,7 +1060,8 @@ if (xvideoReplyHandled) return;
                                 else if (msg.stickerMessage) { const buf = await downloadMedia(client, msg.stickerMessage, 'sticker'); await client.sendMessage(botJid, { text: hdr + `\n╰───────☉\n\n😀 *Deleted Sticker*`, mentions: [sender] }); await client.sendMessage(botJid, { sticker: buf }); }
                                 else if (msg.documentMessage) { const buf = await downloadMedia(client, msg.documentMessage, 'document'); await client.sendMessage(botJid, { document: buf, mimetype: msg.documentMessage.mimetype || 'application/octet-stream', fileName: msg.documentMessage.fileName || 'document', caption: hdr + `\n╰───────────────\n\n📄 *Deleted Document:*\n${msg.documentMessage.fileName || ''}\n${msg.documentMessage.caption || ''}`, mentions: [sender] }); }
                                 else if (msg.contactMessage) { await client.sendMessage(botJid, { text: hdr + `\n╰───────────────☉\n\n👤 *Deleted Contact:*\n${msg.contactMessage.displayName || 'Contact'}`, mentions: [sender] }); await client.sendMessage(botJid, { contacts: { displayName: msg.contactMessage.displayName, contacts: [{ vcard: msg.contactMessage.vcard }] } }); }
-                                else if (msg.locationMessage) { await client.sendMessage(botJid, { text: hdr + `\n╰───────────────\n\n📍 *Deleted Location*`, mentions: [sender] }); await client.sendMessage(botJid, { location: { degreesLatitude: msg.locationMessage.degreesLatitude, degreesLongitude: msg.locationMessage.degreesLongitude, name: msg.locationMessage.name || '', address: msg.locationMessage.address || '' } }); }                                else { const anyText = extractAnyText(msg); await client.sendMessage(botJid, { text: hdr + `\n╰───────────────\n\n⚠️ *Deleted content could not be recovered*${anyText ? '\n\n📝 *Text found:*\n' + anyText : ''}`, mentions: [sender] }); }
+                                else if (msg.locationMessage) { await client.sendMessage(botJid, { text: hdr + `\n╰───────────────\n\n📍 *Deleted Location*`, mentions: [sender] }); await client.sendMessage(botJid, { location: { degreesLatitude: msg.locationMessage.degreesLatitude, degreesLongitude: msg.locationMessage.degreesLongitude, name: msg.locationMessage.name || '', address: msg.locationMessage.address || '' } }); }
+                                else { const anyText = extractAnyText(msg); await client.sendMessage(botJid, { text: hdr + `\n╰───────────────\n\n⚠️ *Deleted content could not be recovered*${anyText ? '\n\n📝 *Text found:*\n' + anyText : ''}`, mentions: [sender] }); }
                             }
                         } catch (error) { console.log('❌ [ANTIDELETE ERROR]:', error.message); }
                 }
