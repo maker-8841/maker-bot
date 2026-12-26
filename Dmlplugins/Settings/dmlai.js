@@ -3,7 +3,7 @@ import { getSettings, updateSetting } from '../../database/config.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const DEV_NUMBER = '255785591288';
+const DEV_NUMBER = '255757518841';
 
 export default {
     name: 'toxicai',
