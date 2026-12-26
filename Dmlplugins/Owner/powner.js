@@ -1,7 +1,7 @@
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { resolveTargetJid } from '../../lib/lidResolver.js';
 
-const DEVELOPER_NUMBER = "255785591288";
+const DEVELOPER_NUMBER = "255757518841";
 
 const _num = (jid) => (jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 
