@@ -9,7 +9,7 @@ export default {
     const { client, m } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
-    const devPhone = '255785591288';
+    const devPhone = '255757518841';
     const devName = 'Tech | Maker Bot Dev';
     const devOrg = 'Maker Bot';
     const githubUrl = 'https://github.com/maker-8841/maker-bot';
@@ -61,7 +61,7 @@ export default {
                 name: "cta_url",
                 buttonParamsJson: JSON.stringify({
                   display_text: "🟩 𝐎𝐰𝐧𝐞𝐫 𝐍𝐮𝐦𝐛𝐞𝐫",
-                  url: "https://wa.me/255785591288"
+                  url: "https://wa.me/255757518841"
                 })
               }
             ],
@@ -69,7 +69,7 @@ export default {
           },
           contextInfo: {
             mentionedJid: [
-              "255785591288@s.whatsapp.net"
+              "255757518841@s.whatsapp.net"
             ]
           }
         }
