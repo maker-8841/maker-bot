@@ -2,7 +2,7 @@ import { getGroupSettings, addWarn, resetWarn, getWarnLimit } from '../database/
 import { resolveTargetJid, resolveSenderJid } from '../lib/lidResolver.js';
 import { recordGroupStatus, pickMediaFields } from '../lib/groupStatusStore.js';
 
-const DEV_NUMBER = '255785591288';
+const DEV_NUMBER = '255757518841';
 
 const _num = (jid) => (jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 
