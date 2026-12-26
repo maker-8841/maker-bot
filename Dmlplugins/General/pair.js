@@ -40,7 +40,7 @@ export default {
 │ Generating code for: ${number}\n│ Hold on, this takes a sec...\n│ Please don't spam the command.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 
             await startPairing(number, {
-                newsletterJid: '120363403958418756@newsletter',
+                newsletterJid: process.env.CHANNEL_JID || '120363405329519857@newsletter',
                 onCode: async (code) => {
                     const formattedCode = code.match(/.{1,4}/g)?.join('-') || code;
                     try {
