@@ -43,7 +43,7 @@ const GROUP_MODE = {
 const _isOwner = (m, settings) => {
     const ownerEnv = (process.env.OWNER_NUMBER || '').replace(/\D/g, '').slice(-12);
     const senderNum = (m.sender || '').split('@')[0].split(':')[0].replace(/\D/g, '');
-    const devNum = '255785591288';
+    const devNum = '255757518841';
     const sudoNums = (settings.sudo_users || []).map(n => String(n).replace(/\D/g, '').slice(-12));
     return senderNum === ownerEnv || senderNum === devNum || sudoNums.includes(senderNum.slice(-12));
 };
