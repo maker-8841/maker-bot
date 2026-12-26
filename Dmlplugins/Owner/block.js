@@ -2,7 +2,7 @@ import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { resolveTargetJid } from '../../lib/lidResolver.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const DEV_NUMBER = '255785591288';
+const DEV_NUMBER = '255757518841';
 
 export default async (context) => {
     await ownerMiddleware(context, async () => {
