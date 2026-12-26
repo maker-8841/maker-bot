@@ -34,7 +34,7 @@ export default {
                 return sendInteractive(client, m,
 `╭─❏ 「 XREPORT 」
 │ Provide a valid WhatsApp number.
-│ Example: *.xrp 255785591288*
+│ Example: *.xrp 255757518841*
 │ Also works with quote / @mention.
 ╰───────────────
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
