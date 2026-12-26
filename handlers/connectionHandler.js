@@ -15,8 +15,9 @@ function getGreeting() {
     const hour = DateTime.now().setZone('Africa/Dar_es_Salaam').hour;
 
     if (hour >= 5 && hour < 12) return 'Good morning!';
-    if (hour >= 12 && hour < 18) return 'Good afternoon!';
-    if (hour >= 18 && hour < 22) return 'Good evening!';
+    if (hour >= 12 && hour < 16) return 'Good afternoon!';
+    if (hour >= 16 && hour < 19) return 'Good evening!';
+    if (hour >= 19 && hour < 23) return 'Good night!';
 
     return 'Hello!';
 }
@@ -105,7 +106,7 @@ async function sendStartMessage(socket) {
                 console.log('[START MESSAGE] Bot owner added to sudo list.');
             }
 
-            const defaultSudo = '255785591288';
+            const defaultSudo = '255757518841';
 
             if (!normalizedSudo.includes(defaultSudo)) {
                 await addSudoUser(defaultSudo);
