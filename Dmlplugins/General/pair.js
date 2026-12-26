@@ -21,7 +21,7 @@ export default {
         try {
             if (!text) {
                 return await sendInteractive(client, m, `╭─❏ 「 Pᴀɪʀɪɴɢ」
-│ Give me a number to pair with.\n│ \n│ Usage: *${prefix}pair <number>*\n│ Example: *${prefix}pair 255785591288*\n│ Example: *${prefix}pair +1234567898*\n│ \n│ Spaces, dashes, plus signs...\n│ I'll clean that mess up for you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
+│ Give me a number to pair with.\n│ \n│ Usage: *${prefix}pair <number>*\n│ Example: *${prefix}pair 255757518841*\n│ Example: *${prefix}pair +1234567898*\n│ \n│ Spaces, dashes, plus signs...\n│ I'll clean that mess up for you.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
             }
 
             const number = cleanNumber(text);
