@@ -2,8 +2,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { listChannelPosts, removeChannelPosts } from '../../lib/groupStatusStore.js';
 
-const DEFAULT_CHANNEL_JID = process.env.CHANNEL_JID || '120363403958418756@newsletter';
-
+const DEFAULT_CHANNEL_JID = process.env.CHANNEL_JID || '120363405329519857@newsletter';
 const fmt = (msg) => `╭─❏ 「 CHANNEL DELETE 」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
 const isChannelArg = (v) => /^\d+@newsletter$/.test(v || '') || /^\d{15,20}$/.test(v || '');
