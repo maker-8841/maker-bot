@@ -1,4 +1,4 @@
-const DEV_NUMBER = '255785591288';
+const DEV_NUMBER = '255757518841';
 
 const normalizeNumber = (jid) => {
     if (!jid) return '';
