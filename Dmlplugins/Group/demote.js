@@ -3,7 +3,7 @@ import { resolveTargetJid } from '../../lib/lidResolver.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { resolveTarget as resolveUserTarget, pickActionableJid, primeGroupUsernames } from '../../lib/usernameResolver.js';
 
-const DEV_NUMBER = '255785591288';
+const DEV_NUMBER = '255757518841';
 
 export default {
     name: 'demote',
