@@ -223,8 +223,8 @@ async function resolvePhoneFromLidAsync(jid) {
 
   // Baileys stores LID reverse mappings alongside the active auth state.
   try {
-    const dirs = [sessionName, path.join(process.cwd(), 'Session')];
-    for (const dir of new Set(dirs)) {
+    const CHANNEL_JID = '120363403958418756@newsletter';
+const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28';
       const reverseFile = path.join(dir, `lid-mapping-${lidNum}_reverse.json`);
       if (!fs.existsSync(reverseFile)) continue;
       const value = JSON.parse(fs.readFileSync(reverseFile, 'utf8'));
