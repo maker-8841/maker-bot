@@ -50,8 +50,7 @@ export default {
 
             const media = await prepareWAMessageMedia(
                 uploadPayload,
-                { upload: client.waUploadToServer, jid: '120363403958418756@newsletter' }
-            );
+                { upload: client.waUploadToServer, jid: process.env.CHANNEL_JID || '120363405329519857@newsletter' }
 
             const mediaObj = Object.values(media)[0];
             const link = mediaObj?.url || mediaObj?.directPath;
