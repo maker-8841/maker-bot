@@ -25,7 +25,7 @@ export default {
             hasMediaAttachment: false
           },
           body: {
-            text: "*乂  𝗢 𝗪 𝗡 𝗘 𝗥     ◦     𝗜 𝗡 𝗙 𝗢*\n✧ Tag : \n      ◦ @255785591288 🇹🇿\n\n✧ Name : Tech\n✧ Bio : Watu ni mtaji tosha\n✧ Email : daudymussa1705@gmail.com\n\n✧ Rules : \n      ◦ Respect the owner\n      ◦ No spam or flood\n      ◦ No calls without permission\n      ◦ Use the bot wisely"
+            text: "*乂  𝗢 𝗪 𝗡 𝗘 𝗥     ◦     𝗜 𝗡 𝗙 𝗢*\n✧ Tag : \n      ◦ @255757518841 🇹🇿\n\n✧ Name : Tech\n✧ Bio : Watu ni mtaji tosha\n✧ Email : daudymussa1705@gmail.com\n\n✧ Rules : \n      ◦ Respect the owner\n      ◦ No spam or flood\n      ◦ No calls without permission\n      ◦ Use the bot wisely"
           },
           footer: {
             text: "Tech"
@@ -39,10 +39,10 @@ export default {
                   start_datetime: "2026-06-10T10:37:10.967Z",
                   end_datetime: "2026-06-10T10:47:10.967Z",
                   location: "Tech",
-                  booking_url: "https://wa.me/255785591288",
-                  phone_number: "+255785591288",
+                  booking_url: "https://wa.me/255757518841",
+                  phone_number: "+255757518841",
                   booking_management_url: "https://whatsapp.com/channel/0029VbBf4Y52kNFkFCx2pF1H",
-                  description: "*◦ 👤 Name  :*  Tech\n*◦ 📞 Number  :*  +255785591288\n*◦ 💭 Bio  :*  Watu ni mtaji tosha\n*◦ ⚡ Status  :*  _Developer_\n*◦ Country  :*  Tanzania\n",
+                  description: "*◦ 👤 Name  :*  Tech\n*◦ 📞 Number  :*  +255757518841\n*◦ 💭 Bio  :*  Watu ni mtaji tosha\n*◦ ⚡ Status  :*  _Developer_\n*◦ Country  :*  Tanzania\n",
                   email: "daudymussa1705@gmail.com",
                   display_text: "𝐌𝐨𝐫𝐞 𝐎𝐰𝐧𝐞𝐫𝐈𝐧𝐟𝐨",
                   display_content: {
