@@ -55,7 +55,7 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
                     const num = cleanNumber(raw);
                     if (!num || num.length < 6) {
                         return client.sendMessage(m.chat, {
-                            text: fmt('ALLOW', [`Provide a valid number.`, `Example: ${prefix}allow remove 255785591288`])
+                            text: fmt('ALLOW', [`Provide a valid number.`, `Example: ${prefix}allow remove 255757518841`])
                         });
                     }
                     await removeAllowedUser(num);
@@ -75,8 +75,8 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
                             `Status: AutoAI OFF`,
                             `Allowed users: ${list.length}`,
                             '',
-                            `Add: ${prefix}allow 255785591288`,
-                            `Remove: ${prefix}allow remove 255785591288`,
+                            `Add: ${prefix}allow 255757518841`,
+                            `Remove: ${prefix}allow remove 255757518841`,
                             `List: ${prefix}allow list`
                         ])
                     });
