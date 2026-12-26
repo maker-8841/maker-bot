@@ -128,7 +128,7 @@ const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28';
 
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
 // Namba ya pairing imeachwa tofauti na namba za admin.
-const DEV_NUMBER = '255785591288';
+const DEV_NUMBER = '255757518841';
 const ADMIN_NUMBERS = ['255757518841', '255752088841'];
 
 let currentSock = null;
