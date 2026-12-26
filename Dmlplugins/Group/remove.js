@@ -5,7 +5,7 @@ import { resolveTarget as resolveUserTarget, pickActionableJid, primeGroupUserna
 import { matchByCountryCode, parseCountryCodeArg, participantIdSet } from '../../lib/countryCode.js';
 import { getSkipNums, bulkRemove } from '../../lib/groupKick.js';
 
-const DEV_NUMBER = '255785591288';
+const DEV_NUMBER = '255757518841';
 
 const BOX = (title, lines) => {
   const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
