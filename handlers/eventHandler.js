@@ -2,7 +2,7 @@ import { getGroupSettings, getSudoUsers, resetWarn } from '../database/config.js
 import antiforeign from '../features/antiforeign.js';
 import { resolveTargetJid } from '../lib/lidResolver.js';
 
-const DEVELOPER_NUMBER = "255785591288";
+const DEVELOPER_NUMBER = "255757518841";
 
 const _num = (jid) => (jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 
