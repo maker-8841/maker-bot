@@ -46,7 +46,7 @@ export default async (context) => {
 
         if (!targetJid) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, box('CLEAR', 'Give me a number or a group JID.\n│ Example: .clear 255785591288\n│ Example: .clear 120363@g.us'));
+            return sendInteractive(client, m, box('CLEAR', 'Give me a number or a group JID.\n│ Example: .clear 255757518841\n│ Example: .clear 120363@g.us'));
         }
 
         if (targetJid.endsWith('@broadcast') || targetJid.endsWith('@newsletter')) {
