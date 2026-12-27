@@ -1228,7 +1228,7 @@ function writeJsonFileAtomically(filePath, value) {
 const githubDeliveryState = readJsonFile(GITHUB_DELIVERIES_FILE, {});
 const processedGitHubDeliveries = new Set(
   Object.entries(githubDeliveryState)
-    .filter(([, status]) => status === 'sent' || status === 'ignored' || status === 'unknown')
+    .filter(([, status]) => status === 'sent' || status === 'ignored' || status === 'unknown' || status === 'draft')
     .map(([delivery]) => delivery)
 );
 const processingGitHubDeliveries = new Set();
@@ -1344,7 +1344,13 @@ function startChannelAutoPoster(sock) {
     return;
   }
 
-  console.log(`[CHANNEL AUTO-POST] Scheduler imewashwa. Ratiba: kila saa 1. Channel: ${CHANNEL_JID}`);
+  console.log(`[CHANNEL AUTO-POST] Scheduler imewashwa. Ratiba: post ya kwanza sasa, kisha kila saa 1. Channel: ${CHANNEL_JID}`);
+
+  // Tuma ujumbe wa kwanza mara tu WhatsApp inapounganishwa; usisubiri saa nzima.
+  publishNextGitHubMessage(sock).catch(error =>
+    console.error('[CHANNEL AUTO-POST] Initial run error:', error?.message || error)
+  );
+
   channelAutoPostTimer = setInterval(() => {
     publishNextGitHubMessage(sock).catch(error =>
       console.error('[CHANNEL AUTO-POST] Scheduler error:', error?.message || error)
@@ -1438,50 +1444,57 @@ app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async
 console.log('[MAKER CHANNEL AUTOMATION] POST /api/automation/channel-send registered');
 
 
-// GitHub pushes create an editable draft; they do NOT publish automatically.
+// GitHub pushes create an editable draft; publishing requires admin approval.
 app.post('/github-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   try {
     if (!GITHUB_WEBHOOK_SECRET) return res.status(503).send('GITHUB_WEBHOOK_SECRET haijawekwa.');
     const signature = req.get('x-hub-signature-256') || '';
     const delivery = req.get('x-github-delivery') || '';
     if (req.get('x-github-event') !== 'push' || !signature || !delivery) return res.status(400).send('Invalid GitHub webhook.');
+
     const expected = 'sha256=' + crypto.createHmac('sha256', GITHUB_WEBHOOK_SECRET).update(req.body).digest('hex');
     const receivedBuffer = Buffer.from(signature);
     const expectedBuffer = Buffer.from(expected);
-    if (receivedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(receivedBuffer, expectedBuffer)) return res.status(401).send('Invalid webhook signature.');
+    if (receivedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(receivedBuffer, expectedBuffer)) {
+      return res.status(401).send('Invalid webhook signature.');
+    }
+
     if (processedGitHubDeliveries.has(delivery)) return res.status(200).send('Already processed.');
     if (processingGitHubDeliveries.has(delivery)) return res.status(202).send('Delivery is already being processed.');
+
     const payload = JSON.parse(req.body.toString('utf8'));
     if (payload.repository?.full_name !== 'maker-8841/maker-bot' || payload.ref !== 'refs/heads/main' || payload.deleted || !payload.commits?.length) {
       saveGitHubDelivery(delivery, 'ignored');
       processedGitHubDeliveries.add(delivery);
       return res.status(200).send('No MAKER BOT main-branch update.');
     }
+
     const details = payload.commits.slice(-5).map((commit, i) => {
-      const title = String(commit.message || 'Mabadiliko mapya').split('\n')[0].slice(0, 180);
+      const title = String(commit.message || 'Mabadiliko mapya').split('\\n')[0].slice(0, 180);
       return `${i + 1}. ${title}`;
     });
     const changedFiles = [...new Set(payload.commits.flatMap(commit => [
       ...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])
     ]))].slice(0, 10);
-    const post = `🚀 *MAKER BOT — UPDATE MPYA!*\n\nMaboresho mapya yamewekwa kwenye MAKER BOT:\n\n${details.join('\n')}\n\n${changedFiles.length ? '📂 Mafaili: \n' + changedFiles.join(', ') : ''}\n\n🤖 Endelea kutumia MAKER BOT.\n— MAKER-TECH`;
-    const sock = currentSock;
-    if (!sock?.ws?.isOpen || !sock?.user?.id) return res.status(503).send('WhatsApp bot haijaunganishwa. GitHub itahitaji kutuma webhook tena.');
+    const post = `🚀 *MAKER BOT — UPDATE MPYA!*\\n\\nMaboresho mapya yamewekwa kwenye MAKER BOT:\\n\\n${details.join('\\n')}\\n\\n${changedFiles.length ? '📂 Mafaili: \\n' + changedFiles.join(', ') : ''}\\n\\n🤖 Endelea kutumia MAKER BOT.\\n— MAKER-TECH`;
 
     processingGitHubDeliveries.add(delivery);
     try {
-      // Reserve before sending so a GitHub retry cannot duplicate an uncertain delivery.
-      saveGitHubDelivery(delivery, 'unknown');
+      // Hifadhi delivery kama draft; GitHub push haitumi ujumbe bila idhini ya admin.
+      saveGitHubDelivery(delivery, 'draft');
       processedGitHubDeliveries.add(delivery);
-      await sock.sendMessage(CHANNEL_JID, { text: post });
-      saveGitHubDelivery(delivery, 'sent');
+      pendingChannelDraft = {
+        text: post,
+        source: 'GitHub — Draft',
+        createdAt: new Date().toISOString(),
+        deliveryId: delivery
+      };
     } finally {
       processingGitHubDeliveries.delete(delivery);
     }
 
-    pendingChannelDraft = { text: post, source: 'GitHub — Sent', createdAt: new Date().toISOString(), deliveryId: delivery };
-    console.log('✅ [GITHUB WEBHOOK] Update ya GitHub imetumwa moja kwa moja kwenye WhatsApp Channel.');
-    return res.status(200).send('Update announced to WhatsApp Channel.');
+    console.log('✅ [GITHUB WEBHOOK] Draft mpya imepokelewa; subiri admin aikague kabla ya kutuma.');
+    return res.status(200).send('GitHub update saved as a draft for admin approval.');
   } catch (error) {
     console.error('[GITHUB WEBHOOK]', error?.message || error);
     return res.status(500).send('Webhook processing failed.');
