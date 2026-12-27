@@ -1,4 +1,4 @@
-import { commands } from '../../handlers/commandHandler.js';
+import { commands, aliases } from '../../handlers/commandHandler.js';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname } from 'path';
 const __filename = fileURLToPath(import.meta.url);
