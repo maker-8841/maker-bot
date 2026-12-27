@@ -108,9 +108,8 @@ try {
 
     await fs.writeFile(targetPath, code, 'utf8');
 
-    const loaded = await import(
-        `file://${targetPath}?t=${Date.now()}`
-    );
+    const moduleUrl = pathToFileURL(targetPath).href;
+    const loaded = await import(`${moduleUrl}?t=${Date.now()}`);
 
     if (typeof loaded.default !== 'function') {
         throw new Error('Command must export a default function');
@@ -118,16 +117,6 @@ try {
 
     // Register command immediately
     commands[name] = loaded.default;
-
-    await client.sendMessage(m.chat, {
-        react: { text: '✅', key: m.reactKey }
-    });
-
-    return sendInteractive(
-        client,
-        m,
-        fmt(`Command "${name}" added successfully and is ready to use!`)
-    );
 
 } catch (e) {
     delete commands[name];
@@ -144,8 +133,13 @@ try {
     );
 }
 
-        await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-        await sendInteractive(client, m, fmt(`Command "${name}" added to General.\n│ Restarting to load it...`));
-        setTimeout(() => { process.exit(0); }, 2000);
-    });
-};
+await client.sendMessage(m.chat, {
+    react: { text: '✅', key: m.reactKey }
+}).catch(() => {});
+
+return sendInteractive(
+    client,
+    m,
+    fmt(`Command "${name}" added successfully and is ready to use!`)
+);
+
