@@ -123,8 +123,8 @@ if (!fs.existsSync(sessionName)) {
 
 console.clear();
 
-const CHANNEL_JID = '120363403958418756@newsletter';
-const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28';
+const CHANNEL_JID = '120363405329519857@newsletter';
+const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s';
 
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
 // Namba ya pairing imeachwa tofauti na namba za admin.
@@ -223,10 +223,14 @@ async function resolvePhoneFromLidAsync(jid) {
 
   // Baileys stores LID reverse mappings alongside the active auth state.
   try {
-    const CHANNEL_JID = '120363403958418756@newsletter';
-const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28';
+    const _revDirs = [
+      path.join(__dirname, 'Session'),
+      path.join(process.cwd(), 'Session'),
+      path.join(__dirname, 'session')
+    ];
+    for (const dir of _revDirs) {
       const reverseFile = path.join(dir, `lid-mapping-${lidNum}_reverse.json`);
-      if (!fs.existsSync(reverseFile)) continue;
+            if (!fs.existsSync(reverseFile)) continue;
       const value = JSON.parse(fs.readFileSync(reverseFile, 'utf8'));
       const number = String(value).split('@')[0].split(':')[0].replace(/\D/g, '');
       if (number.length >= 7 && number.length <= 15 && number !== lidNum) {
@@ -461,7 +465,7 @@ async function startDml() {
             clearTimeout(_vTimer);
         }
         version = (await _vResp.json()).version;
-        if (!Array.isArray(version) || version.length < 3) throw new Error('bad version');
+              if (!Array.isArray(version) || version.length < 3) throw new Error('bad version');
     } catch (_ve) {
         version = [2, 3000, 1015901307];
         console.log('⚠️ [VERSION] Failed to fetch Baileys version, using fallback:', version.join('.'));
@@ -667,7 +671,7 @@ async function startDml() {
     if (!client.updateMessagesPrivacy) {
       client.updateMessagesPrivacy = async (value) => {
         await client.query({ tag: 'iq', attrs: { xmlns: 'privacy', to: S_WHATSAPP_NET, type: 'set' }, content: [{ tag: 'privacy', attrs: {}, content: [{ tag: 'category', attrs: { name: 'messages', value } }] }] });
-      };
+              };
     }
     if (!client.updateDisableLinkPreviewsPrivacy) client.updateDisableLinkPreviewsPrivacy = (isPreviewsDisabled) => client.chatModify({ disableLinkPreviews: { isPreviewsDisabled } }, '');
     if (!client.addOrEditContact) client.addOrEditContact = (jid, contact) => client.chatModify({ contact }, jid);
@@ -900,8 +904,7 @@ if (
               const creator = mek.key.participant || mek.key.remoteJid || remoteJid;
               const opts = (pollContent.options || []).map(option => option.optionName).filter(Boolean);
               if (secret) rememberPoll(remoteJid, mek.key.id, secret, creator, {
-                participantAlt: mek.key.participantAlt || '', remoteJidAlt: mek.key.remoteJidAlt || '',
-                addressingMode: mek.key.addressingMode || '', options: opts
+                participantAlt: mek.key.participantAlt || '', remoteJidAlt: mek.key.remoteJidAlt || '',                addressingMode: mek.key.addressingMode || '', options: opts
               });
             }
           } catch (error) {
@@ -1089,10 +1092,7 @@ if (
         if (global._dmlShuttingDown) return;
         global._dmlCurrentClient = null;
 
-        if (reason === DisconnectReason.loggedOut || reason === 401) {
-          global._dmlShuttingDown = true;
-          if (global._dmlReconnectTimer) { clearTimeout(global._dmlReconnectTimer); global._dmlReconnectTimer = null; }
-          // Preserve the existing auth directory. Never erase a user's session automatically.
+        if (reason === DisconnectReason.loggedOut || reason === 401) {          // Preserve the existing auth directory. Never erase a user's session automatically.
           invalidateSettings();
           console.log(chalk.red('\n╭─❏ 「 SESSION LOGGED OUT 」'));
           console.log(chalk.red('│ The WhatsApp session is no longer valid (401 / logged out).'));
@@ -1195,9 +1195,8 @@ function cleanupSessionFiles() {
 }
 
 // ============================================================
-// MAKER BOT - CHANNEL UPDATE EDITOR + GITHUB DRAFT WEBHOOK
-// GitHub pushes create a draft only. Nothing is published until
-// the owner reviews/edits the draft and presses SEND.
+// MAKER BOT - CHANNEL UPDATE EDITOR + AUTOMATIC GITHUB ANNOUNCEMENTS
+// Verified GitHub pushes to main are announced directly to the Channel.
 // ============================================================
 let pendingChannelDraft = { text: '', source: 'manual', createdAt: null, deliveryId: null };
 const CHANNEL_PANEL_PASSWORD = process.env.CHANNEL_PANEL_PASSWORD || '';
@@ -1281,7 +1280,7 @@ app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async
       success: false,
       status: 'unknown',
       error: 'Delivery status unknown. Do not retry.'
-    });
+          });
   } finally {
     channelApiInFlight.delete(messageId);
   }
@@ -1305,18 +1304,23 @@ app.post('/github-webhook', express.raw({ type: 'application/json' }), async (re
     processedGitHubDeliveries.add(delivery);
     if (processedGitHubDeliveries.size > 500) processedGitHubDeliveries.delete(processedGitHubDeliveries.values().next().value);
     const payload = JSON.parse(req.body.toString('utf8'));
-    if (payload.ref !== 'refs/heads/main' || payload.deleted || !payload.commits?.length) return res.status(200).send('No main-branch update to draft.');
+    if (payload.repository?.full_name !== 'maker-8841/maker-bot' || payload.ref !== 'refs/heads/main' || payload.deleted || !payload.commits?.length) return res.status(200).send('No MAKER BOT main-branch update.');
     const details = payload.commits.slice(-5).map((commit, i) => {
       const title = String(commit.message || 'Mabadiliko mapya').split('\n')[0].slice(0, 180);
-      const files = [...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])];
-      return `${i + 1}. ${title}${files.length ? '\n   Mafaili: ' + files.slice(0, 6).join(', ') : ''}`;
+      return `${i + 1}. ${title}`;
     });
-    pendingChannelDraft = {
-      text: `🚀 *MAKER BOT — UPDATE MPYA!*\n\nTumefanya maboresho mapya kwenye MAKER BOT:\n\n${details.join('\n\n')}\n\n🤖 Endelea kutumia MAKER BOT.\n— MAKER-TECH`,
-      source: 'GitHub', createdAt: new Date().toISOString(), deliveryId: delivery
-    };
-    console.log('📝 [CHANNEL EDITOR] GitHub update imehifadhiwa kama draft. Subiri review.');
-    return res.status(200).send('Draft created. Review it in /channel-updates.');
+    const changedFiles = [...new Set(payload.commits.flatMap(commit => [
+      ...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])
+    ]))].slice(0, 10);
+    const post = `🚀 *MAKER BOT — UPDATE MPYA!*\n\nMaboresho mapya yamewekwa kwenye MAKER BOT:\n\n${details.join('\n')}\n\n${changedFiles.length ? '📂 Mafaili: \n' + changedFiles.join(', ') : ''}\n\n🤖 Endelea kutumia MAKER BOT.\n— MAKER-TECH`;
+    const sock = currentSock;
+    if (!sock?.ws?.isOpen || !sock?.user?.id) return res.status(503).send('WhatsApp bot haijaunganishwa. GitHub itahitaji kutuma webhook tena.');
+    await sock.sendMessage(CHANNEL_JID, { text: post });
+    processedGitHubDeliveries.add(delivery);
+    if (processedGitHubDeliveries.size > 500) processedGitHubDeliveries.delete(processedGitHubDeliveries.values().next().value);
+    pendingChannelDraft = { text: post, source: 'GitHub — Sent', createdAt: new Date().toISOString(), deliveryId: delivery };
+    console.log('✅ [GITHUB WEBHOOK] Update ya GitHub imetumwa moja kwa moja kwenye WhatsApp Channel.');
+    return res.status(200).send('Update announced to WhatsApp Channel.');
   } catch (error) {
     console.error('[GITHUB WEBHOOK]', error?.message || error);
     return res.status(500).send('Webhook processing failed.');
