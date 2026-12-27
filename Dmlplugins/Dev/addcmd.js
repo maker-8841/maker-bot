@@ -103,15 +103,47 @@ export default async (context) => {
             return sendInteractive(client, m, fmt(`A command named "${name}" already exists in General.\n│ Use delcmd ${name} first to replace it.`));
         }
 
-        try {
-            await fs.mkdir(GENERAL_DIR, { recursive: true });
-            await fs.writeFile(targetPath, code, 'utf8');
-            await import(`file://${targetPath}?t=${Date.now()}`);
-        } catch (e) {
-            await fs.unlink(targetPath).catch(() => {});
-            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, fmt('Invalid command code, nothing was added: ' + String(e?.message || e).split('\n')[0]));
-        }
+        
+try {
+    await fs.mkdir(GENERAL_DIR, { recursive: true });
+
+    await fs.writeFile(targetPath, code, 'utf8');
+
+    const loaded = await import(
+        `file://${targetPath}?t=${Date.now()}`
+    );
+
+    if (typeof loaded.default !== 'function') {
+        throw new Error('Command must export a default function');
+    }
+
+    // Register command immediately
+    commands[name] = loaded.default;
+
+    await client.sendMessage(m.chat, {
+        react: { text: '✅', key: m.reactKey }
+    });
+
+    return sendInteractive(
+        client,
+        m,
+        fmt(`Command "${name}" added successfully and is ready to use!`)
+    );
+
+} catch (e) {
+    delete commands[name];
+    await fs.unlink(targetPath).catch(() => {});
+
+    await client.sendMessage(m.chat, {
+        react: { text: '❌', key: m.reactKey }
+    }).catch(() => {});
+
+    return sendInteractive(
+        client,
+        m,
+        fmt('Failed to add command: ' + String(e?.message || e).split('\n')[0])
+    );
+}
 
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         await sendInteractive(client, m, fmt(`Command "${name}" added to General.\n│ Restarting to load it...`));
