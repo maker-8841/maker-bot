@@ -115,8 +115,15 @@ try {
         throw new Error('Command must export a default function');
     }
 
-    // Register command immediately
-    commands[name] = loaded.default;
+// Register command immediately
+commands[name] = loaded.default;
+
+// Register aliases if the command defines them
+if (Array.isArray(loaded.default.aliases)) {
+    for (const alias of loaded.default.aliases) {
+        aliases[alias] = name;
+    }
+}
 
 } catch (e) {
     delete commands[name];
