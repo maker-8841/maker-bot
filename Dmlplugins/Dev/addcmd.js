@@ -118,6 +118,13 @@ try {
 // Register command immediately
 commands[name] = loaded.default;
 
+console.log(
+    '[ADDCMD REGISTERED]',
+    name,
+    typeof commands[name],
+    Object.keys(commands).includes(name)
+);
+
 // Register aliases if the command defines them
 if (Array.isArray(loaded.default.aliases)) {
     for (const alias of loaded.default.aliases) {
