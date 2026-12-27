@@ -1,3 +1,4 @@
+await commandsReady;
 import {
     commands,
     aliases,
