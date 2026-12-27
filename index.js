@@ -92,6 +92,7 @@ import authenticationn from './auth/auth.js';
 import { smsg } from './handlers/smsg.js';
 import { rememberPoll } from './lib/pollSecrets.js';
 import { recordChannelPost, pickMediaFields } from './lib/groupStatusStore.js';
+import { getGitHubMessages } from './lib/githubMessages.js';
 import { notifyOwnerOfUpdate, maybeSendTestUpdateAlert } from './lib/updateChecker.js';
 import { recordAntighostActivity } from './lib/antighostStore.js';
 import { startAntighostSweeper } from './lib/antighost.js';
@@ -283,7 +284,7 @@ async function resolveLidForStatus(sock, jid) {
   return (await resolvePhoneFromLidAsync(jid)) || jid;
 }
 
-async function handleAutoViewStatus(sock, m) {
+function handleAutoViewStatus(sock, m) {
   if (!sock?.sessionConfig?.autoViewStatus) {
     return;
   }
@@ -397,7 +398,7 @@ async function startDml() {
         if (silentMs < 5 * 60 * 1000) return;
         if (!cl.ws || !cl.ws.isOpen) {
           console.log('⚠️ [WATCHDOG] WebSocket not open — reconnecting...');
-          global._dmlCurrentClient = null;
+                    global._dmlCurrentClient = null;
           try { cl.ev.removeAllListeners(); } catch {}
           try { cl.ws?.close(); } catch {}          if (!global._dmlReconnectTimer) {
             global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, 3000);
@@ -797,7 +798,7 @@ if (
 
     if (rawPoster.endsWith('@lid')) {
       posterJid = await resolveLidForStatus(client, rawPoster)
-        .catch(() => rawPoster);
+              .catch(() => rawPoster);
     }
 
     const statusKey = {
@@ -1012,10 +1013,12 @@ if (
       const reason = lastDisconnect?.error ? new Boom(lastDisconnect.error).output.statusCode : null;
 
       if (connection !== "open") {
+        stopChannelAutoPoster();
         if (global._dmlKeepalive) { clearInterval(global._dmlKeepalive); global._dmlKeepalive = null; }
         if (global._dmlDrainInterval) { clearInterval(global._dmlDrainInterval); global._dmlDrainInterval = null; }        if (global._dmlDrainTimer) { clearTimeout(global._dmlDrainTimer); global._dmlDrainTimer = null; }
         if (global._dmlGhost) { clearInterval(global._dmlGhost); global._dmlGhost = null; }
       }      if (connection === "open") {
+        startChannelAutoPoster(client);
         if (global._dmlReconnectTimer) {
           clearTimeout(global._dmlReconnectTimer);
           global._dmlReconnectTimer = null;
@@ -1180,7 +1183,7 @@ function cleanupSessionFiles() {
         if (!fs.existsSync(sessionName)) return;
         const files = fs.readdirSync(sessionName);
         // Keep SQLite sidecar/journal files too; deleting them can corrupt auth.db.
-        const keepFiles = ['creds.json', 'auth.db', 'auth.db-wal', 'auth.db-shm', 'auth.db-journal', 'app-state-sync-version-', 'pre-key-', 'session-', 'sender-key-', 'app-state-sync-key-', 'lid-mapping-'];
+        const keepFiles = ['channel-auto-post-state.json', 'github-webhook-deliveries.json', 'creds.json', 'auth.db', 'auth.db-wal', 'auth.db-shm', 'auth.db-journal', 'app-state-sync-version-', 'pre-key-', 'session-', 'sender-key-', 'app-state-sync-key-', 'lid-mapping-'];
         files.forEach(file => {
             const filePath = path.join(sessionName, file);
             try {
@@ -1201,7 +1204,153 @@ function cleanupSessionFiles() {
 let pendingChannelDraft = { text: '', source: 'manual', createdAt: null, deliveryId: null };
 const CHANNEL_PANEL_PASSWORD = process.env.CHANNEL_PANEL_PASSWORD || '';
 const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || '';
-const processedGitHubDeliveries = new Set();
+
+const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 60 * 1000;
+const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json');
+const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
+let channelAutoPostTimer = null;
+let channelAutoPostInFlight = false;
+
+function readJsonFile(filePath, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonFileAtomically(filePath, value) {
+  const temporaryPath = `${filePath}.tmp`;
+  fs.writeFileSync(temporaryPath, JSON.stringify(value, null, 2), 'utf8');
+  fs.renameSync(temporaryPath, filePath);
+}
+
+const githubDeliveryState = readJsonFile(GITHUB_DELIVERIES_FILE, {});
+const processedGitHubDeliveries = new Set(
+  Object.entries(githubDeliveryState)
+    .filter(([, status]) => status === 'sent' || status === 'ignored' || status === 'unknown')
+    .map(([delivery]) => delivery)
+);
+const processingGitHubDeliveries = new Set();
+
+function saveGitHubDelivery(delivery, status) {
+  githubDeliveryState[delivery] = status;
+  const entries = Object.entries(githubDeliveryState).slice(-2000);
+  for (const key of Object.keys(githubDeliveryState)) delete githubDeliveryState[key];
+  for (const [key, value] of entries) githubDeliveryState[key] = value;
+  writeJsonFileAtomically(GITHUB_DELIVERIES_FILE, githubDeliveryState);
+}
+
+function stopChannelAutoPoster() {
+  if (channelAutoPostTimer) {
+    clearInterval(channelAutoPostTimer);
+    channelAutoPostTimer = null;
+    console.log('[CHANNEL AUTO-POST] Imezimwa kwa sababu WhatsApp haijaunganishwa.');
+  }
+}
+
+async function publishNextGitHubMessage(sock) {
+  if (channelAutoPostInFlight) return;
+  if (!sock?.ws?.isOpen || !sock?.user?.id) {
+    console.log('[CHANNEL AUTO-POST] Imesitishwa: WhatsApp connection haipo.');
+    return;
+  }
+
+  channelAutoPostInFlight = true;
+  let reservedId = null;
+
+  try {
+    const messages = await getGitHubMessages();
+    if (!Array.isArray(messages) || messages.length === 0) {
+      console.warn('[CHANNEL AUTO-POST] Hakuna messages halali zilizopatikana GitHub.');
+      return;
+    }
+
+    const validMessages = messages.filter(item =>
+      item && typeof item.title === 'string' && item.title.trim() &&
+      typeof item.message === 'string' && item.message.trim()
+    );
+    if (!validMessages.length) {
+      console.warn('[CHANNEL AUTO-POST] messages.json haina title/message halali.');
+      return;
+    }
+
+    const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 1, deliveries: {} });
+    if (!state.deliveries || typeof state.deliveries !== 'object' || Array.isArray(state.deliveries)) {
+      state.deliveries = {};
+    }
+
+    const selected = validMessages.find(item => {
+      const id = crypto.createHash('sha256')
+        .update(`${item.title.trim()}\n${item.message.trim()}`)
+        .digest('hex');
+      return !state.deliveries[id];
+    });
+
+    if (!selected) {
+      console.log('[CHANNEL AUTO-POST] Ujumbe wote wa sasa tayari umetumwa. Inasubiri content mpya GitHub.');
+      return;
+    }
+
+    reservedId = crypto.createHash('sha256')
+      .update(`${selected.title.trim()}\n${selected.message.trim()}`)
+      .digest('hex');
+
+    // Save reservation before sending to avoid duplicate posts after restarts.
+    state.deliveries[reservedId] = {
+      status: 'sending',
+      title: selected.title.trim(),
+      reservedAt: new Date().toISOString()
+    };
+    writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+
+    const text = `*${selected.title.trim()}*\n\n${selected.message.trim()}`;
+    const result = await sock.sendMessage(CHANNEL_JID, { text });
+
+    state.deliveries[reservedId] = {
+      status: 'sent',
+      title: selected.title.trim(),
+      sentAt: new Date().toISOString(),
+      whatsappMessageId: result?.key?.id || null
+    };
+    writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+    console.log(`[CHANNEL AUTO-POST] SUCCESS title="${selected.title.trim()}" jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+  } catch (error) {
+    if (reservedId) {
+      try {
+        const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 1, deliveries: {} });
+        state.deliveries ||= {};
+        state.deliveries[reservedId] = {
+          ...(state.deliveries[reservedId] || {}),
+          status: 'unknown',
+          failedAt: new Date().toISOString(),
+          error: String(error?.message || error).slice(0, 500)
+        };
+        writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+      } catch (stateError) {
+        console.error('[CHANNEL AUTO-POST] Imeshindwa kuhifadhi delivery state:', stateError?.message || stateError);
+      }
+    }
+    console.error('[CHANNEL AUTO-POST] FAILED/UNKNOWN:', error?.message || error);
+  } finally {
+    channelAutoPostInFlight = false;
+  }
+}
+
+function startChannelAutoPoster(sock) {
+  stopChannelAutoPoster();
+  if (!sock?.ws?.isOpen || !sock?.user?.id) {
+    console.warn('[CHANNEL AUTO-POST] Haijaanza: WhatsApp connection haipo.');
+    return;
+  }
+
+  console.log(`[CHANNEL AUTO-POST] Scheduler imewashwa. Ratiba: kila saa 1. Channel: ${CHANNEL_JID}`);
+  channelAutoPostTimer = setInterval(() => {
+    publishNextGitHubMessage(sock).catch(error =>
+      console.error('[CHANNEL AUTO-POST] Scheduler error:', error?.message || error)
+    );
+  }, CHANNEL_AUTO_POST_INTERVAL_MS);
+}
 
 function requireChannelPanel(req, res, next) {
   if (!CHANNEL_PANEL_PASSWORD) return res.status(503).json({ error: 'Weka CHANNEL_PANEL_PASSWORD kwenye Heroku Config Vars kwanza.' });
@@ -1301,10 +1450,13 @@ app.post('/github-webhook', express.raw({ type: 'application/json' }), async (re
     const expectedBuffer = Buffer.from(expected);
     if (receivedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(receivedBuffer, expectedBuffer)) return res.status(401).send('Invalid webhook signature.');
     if (processedGitHubDeliveries.has(delivery)) return res.status(200).send('Already processed.');
-    processedGitHubDeliveries.add(delivery);
-    if (processedGitHubDeliveries.size > 500) processedGitHubDeliveries.delete(processedGitHubDeliveries.values().next().value);
+    if (processingGitHubDeliveries.has(delivery)) return res.status(202).send('Delivery is already being processed.');
     const payload = JSON.parse(req.body.toString('utf8'));
-    if (payload.repository?.full_name !== 'maker-8841/maker-bot' || payload.ref !== 'refs/heads/main' || payload.deleted || !payload.commits?.length) return res.status(200).send('No MAKER BOT main-branch update.');
+    if (payload.repository?.full_name !== 'maker-8841/maker-bot' || payload.ref !== 'refs/heads/main' || payload.deleted || !payload.commits?.length) {
+      saveGitHubDelivery(delivery, 'ignored');
+      processedGitHubDeliveries.add(delivery);
+      return res.status(200).send('No MAKER BOT main-branch update.');
+    }
     const details = payload.commits.slice(-5).map((commit, i) => {
       const title = String(commit.message || 'Mabadiliko mapya').split('\n')[0].slice(0, 180);
       return `${i + 1}. ${title}`;
@@ -1315,9 +1467,18 @@ app.post('/github-webhook', express.raw({ type: 'application/json' }), async (re
     const post = `🚀 *MAKER BOT — UPDATE MPYA!*\n\nMaboresho mapya yamewekwa kwenye MAKER BOT:\n\n${details.join('\n')}\n\n${changedFiles.length ? '📂 Mafaili: \n' + changedFiles.join(', ') : ''}\n\n🤖 Endelea kutumia MAKER BOT.\n— MAKER-TECH`;
     const sock = currentSock;
     if (!sock?.ws?.isOpen || !sock?.user?.id) return res.status(503).send('WhatsApp bot haijaunganishwa. GitHub itahitaji kutuma webhook tena.');
-    await sock.sendMessage(CHANNEL_JID, { text: post });
-    processedGitHubDeliveries.add(delivery);
-    if (processedGitHubDeliveries.size > 500) processedGitHubDeliveries.delete(processedGitHubDeliveries.values().next().value);
+
+    processingGitHubDeliveries.add(delivery);
+    try {
+      // Reserve before sending so a GitHub retry cannot duplicate an uncertain delivery.
+      saveGitHubDelivery(delivery, 'unknown');
+      processedGitHubDeliveries.add(delivery);
+      await sock.sendMessage(CHANNEL_JID, { text: post });
+      saveGitHubDelivery(delivery, 'sent');
+    } finally {
+      processingGitHubDeliveries.delete(delivery);
+    }
+
     pendingChannelDraft = { text: post, source: 'GitHub — Sent', createdAt: new Date().toISOString(), deliveryId: delivery };
     console.log('✅ [GITHUB WEBHOOK] Update ya GitHub imetumwa moja kwa moja kwenye WhatsApp Channel.');
     return res.status(200).send('Update announced to WhatsApp Channel.');
@@ -1383,3 +1544,4 @@ app.listen(port, () => console.log(`Server running on port ${port}`));
 
 startBackupInterval();
 startDml();
+      
