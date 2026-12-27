@@ -1470,13 +1470,13 @@ app.post('/github-webhook', express.raw({ type: 'application/json' }), async (re
     }
 
     const details = payload.commits.slice(-5).map((commit, i) => {
-      const title = String(commit.message || 'Mabadiliko mapya').split('\\n')[0].slice(0, 180);
+      const title = String(commit.message || 'Mabadiliko mapya').split('\n')[0].slice(0, 180);
       return `${i + 1}. ${title}`;
     });
     const changedFiles = [...new Set(payload.commits.flatMap(commit => [
       ...(commit.added || []), ...(commit.modified || []), ...(commit.removed || [])
     ]))].slice(0, 10);
-    const post = `🚀 *MAKER BOT — UPDATE MPYA!*\\n\\nMaboresho mapya yamewekwa kwenye MAKER BOT:\\n\\n${details.join('\\n')}\\n\\n${changedFiles.length ? '📂 Mafaili: \\n' + changedFiles.join(', ') : ''}\\n\\n🤖 Endelea kutumia MAKER BOT.\\n— MAKER-TECH`;
+    const post = `🚀 *MAKER BOT — UPDATE MPYA!*\n\nMaboresho mapya yamewekwa kwenye MAKER BOT:\n\n${details.join('\n')}\n\n${changedFiles.length ? '📂 Mafaili: \n' + changedFiles.join(', ') : ''}\n\n🤖 Endelea kutumia MAKER BOT.\n— MAKER-TECH`;
 
     processingGitHubDeliveries.add(delivery);
     try {
