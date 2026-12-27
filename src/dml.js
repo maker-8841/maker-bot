@@ -4,8 +4,6 @@ import {
     totalCommands,
     commandsReady
 } from '../handlers/commandHandler.js';
-
-await commandsReady;
 import { BufferJSON, WA_DEFAULT_EPHEMERAL, generateWAMessageFromContent, proto, generateWAMessageContent, generateWAMessage, prepareWAMessageMedia, areJidsSameUser, getContentType, downloadContentFromMessage } from '@whiskeysockets/baileys';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
