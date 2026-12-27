@@ -1,4 +1,3 @@
-await commandsReady;
 import {
     commands,
     aliases,
@@ -53,7 +52,7 @@ import { runEval, buildScope, formatResult } from '../lib/evalRunner.js';
 import { sendHtml } from '../lib/sendHtml.js';
 import { handlePollVoteTap, extractPollVoteId } from '../lib/pollVote.js';
 import { primeGroupUsernames, getCachedUsername, resolveTarget as resolveUserTarget, resolveUsernameToJid, resolveMentionsFromText } from '../lib/usernameResolver.js';
-
+await commandsReady;
 const USERNAME_TARGET_COMMANDS = new Set([
     'remove', 'kick', 'yeet', 'boot', 'removemember',
     'promote', 'makeadmin', 'addadmin', 'promoteuser',
