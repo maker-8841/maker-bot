@@ -1,18 +1,245 @@
+
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
 function isSafeAuthFileName(name) {
-    return typeof name === 'string' && name.length > 0 && name.length <= 128 && !name.includes('/') && !name.includes('\\') && !name.includes('..');
+    return (
+        typeof name === 'string' &&
+        name.length > 0 &&
+        name.length <= 128 &&
+        !name.includes('/') &&
+        !name.includes('\\') &&
+        !name.includes('..') &&
+        name !== '.' 
+    );
 }
 
 function looksLikeCreds(obj) {
-    return obj && typeof obj === 'object' && (obj.me || obj.signedIdentityKey || obj.noiseKey || obj.signedPreKey);
+    return Boolean(
+        obj &&
+        typeof obj === 'object' &&
+        (
+            obj.me ||
+            obj.signedIdentityKey ||
+            obj.noiseKey ||
+            obj.signedPreKey
+        )
+    );
+}
+
+function decodeSessionData(input) {
+    let trimmed = String(input || '').trim();
+
+    // Support MAKER-PAIRING and older DML session formats.
+    const PREFIXES = [
+        'MAKER-HOSTING~',
+        'DML-HOSTING~',
+        'DML–HOSTING~',
+        'DML-HOSTING',
+        'DML–HOSTING'
+    ];
+
+    for (const prefix of PREFIXES) {
+        if (trimmed.startsWith(prefix)) {
+            trimmed = trimmed.slice(prefix.length).trim();
+            console.log(`✅ Session prefix recognized: ${prefix}`);
+            break;
+        }
+    }
+
+    // Some session providers return plain JSON.
+    if (trimmed.startsWith('{')) {
+        return trimmed;
+    }
+
+    // Remove whitespace and decode Base64.
+    const base64Data = trimmed.replace(/\s+/g, '');
+
+    if (!base64Data) {
+        throw new Error('Empty session data');
+    }
+
+    const raw = Buffer.from(base64Data, 'base64');
+
+    if (!raw.length) {
+        throw new Error('Invalid Base64 session data');
+    }
+
+    // Try gzip first, then plain Base64 JSON.
+    try {
+        return zlib.gunzipSync(raw).toString('utf8');
+    } catch {
+        return raw.toString('utf8');
+    }
+}
+
+async function fetchSessionLink(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+
+    try {
+        const response = await fetch(url, {
+            signal: controller.signal,
+            headers: {
+                'Cache-Control': 'no-store'
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `Session link returned HTTP ${response.status}`
+            );
+        }
+
+        return (await response.text()).trim();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function getSessionDataFromFile(sessionFilePath) {
+    if (!fs.existsSync(sessionFilePath)) {
+        return '';
+    }
+
+    const fileContent = fs
+        .readFileSync(sessionFilePath, 'utf8')
+        .trim();
+
+    if (!fileContent || fileContent === 'zokk') {
+        return '';
+    }
+
+    try {
+        const parsed = JSON.parse(fileContent);
+
+        const sid =
+            parsed.SESSION_ID ||
+            parsed.session ||
+            parsed.SESSION ||
+            '';
+
+        if (
+            sid &&
+            sid !== 'PASTE_YOUR_SESSION_ID_HERE'
+        ) {
+            return sid;
+        }
+
+        if (
+            looksLikeCreds(parsed) ||
+            (parsed && parsed.files)
+        ) {
+            return fileContent;
+        }
+
+        return '';
+    } catch {
+        return fileContent;
+    }
+}
+
+function importSessionFiles(parsed, sessionDir, credsPath) {
+    if (
+        !parsed ||
+        !parsed.files ||
+        typeof parsed.files !== 'object' ||
+        Array.isArray(parsed.files)
+    ) {
+        throw new Error('Invalid session bundle');
+    }
+
+    const filesToWrite = [];
+
+    for (const [name, encodedData] of Object.entries(parsed.files)) {
+        if (!isSafeAuthFileName(name)) {
+            console.log(`⚠️ Skipping unsafe auth filename: ${name}`);
+            continue;
+        }
+
+        if (typeof encodedData !== 'string') {
+            continue;
+        }
+
+        try {
+            const buffer = Buffer.from(encodedData, 'base64');
+
+            if (buffer.length > 0) {
+                filesToWrite.push([name, buffer]);
+            }
+        } catch {
+            console.log(`⚠️ Could not decode auth file: ${name}`);
+        }
+    }
+
+    let credsBuffer = filesToWrite.find(
+        ([name]) => name === 'creds.json'
+    )?.[1];
+
+    // Support bundles that provide creds separately.
+    if (!credsBuffer && parsed.creds) {
+        credsBuffer = Buffer.from(
+            JSON.stringify(parsed.creds),
+            'utf8'
+        );
+
+        filesToWrite.push(['creds.json', credsBuffer]);
+    }
+
+    if (!credsBuffer) {
+        throw new Error('Session bundle does not contain creds.json');
+    }
+
+    let credsObject;
+
+    try {
+        credsObject = JSON.parse(credsBuffer.toString('utf8'));
+    } catch {
+        throw new Error('creds.json is not valid JSON');
+    }
+
+    if (!looksLikeCreds(credsObject)) {
+        throw new Error('Session credentials are invalid');
+    }
+
+    // Prepare files before replacing existing auth files.
+    const tempDir = path.join(
+        sessionDir,
+        `.session-import-${process.pid}-${Date.now()}`
+    );
+
+    fs.mkdirSync(tempDir, { recursive: true });
+
+    try {
+        for (const [name, buffer] of filesToWrite) {
+            fs.writeFileSync(path.join(tempDir, name), buffer);
+        }
+
+        // Only replace files after the complete bundle is validated.
+        for (const [name] of filesToWrite) {
+            const source = path.join(tempDir, name);
+            const destination = path.join(sessionDir, name);
+
+            fs.renameSync(source, destination);
+        }
+    } finally {
+        fs.rmSync(tempDir, {
+            recursive: true,
+            force: true
+        });
+    }
+
+    if (!fs.existsSync(credsPath)) {
+        throw new Error('creds.json was not saved');
+    }
+
+    return filesToWrite.length;
 }
 
 async function authenticationn() {
@@ -21,125 +248,116 @@ async function authenticationn() {
         const credsPath = path.join(sessionDir, 'creds.json');
         const sessionFilePath = path.join(__dirname, '..', 'session.json');
 
-        if (!fs.existsSync(sessionDir)) {
-            fs.mkdirSync(sessionDir, { recursive: true });
-        }
+        fs.mkdirSync(sessionDir, { recursive: true });
 
+        // SESSION environment variable takes priority.
         let sessionData = process.env.SESSION || '';
 
+        // Fall back to session.json when SESSION is not configured.
         if (!sessionData || sessionData === 'zokk') {
-            if (fs.existsSync(sessionFilePath)) {
-                const fileContent = fs.readFileSync(sessionFilePath, 'utf8').trim();
-                if (fileContent && fileContent !== 'zokk') {
-                    try {
-                        const parsed = JSON.parse(fileContent);
-                        const sid = parsed.SESSION_ID || parsed.session || parsed.SESSION || '';
-                        if (sid && sid !== 'PASTE_YOUR_SESSION_ID_HERE') {
-                            sessionData = sid;
-                        } else if (looksLikeCreds(parsed) || (parsed && parsed.files)) {
-                            sessionData = fileContent;
-                        }
-                    } catch {
-                        sessionData = fileContent;
-                    }
-                }
-            }
+            sessionData = getSessionDataFromFile(sessionFilePath);
         }
 
         if (!sessionData || sessionData === 'zokk') {
-            console.log('⚠️ No session detected! — set SESSION env or paste your session ID in session.json (this message only shows up in the server/host logs, not in WhatsApp — check your hosting dashboard console, not your chats)');
+            console.log(
+                '⚠️ No session detected! Set SESSION or provide session.json.'
+            );
             return;
         }
 
         if (sessionData === 'PASTE_YOUR_SESSION_ID_HERE') {
-            console.log('❌ Wrong session! — placeholder value detected, paste a real session ID');
+            console.log(
+                '❌ Wrong session! Replace the placeholder with a real session.'
+            );
             return;
         }
 
-        const retrievalMatch = String(sessionData).trim().match(/^https?:\/\/[^\/\s]+\/session\/([0-9a-f]{24})$/i);
+        // Support hosted session retrieval links.
+        const retrievalMatch = String(sessionData)
+            .trim()
+            .match(/^https?:\/\/[^\/\s]+\/session\/([0-9a-f]{24})$/i);
+
         if (retrievalMatch) {
             try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 15000);
-                const resp = await fetch(String(sessionData).trim(), { signal: controller.signal, headers: { 'Cache-Control': 'no-store' } });
-                clearTimeout(timer);
-                if (!resp.ok) {
-                    console.log('❌ Wrong session! — session link expired or not found, pair again for a fresh link');
-                    return;
-                }
-                sessionData = (await resp.text()).trim();
-            } catch {
-                console.log('❌ Wrong session! — could not fetch session bundle from the link');
+                sessionData = await fetchSessionLink(
+                    String(sessionData).trim()
+                );
+            } catch (error) {
+                console.log(
+                    '❌ Could not retrieve session link: ' + error.message
+                );
                 return;
             }
         }
 
         let decodedText;
         let parsed;
+
         try {
-            let trimmed = String(sessionData).trim();
-            
-            const PREFIXES = ['DML-HOSTING', 'DML–HOSTING', 'DML-HOSTING~', 'DML–HOSTING~'];
-            for (const p of PREFIXES) {
-                if (trimmed.startsWith(p)) {
-                    trimmed = trimmed.slice(p.length).trim();
-                    break;
-                }
-            }
-            if (trimmed.startsWith('{')) {
-                decodedText = trimmed;
-            } else {
-                const raw = Buffer.from(trimmed, 'base64');
-                try {
-                    decodedText = zlib.gunzipSync(raw).toString('utf8');
-                } catch {
-                    decodedText = raw.toString('utf8');
-                }
-            }
+            decodedText = decodeSessionData(sessionData);
             parsed = JSON.parse(decodedText);
-        } catch {
-            console.log('❌ Wrong session! — session data is corrupted or not valid base64 JSON');
+        } catch (error) {
+            console.log(
+                '❌ Wrong session! Session data is not valid JSON/Base64: ' +
+                error.message
+            );
             return;
         }
 
-        if (parsed && parsed.files && typeof parsed.files === 'object') {
-            let credsText = null;
-            if (typeof parsed.files['creds.json'] === 'string') {
-                try { credsText = Buffer.from(parsed.files['creds.json'], 'base64').toString('utf8'); } catch {}
-            } else if (parsed.creds) {
-                try { credsText = JSON.stringify(parsed.creds); } catch {}
-            }
-            let credsObj = null;
-            try { credsObj = credsText ? JSON.parse(credsText) : null; } catch {}
-            if (!looksLikeCreds(credsObj)) {
-                console.log('❌ Wrong session! — session bundle is missing valid credentials, existing session was not overwritten');
+        // Import a complete multi-file Baileys session bundle.
+        if (
+            parsed &&
+            parsed.files &&
+            typeof parsed.files === 'object'
+        ) {
+            try {
+                const imported = importSessionFiles(
+                    parsed,
+                    sessionDir,
+                    credsPath
+                );
+
+                console.log(
+                    `✅ MAKER BOT session loaded successfully. Files imported: ${imported}`
+                );
+                return;
+            } catch (error) {
+                console.log(
+                    '❌ Session bundle was not imported: ' + error.message
+                );
                 return;
             }
-            let written = 0;
-            for (const [name, b64] of Object.entries(parsed.files)) {
-                if (!isSafeAuthFileName(name) || typeof b64 !== 'string') continue;
-                try {
-                    fs.writeFileSync(path.join(sessionDir, name), Buffer.from(b64, 'base64'));
-                    written++;
-                } catch {}
-            }
-            if (written === 0 || !fs.existsSync(credsPath)) {
-                fs.writeFileSync(credsPath, credsText, 'utf8');
-            }
-            console.log('✅ Session Successfully loaded');
-            return;
         }
 
+        // Backward compatibility: single creds.json session.
         if (!looksLikeCreds(parsed)) {
-            console.log('❌ Wrong session! — session data is missing valid credentials, existing session was not overwritten');
+            console.log(
+                '❌ Wrong session! Session data does not contain valid credentials. Existing auth files were not overwritten.'
+            );
             return;
         }
 
-        fs.writeFileSync(credsPath, decodedText, 'utf8');
-        console.log('✅ Session Successfully loaded');
-    } catch (e) {
-        console.log('❌ Wrong session — ' + e.message);
-        return;
+        // Validate before writing.
+        const credsText = JSON.stringify(parsed, null, 2);
+        const tempCredsPath = path.join(
+            sessionDir,
+            `.creds-${process.pid}-${Date.now()}.tmp`
+        );
+
+        try {
+            fs.writeFileSync(tempCredsPath, credsText, 'utf8');
+            fs.renameSync(tempCredsPath, credsPath);
+        } catch (error) {
+            if (fs.existsSync(tempCredsPath)) {
+                fs.unlinkSync(tempCredsPath);
+            }
+            throw error;
+        }
+
+        console.log('✅ Single-file session loaded successfully.');
+
+    } catch (error) {
+        console.log('❌ Session loading error: ' + error.message);
     }
 }
 
