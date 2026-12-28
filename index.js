@@ -866,28 +866,6 @@ if (
   continue;
 }
 
-            (async () => {
-              const statusSettings = getCachedSettingsSync() || {};
-              const autoView = [true, 'true', 1].includes(statusSettings.autoview);
-              const autoLike = [true, 'true', 1].includes(statusSettings.autolike);
-              if (!autoView && !autoLike) return;
-              const rawPoster = mek.key.participantAlt || mek.key.participant || '';
-              const posterJid = rawPoster.endsWith('@lid')
-                ? await resolveLidForStatus(client, rawPoster).catch(() => rawPoster)
-                : rawPoster;
-              const statusKey = posterJid ? { ...mek.key, participant: posterJid } : mek.key;
-              if (autoView) { try { await client.readMessages([statusKey]); } catch {} }
-              if (autoLike) {
-                try {
-                  const emoji = CHANNEL_EMOJIS[Math.floor(Math.random() * CHANNEL_EMOJIS.length)];
-                  await client.sendMessage('status@broadcast', { react: { text: emoji, key: statusKey } });
-                } catch (error) {
-                  console.log('[STATUS REACTION] Failed:', error?.message || error);
-                }
-              }
-            })().catch(error => console.log('[STATUS HANDLER] Failed:', error?.message || error));
-            continue;
-          }
 
           const m = smsg(client, mek, store);
           const settings = await getCachedSettings().catch(() => ({})) || {};
