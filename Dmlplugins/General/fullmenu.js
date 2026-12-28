@@ -68,19 +68,12 @@ export default {
     for (const category of categories) {
       let commandFiles;
       try {
-        commandFiles = fs.readdirSync(`./plugins/${category.name}`).filter(file => file.endsWith('.js') && file !== 'links.js');
+        commandFiles = fs.readdirSync(path.join(process.cwd(), 'Dmlplugins', category.name)).filter(file => file.endsWith('.js') && file !== 'links.js');
       } catch (e) { continue; }
 
       if (commandFiles.length === 0 && category.name !== 'NSFW') continue;
 
       menuText += `╭─❏ 「 ${category.display}」\n`;
-
-      if (category.name === 'NSFW') {
-        const plus18Commands = ['xvideo'];
-        for (const cmd of plus18Commands) {
-          menuText += `│ *${toFancyFont(cmd)}*\n`;
-        }
-      }
 
       for (const file of commandFiles) {
         let displayName = file.replace('.js', '');
