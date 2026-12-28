@@ -1,27 +1,253 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
-            (async () => {
-              const statusSettings = getCachedSettingsSync() || {};
-              const autoView = [true, 'true', 1].includes(statusSettings.autoview);
-              const autoLike = [true, 'true', 1].includes(statusSettings.autolike);
-              if (!autoView && !autoLike) return;
-              const rawPoster = mek.key.participantAlt || mek.key.participant || '';
-              const posterJid = rawPoster.endsWith('@lid')
-                ? await resolveLidForStatus(client, rawPoster).catch(() => rawPoster)
-                : rawPoster;
-              const statusKey = posterJid ? { ...mek.key, participant: posterJid } : mek.key;
-              if (autoView) { try { await client.readMessages([statusKey]); } catch {} }
-              if (autoLike) {
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+{
+  const _ebPath = path.join(__dirname, 'node_modules/@whiskeysockets/baileys/lib/Utils/event-buffer.js');
+  const _usPath = path.join(__dirname, 'node_modules/@whiskeysockets/baileys/lib/Socket/usync.js');
+  // Do NOT spawn a second Node process or call process.exit() on Heroku.
+  if (fs.existsSync(_ebPath)) {
+    let _src = fs.readFileSync(_ebPath, 'utf8');
+    const _broken = "const stringifyMessageKey = (key) => `${key.remoteJid},${key.id},${key.fromMe ? '1' : '0'}`;";
+    const _fixed  = "const stringifyMessageKey = (key) => key ? `${key.remoteJid},${key.id},${key.fromMe ? '1' : '0'}` : `null,${Date.now()}-${Math.random().toString(36).slice(2)},0`;";
+    if (_src.includes(_broken)) {
+      fs.writeFileSync(_ebPath, _src.replace(_broken, _fixed));
+      console.log('[AutoPatch] event-buffer.js patched.');
+    }
+  }
+
+  if (fs.existsSync(_usPath)) {
+    let _src2 = fs.readFileSync(_usPath, 'utf8');
+    const _o = 'const result = await query(iq);';
+    const _n = 'const result = await query(iq, 8000); /* __USYNC_TIMEOUT_PATCH__ */';
+    const _oldSlow = 'const result = await query(iq, 120000); /* __USYNC_TIMEOUT_PATCH__ */';
+    if (_src2.includes(_o)) {
+      fs.writeFileSync(_usPath, _src2.replace(_o, _n));
+      console.log('[AutoPatch] usync.js timeout patched.');
+    } else if (_src2.includes(_oldSlow)) {
+      fs.writeFileSync(_usPath, _src2.replace(_oldSlow, _n));
+      console.log('[AutoPatch] usync.js timeout patch refreshed.');
+    }
+  }
+}
+
+const _SUPPRESS_LOG_PREFIXES = [
+    'Closing session',
+    'Closing open session in favor of incoming prekey bundle',
+    'Failed to decrypt message with any known session',
+    'Session error:',
+    'Bad MAC',
+    '[LID] ',
+    'Decrypted message with closed session',
+];
+const _matchesSuppress = (s) => _SUPPRESS_LOG_PREFIXES.some(p => s.startsWith(p));
+
+const _nativeLog = console.log;
+console.log = (...a) => {
+    if (typeof a[0] === 'string' && _matchesSuppress(a[0])) return;
+    _nativeLog(...a);
+};
+const _nativeWarn = console.warn;
+console.warn = (...a) => {
+    if (typeof a[0] === 'string' && _matchesSuppress(a[0])) return;
+    _nativeWarn(...a);
+};
+const _nativeError = console.error;
+console.error = (...a) => {
+    if (typeof a[0] === 'string' && _matchesSuppress(a[0])) return;
+    _nativeError(...a);
+};
+
+const _origWrite = process.stdout.write.bind(process.stdout);
+process.stdout.write = function(chunk, encoding, callback) {
+    if (typeof chunk === 'string' && _SUPPRESS_LOG_PREFIXES.some(p => chunk.startsWith(p) || chunk.includes('\n' + p))) {
+        if (typeof encoding === 'function') encoding();
+        else if (typeof callback === 'function') callback();
+        return true;
+    }
+    return _origWrite(chunk, encoding, callback);
+};
+
+import dmlConnect, { useMultiFileAuthState, useSqliteAuthState, DisconnectReason, downloadContentFromMessage, jidDecode, proto, getContentType, makeCacheableSignalKeyStore, Browsers, generateWAMessageContent, generateWAMessageFromContent, jidNormalizedUser, S_WHATSAPP_NET, ALL_WA_PATCH_NAMES } from '@whiskeysockets/baileys';
+import { makeStore } from './lib/MakeStore.js';
+import crmstore from './lib/crmstore.js';
+global.crmstore = crmstore;
+
+import pino from 'pino';
+import { Boom } from '@hapi/boom';
+import FileType from 'file-type';
+import { exec, spawn, execSync } from 'child_process';
+import axios from 'axios';
+import chalk from 'chalk';
+import express from 'express';
+import crypto from 'crypto';
+import PhoneNumber from 'awesome-phonenumber';
+import { imageToWebp, videoToWebp, writeExifImg, writeExifVid } from './lib/exif.js';
+import { isUrl, generateMessageTag, getBuffer, getSizeMedia, fetchJson, sleep } from './lib/botFunctions.js';
+import authenticationn from './auth/auth.js';
+import { smsg } from './handlers/smsg.js';
+import { rememberPoll } from './lib/pollSecrets.js';
+import { recordChannelPost, pickMediaFields } from './lib/groupStatusStore.js';
+import { getGitHubMessages } from './lib/githubMessages.js';
+import { notifyOwnerOfUpdate, maybeSendTestUpdateAlert } from './lib/updateChecker.js';
+import { recordAntighostActivity } from './lib/antighostStore.js';
+import { startAntighostSweeper } from './lib/antighost.js';
+import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid } from './database/config.js';
+import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
+import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
+import { botname } from './config/settings.js';
+import { DateTime } from 'luxon';
+import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
+import groupEvents from './handlers/eventHandler.js';
+import connectionHandler from './handlers/connectionHandler.js';
+import dml from './src/dml.js';
+import antibot from './features/antibot.js';
+import './features/cleanup.js';
+import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
+
+process.env.FFMPEG_PATH = ffmpegInstaller.path;
+
+const app = express();
+const port = process.env.PORT || 10000;
+global.MESSAGE_CACHE_LIMIT = 50000;
+const store = makeStore();
+
+const sessionName = path.join(__dirname, 'Session');
+
+if (!fs.existsSync(sessionName)) {
+  fs.mkdirSync(sessionName, { recursive: true });
+}
+
+console.clear();
+
+const CHANNEL_JID = '120363405329519857@newsletter';
+const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s';
+
+const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
+// Namba ya pairing imeachwa tofauti na namba za admin.
+const DEV_NUMBER = '255757518841';
+const ADMIN_NUMBERS = ['255757518841', '255752088841'];
+
+let currentSock = null;
+
+const lidPhoneCache = new Map();
+const phoneLidCache = new Map();
+const lidMissCache = new Map();
+const LID_MISS_TTL_MS = 60 * 1000;
+
+const MAX_LID_CACHE = 20000;
+
+function _capMap(map, max) {
+    if (map.size > max) {
+        const firstKey = map.keys().next().value;
+        map.delete(firstKey);
+    }
+}
+
+function cacheLidPhone(lidNum, phoneNum) {
+    if (!lidNum || !phoneNum || lidNum === phoneNum) return;
+    if (lidPhoneCache.get(lidNum) === phoneNum) return;
+    lidPhoneCache.set(lidNum, phoneNum);
+    phoneLidCache.set(phoneNum, lidNum);
+    _capMap(lidPhoneCache, MAX_LID_CACHE);
+    _capMap(phoneLidCache, MAX_LID_CACHE);
+    mapLidToPhone(lidNum, phoneNum).catch(() => {});
+}
+
+function resolvePhoneFromLid(jid) {
+    if (!jid) return null;
+    const lidNum = String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
+    if (!lidNum) return null;
+    const cached = lidPhoneCache.get(lidNum);
+    if (cached) return cached;
+    const missAt = lidMissCache.get(lidNum);
+    if (missAt && (Date.now() - missAt) < LID_MISS_TTL_MS) return null;
+    if (missAt) lidMissCache.delete(lidNum);
+    try {
+        const sessionDirs = [
+            path.join(__dirname, 'Session'),
+            path.join(process.cwd(), 'Session'),
+            path.join(__dirname, 'session')
+        ];
+        for (const sessionDir of sessionDirs) {
+            if (!fs.existsSync(sessionDir)) continue;
+            const revFile = path.join(sessionDir, `lid-mapping-${lidNum}_reverse.json`);
+            if (fs.existsSync(revFile)) {
                 try {
-                  const emoji = CHANNEL_EMOJIS[Math.floor(Math.random() * CHANNEL_EMOJIS.length)];
-                  await client.sendMessage('status@broadcast', { react: { text: emoji, key: statusKey } });
-                } catch (error) {
-                  console.log('[STATUS REACTION] Failed:', error?.message || error);
+                    const val = JSON.parse(fs.readFileSync(revFile, 'utf8'));
+                    const n = String(val).split('@')[0].split(':')[0].replace(/\D/g, '');
+                    if (n && n.length >= 7 && n.length <= 15 && n !== lidNum) {
+                        cacheLidPhone(lidNum, n);
+                        return n;
+                    }
+                } catch {}
+            }
+            try {
+                for (const f of fs.readdirSync(sessionDir)) {
+                    if (!f.startsWith('lid-mapping-') || !f.endsWith('.json') || f.includes('_reverse')) continue;
+                    const pnCandidate = f.replace('lid-mapping-', '').replace('.json', '');
+                    if (!/^\d{7,15}$/.test(pnCandidate)) continue;
+                    try {
+                        const val = JSON.parse(fs.readFileSync(path.join(sessionDir, f), 'utf8'));
+                        const lidVal = String(val).split('@')[0].split(':')[0].replace(/\D/g, '');
+                        if (lidVal === lidNum) {
+                            cacheLidPhone(lidNum, pnCandidate);
+                            return pnCandidate;
+                        }
+                    } catch {}
                 }
-              }
-            })().catch(error => console.log('[STATUS HANDLER] Failed:', error?.message || error));
-            continue;
-          }
+            } catch {}
+        }
+    } catch {}
+    lidMissCache.set(lidNum, Date.now());
+    if (lidMissCache.size > 2000) lidMissCache.delete(lidMissCache.keys().next().value);
+    return null;
+}
 
+globalThis.resolvePhoneFromLid = resolvePhoneFromLid;
+globalThis.readLidReverse = (lidNum) => {
+    const r = resolvePhoneFromLid(String(lidNum) + '@lid');
+    return r || null;
+};
+globalThis.cacheLidPhone = cacheLidPhone;
+async function resolvePhoneFromLidAsync(jid) {
+  if (!jid || typeof jid !== 'string') return null;
+  const lidNum = jid.split('@')[0].split(':')[0].replace(/\D/g, '');
+  if (!lidNum) return null;
+
+  const cached = lidPhoneCache.get(lidNum);
+  if (cached) return `${cached}@s.whatsapp.net`;
+
+  // Baileys stores LID reverse mappings alongside the active auth state.
+  try {
+    const _revDirs = [
+      path.join(__dirname, 'Session'),
+      path.join(process.cwd(), 'Session'),
+      path.join(__dirname, 'session')
+    ];
+    for (const dir of _revDirs) {
+      const reverseFile = path.join(dir, `lid-mapping-${lidNum}_reverse.json`);
+            if (!fs.existsSync(reverseFile)) continue;
+      const value = JSON.parse(fs.readFileSync(reverseFile, 'utf8'));
+      const number = String(value).split('@')[0].split(':')[0].replace(/\D/g, '');
+      if (number.length >= 7 && number.length <= 15 && number !== lidNum) {
+        cacheLidPhone(lidNum, number);
+        return `${number}@s.whatsapp.net`;
+      }
+    }
+  } catch (error) {
+    console.log('[LID] Reverse mapping read failed:', error?.message || error);
+  }
+
+  const sock = global._dmlCurrentClient || currentSock;
+  try {
+    let groups = global._dmlGroupMetaCache
+      ? [...global._dmlGroupMetaCache.values()].map(entry => entry?.data).filter(Boolean)
+      : [];
     if (!groups.length && sock?.groupFetchAllParticipating) {
       groups = Object.values(await sock.groupFetchAllParticipating());
     }
@@ -121,6 +347,7 @@ if (global._dmlShuttingDown === undefined) global._dmlShuttingDown = false;
 
 async function startDml() {
   if (global._dmlIsStarting) return;
+  // Skip restart if already connected and healthy
   try {
     const existing = global._dmlCurrentClient;
     if (existing?.ws && (existing.ws.isOpen === true || existing.user?.id)) {
@@ -135,6 +362,7 @@ async function startDml() {
 
   try {
     if (!fs.existsSync(sessionName)) fs.mkdirSync(sessionName, { recursive: true });
+
     await commandsReady;
     try { console.log(`✔ Commands ready: ${totalCommands} loaded`); } catch {}
     await authenticationn();
@@ -144,6 +372,7 @@ async function startDml() {
       clearTimeout(global._dmlReconnectTimer);
       global._dmlReconnectTimer = null;
     }
+
     if (cleanupInterval) clearInterval(cleanupInterval);
     if (memoryCheckInterval) clearInterval(memoryCheckInterval);
     if (autobioInterval) clearInterval(autobioInterval);
@@ -153,6 +382,7 @@ async function startDml() {
 
     cleanupInterval = setInterval(cleanupSessionFiles, 24 * 60 * 60 * 1000);
     cleanupSessionFiles();
+
     memoryCheckInterval = setInterval(() => {
       try {
         const usedMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
@@ -168,14 +398,12 @@ async function startDml() {
         if (silentMs < 5 * 60 * 1000) return;
         if (!cl.ws || !cl.ws.isOpen) {
           console.log('⚠️ [WATCHDOG] WebSocket not open — reconnecting...');
-          global._dmlCurrentClient = null;
+                    global._dmlCurrentClient = null;
           try { cl.ev.removeAllListeners(); } catch {}
-          try { cl.ws?.close(); } catch {}
-          if (!global._dmlReconnectTimer) {
+          try { cl.ws?.close(); } catch {}          if (!global._dmlReconnectTimer) {
             global._dmlReconnectTimer = setTimeout(() => { global._dmlReconnectTimer = null; startDml(); }, 3000);
           }
-        } else {
-          try {
+        } else {          try {
             await cl.query({ tag: 'iq', attrs: { to: 's.whatsapp.net', xmlns: 'passive', type: 'set' }, content: [{ tag: 'active', attrs: {} }] });
           } catch(e) {
             console.log('⚠️ [WATCHDOG] Ping failed — forcing reconnect...');
@@ -203,6 +431,7 @@ async function startDml() {
         global._dmlShuttingDown = false;
       }
     }
+        // Retry settings loading: database/cache may still be initializing after deploy.
     let settingss = null;
     for (let attempt = 1; attempt <= 5; attempt++) {
       try {
@@ -228,19 +457,19 @@ async function startDml() {
     const { autobio } = settingss;
     let version;
     try {
-      const _vController = new AbortController();
-      const _vTimer = setTimeout(() => _vController.abort(), 8000);
-      let _vResp;
-      try {
-        _vResp = await fetch('https://raw.githubusercontent.com/WhiskeySockets/Baileys/master/src/Defaults/baileys-version.json', { signal: _vController.signal });
-      } finally {
-        clearTimeout(_vTimer);
-      }
-      version = (await _vResp.json()).version;
-      if (!Array.isArray(version) || version.length < 3) throw new Error('bad version');
+        const _vController = new AbortController();
+        const _vTimer = setTimeout(() => _vController.abort(), 8000);
+        let _vResp;
+        try {
+            _vResp = await fetch('https://raw.githubusercontent.com/WhiskeySockets/Baileys/master/src/Defaults/baileys-version.json', { signal: _vController.signal });
+        } finally {
+            clearTimeout(_vTimer);
+        }
+        version = (await _vResp.json()).version;
+              if (!Array.isArray(version) || version.length < 3) throw new Error('bad version');
     } catch (_ve) {
-      version = [2, 3000, 1015901307];
-      console.log('⚠️ [VERSION] Failed to fetch Baileys version, using fallback:', version.join('.'));
+        version = [2, 3000, 1015901307];
+        console.log('⚠️ [VERSION] Failed to fetch Baileys version, using fallback:', version.join('.'));
     }
     const { saveCreds, state } = await useSqliteAuthState(sessionName, { migrateFromFolder: sessionName });
 
@@ -248,9 +477,27 @@ async function startDml() {
       if (!state.creds.myAppStateKeyId) {
         state.creds.myAppStateKeyId = 'AAAAAIDq';
         try { await saveCreds(); } catch (_) {}
-      }
+              }
     }
 
+    const client = dmlConnect({
+      printQRInTerminal: false,
+      syncFullHistory: false,
+      markOnlineOnConnect: false,
+      connectTimeoutMs: 60000,
+      defaultQueryTimeoutMs: 60000,
+      keepAliveIntervalMs: 25000,
+      generateHighQualityLinkPreview: true,
+      emitOwnEvents: true,
+      fireInitQueries: true,
+      retryRequestDelayMs: 250,
+      maxMsgRetryCount: 5,
+      enableAutoSessionRecreation: true,
+      getMessage: async (key) => {
+        const msg = store.loadMessage(key.remoteJid, key.id);
+        return msg?.message || undefined;
+      },
+      transactionOpts: { maxCommitRetries: 3, delayBetweenTriesMs: 500 },
       patchMessageBeforeSending: (message) => {
         try {
           if (!message || typeof message !== 'object') return message;
@@ -501,7 +748,6 @@ async function startDml() {
           // Empty group protocol notifications still feed anti-bot detection.
           if (!mek.message && rawRemoteJid !== 'status@broadcast' && !rawRemoteJid.endsWith('@newsletter')) {
             if (remoteJid.endsWith('@g.us') && !mek.key.fromMe) {
-
               const sender = mek.key.participantAlt || mek.key.participant || '';
               if (sender) {
                 Promise.resolve(antibot(client, {
@@ -514,97 +760,112 @@ async function startDml() {
           }
 
           /// Status updates are handled separately and never passed to command parsing.
-          if (
-            rawRemoteJid === 'status@broadcast' ||
-            mek.key.remoteJidAlt === 'status@broadcast'
-          ) {
-            if (!global._statusSeen) global._statusSeen = new Set();
+if (
+  rawRemoteJid === 'status@broadcast' ||
+  mek.key.remoteJidAlt === 'status@broadcast'
+) {
+  if (!global._statusSeen) global._statusSeen = new Set();
 
-            const statusId = mek.key.id || '';
+  const statusId = mek.key.id || '';
 
-            if (statusId && global._statusSeen.has(statusId)) continue;
+  if (statusId && global._statusSeen.has(statusId)) continue;
 
-            if (statusId) {
-              global._statusSeen.add(statusId);
+  if (statusId) {
+    global._statusSeen.add(statusId);
 
-              if (global._statusSeen.size > 300) {
-                global._statusSeen.delete(
-                  global._statusSeen.values().next().value
-                );
-              }
+    if (global._statusSeen.size > 300) {
+      global._statusSeen.delete(
+        global._statusSeen.values().next().value
+      );
+    }
+  }
+
+  (async () => {
+    // Read settings through the async cache loader.
+    const statusSettings = await getCachedSettings().catch(() => ({}));
+
+    const autoView = [true, 'true', 1].includes(statusSettings.autoview);
+    const autoLike = [true, 'true', 1].includes(statusSettings.autolike);
+
+    if (!autoView && !autoLike) return;
+
+    const rawPoster =
+      mek.key.participantAlt ||
+      mek.key.participant ||
+      '';
+
+    let posterJid = rawPoster;
+
+    if (rawPoster.endsWith('@lid')) {
+      posterJid = await resolveLidForStatus(client, rawPoster)
+              .catch(() => rawPoster);
+    }
+
+    const statusKey = {
+      ...mek.key,
+      remoteJid: 'status@broadcast',
+      participant: posterJid || rawPoster
+    };
+
+    // Auto view status
+    if (autoView) {
+      try {
+        await client.readMessages([statusKey]);
+      } catch (error) {
+        console.log(
+          '[STATUS VIEW] Failed:',
+          error?.message || error
+        );
+      }
+    }
+
+    // Auto like status
+    if (autoLike) {
+      try {
+        const configuredEmoji = statusSettings.autolikeemoji;
+
+        const emojis = [
+          '❤️', '🔥', '😂', '😍', '👏',
+          '🥰', '💯', '😭', '🤣', '🙏',
+          '👌', '💪', '🤩', '😎', '🥳',
+          '✨', '💀', '🤯', '😤', '👀'
+        ];
+
+        const emoji =
+          !configuredEmoji || configuredEmoji === 'random'
+            ? emojis[Math.floor(Math.random() * emojis.length)]
+            : configuredEmoji;
+
+        await client.sendMessage(
+          'status@broadcast',
+          {
+            react: {
+              text: emoji,
+              key: statusKey
             }
-
-            (async () => {
-              const statusSettings = await getCachedSettings().catch(() => ({}));
-
-              const autoView = [true, 'true', 1].includes(statusSettings.autoview);
-              const autoLike = [true, 'true', 1].includes(statusSettings.autolike);
-
-              if (!autoView && !autoLike) return;
-
-              const rawPoster =
-                mek.key.participantAlt ||
-                mek.key.participant ||
-                '';
-
-              let posterJid = rawPoster;
-
-              if (rawPoster.endsWith('@lid')) {
-                posterJid = await resolveLidForStatus(client, rawPoster)
-                  .catch(() => rawPoster);
-              }
-
-              const statusKey = {
-                ...mek.key,
-                remoteJid: 'status@broadcast',
-                participant: posterJid || rawPoster
-              };
-
-              if (autoView) {
-                try {
-                  await client.readMessages([statusKey]);
-                } catch (error) {
-                  console.log('[STATUS VIEW] Failed:', error?.message || error);
-                }
-              }
-
-              if (autoLike) {
-                try {
-                  const configuredEmoji = statusSettings.autolikeemoji;
-
-                  const emojis = [
-                    '❤️', '🔥', '😂', '😍', '👏',
-                    '🥰', '💯', '😭', '🤣', '🙏',
-                    '👌', '💪', '🤩', '😎', '🥳',
-                    '✨', '💀', '🤯', '😤', '👀'
-                  ];
-
-                  const emoji =
-                    !configuredEmoji || configuredEmoji === 'random'
-                      ? emojis[Math.floor(Math.random() * emojis.length)]
-                      : configuredEmoji;
-
-                  await client.sendMessage(
-                    'status@broadcast',
-                    {
-                      react: {
-                        text: emoji,
-                        key: statusKey
-                      }
-                    }
-                  );
-
-                  console.log(`[STATUS REACTION] Success: ${emoji} -> ${statusId}`);
-                } catch (error) {
-                  console.log('[STATUS REACTION] Failed:', error?.message || error);
-                }
-              }
-            })().catch(error => {
-              console.log('[STATUS HANDLER] Failed:', error?.message || error);
-            });
-
-            continue;
           }
+        );
+
+        console.log(
+          `[STATUS REACTION] Success: ${emoji} -> ${statusId}`
+        );
+      } catch (error) {
+        console.log(
+          '[STATUS REACTION] Failed:',
+          error?.message || error
+        );
+      }
+    }
+  })().catch(error => {
+    console.log(
+      '[STATUS HANDLER] Failed:',
+      error?.message || error
+    );
+  });
+
+  continue;
+}
+
 
           const m = smsg(client, mek, store);
           const settings = await getCachedSettings().catch(() => ({})) || {};
@@ -622,8 +883,7 @@ async function startDml() {
               const creator = mek.key.participant || mek.key.remoteJid || remoteJid;
               const opts = (pollContent.options || []).map(option => option.optionName).filter(Boolean);
               if (secret) rememberPoll(remoteJid, mek.key.id, secret, creator, {
-                participantAlt: mek.key.participantAlt || '', remoteJidAlt: mek.key.remoteJidAlt || '',
-                addressingMode: mek.key.addressingMode || '', options: opts
+                participantAlt: mek.key.participantAlt || '', remoteJidAlt: mek.key.remoteJidAlt || '',                addressingMode: mek.key.addressingMode || '', options: opts
               });
             }
           } catch (error) {
@@ -675,8 +935,7 @@ async function startDml() {
         return (decode.user && decode.server && decode.user + "@" + decode.server) || jid;
       } else return jid;
     };
-
-    client.getName = (jid, withoutContact = false) => {
+        client.getName = (jid, withoutContact = false) => {
       const id = client.decodeJid(jid);
       withoutContact = client.withoutContact || withoutContact;
       let v;
@@ -693,7 +952,7 @@ async function startDml() {
     };
 
     client.public = true;
-    try { Object.defineProperty(client, 'public', { get: () => true, set: () => {}, configurable: true }); } catch { client.public = true; }
+    try { Object.defineProperty(client, 'public', { get: () => true, set: () => {}, configurable: true }); } catch { client.public = true; } // always process commands including fromMe
     client.serializeM = (m) => smsg(client, m, store);
 
     client.ev.on("group-participants.update", async (m) => {
@@ -717,7 +976,6 @@ async function startDml() {
               global._dmlPresenceMap.set(_phoneStr + '@s.whatsapp.net', _entry);
               global._dmlPresenceMap.set(_phoneStr, _entry);
             }
-
           } else {
             global._dmlPresenceMap.set(_rawNum + '@s.whatsapp.net', _entry);
             global._dmlPresenceMap.set(_rawNum, _entry);
@@ -735,12 +993,9 @@ async function startDml() {
       if (connection !== "open") {
         stopChannelAutoPoster();
         if (global._dmlKeepalive) { clearInterval(global._dmlKeepalive); global._dmlKeepalive = null; }
-        if (global._dmlDrainInterval) { clearInterval(global._dmlDrainInterval); global._dmlDrainInterval = null; }
-        if (global._dmlDrainTimer) { clearTimeout(global._dmlDrainTimer); global._dmlDrainTimer = null; }
+        if (global._dmlDrainInterval) { clearInterval(global._dmlDrainInterval); global._dmlDrainInterval = null; }        if (global._dmlDrainTimer) { clearTimeout(global._dmlDrainTimer); global._dmlDrainTimer = null; }
         if (global._dmlGhost) { clearInterval(global._dmlGhost); global._dmlGhost = null; }
-      }
-
-      if (connection === "open") {
+      }      if (connection === "open") {
         startChannelAutoPoster(client);
         if (global._dmlReconnectTimer) {
           clearTimeout(global._dmlReconnectTimer);
@@ -780,6 +1035,7 @@ async function startDml() {
         if (client.ws && typeof client.ws.on === 'function') {
           client.ws.on('close', () => {
             console.log('🔌 [WS CLOSE] WebSocket closed (reconnect handled by connection.update)');
+            // Do not startDml here — avoids double reconnect with connection === "close"
           });
           client.ws.on('CB:ib', (node) => {
             const child = (node?.content || []).map(c => c?.tag).join(',');
@@ -812,14 +1068,12 @@ async function startDml() {
 
         if (global._dmlBatchPoll) clearInterval(global._dmlBatchPoll);
         global._dmlBatchPoll = null;
-      }
-
-      if (connection === "close") {
+      }      if (connection === "close") {
         console.log('📡 [CONNECTION] close reason=', reason, lastDisconnect?.error?.message || '');
         if (global._dmlShuttingDown) return;
         global._dmlCurrentClient = null;
 
-        if (reason === DisconnectReason.loggedOut || reason === 401) {
+        if (reason === DisconnectReason.loggedOut || reason === 401) {          // Preserve the existing auth directory. Never erase a user's session automatically.
           invalidateSettings();
           console.log(chalk.red('\n╭─❏ 「 SESSION LOGGED OUT 」'));
           console.log(chalk.red('│ The WhatsApp session is no longer valid (401 / logged out).'));
@@ -893,8 +1147,7 @@ async function startDml() {
       fs.writeFileSync(trueFileName, buffer);
       return trueFileName;
     };
-
-    global._dmlIsStarting = false;
+        global._dmlIsStarting = false;
   } catch (error) {
     console.log('❌ [START TOXIC ERROR]:', error);
     global._dmlCurrentClient = null;
@@ -904,23 +1157,22 @@ async function startDml() {
 }
 
 function cleanupSessionFiles() {
-  try {
-    if (!fs.existsSync(sessionName)) return;
-    const files = fs.readdirSync(sessionName);
-    // Keep SQLite sidecar/journal files too; deleting them can corrupt auth.db.
-    const keepFiles = ['channel-auto-post-state.json', 'github-webhook-deliveries.json', 'creds.json', 'auth.db', 'auth.db-wal', 'auth.db-shm', 'auth.db-journal', 'app-state-sync-version-', 'pre-key-', 'session-', 'sender-key-', 'app-state-sync-key-', 'lid-mapping-'];
-    files.forEach(file => {
-      const filePath = path.join(sessionName, file);
-      try {
-        const stats = fs.statSync(filePath);
-        const shouldKeep = keepFiles.some(pattern => pattern.endsWith('-') ? file.startsWith(pattern) : file === pattern);
-        if (!shouldKeep) {
-          const hoursOld = (Date.now() - stats.mtimeMs) / (1000 * 60 * 60);
-          if (hoursOld > 24) fs.unlinkSync(filePath);
-        }
-      } catch (fileError) {}
-    });
-  } catch (error) {}
+    try {
+        if (!fs.existsSync(sessionName)) return;
+        const files = fs.readdirSync(sessionName);
+        // Keep SQLite sidecar/journal files too; deleting them can corrupt auth.db.
+        const keepFiles = ['channel-auto-post-state.json', 'github-webhook-deliveries.json', 'creds.json', 'auth.db', 'auth.db-wal', 'auth.db-shm', 'auth.db-journal', 'app-state-sync-version-', 'pre-key-', 'session-', 'sender-key-', 'app-state-sync-key-', 'lid-mapping-'];
+        files.forEach(file => {
+            const filePath = path.join(sessionName, file);
+            try {
+                const stats = fs.statSync(filePath);
+                const shouldKeep = keepFiles.some(pattern => pattern.endsWith('-') ? file.startsWith(pattern) : file === pattern);
+                if (!shouldKeep) {
+                    const hoursOld = (Date.now() - stats.mtimeMs) / (1000 * 60 * 60);
+                    if (hoursOld > 24) fs.unlinkSync(filePath);
+                }
+            } catch (fileError) {}        });
+    } catch (error) {}
 }
 
 // ============================================================
@@ -1022,6 +1274,7 @@ async function publishNextGitHubMessage(sock) {
       .update(`${selected.title.trim()}\n${selected.message.trim()}`)
       .digest('hex');
 
+    // Save reservation before sending to avoid duplicate posts after restarts.
     state.deliveries[reservedId] = {
       status: 'sending',
       title: selected.title.trim(),
@@ -1089,6 +1342,8 @@ function requireChannelPanel(req, res, next) {
 
 /* MAKER CHANNEL MESSAGES API */
 const CHANNEL_API_KEY = process.env.CHANNEL_API_KEY || '';
+// Prevent duplicate requests while this process is alive. The channel app also
+// records "sending" before calling this endpoint, so uncertain deliveries are not retried.
 const channelApiDeliveries = new Map();
 const channelApiInFlight = new Set();
 
@@ -1144,19 +1399,22 @@ app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async
       whatsappMessageId: result?.key?.id || null
     });
   } catch (error) {
+    // Never retry automatically: WhatsApp may have accepted the message before
+    // the connection failed while returning the acknowledgement.
     channelApiDeliveries.set(messageId, 'unknown');
     console.error('[MAKER CHANNEL AUTOMATION] Delivery status unknown:', error?.message || error);
     return res.status(502).json({
       success: false,
       status: 'unknown',
       error: 'Delivery status unknown. Do not retry.'
-    });
+          });
   } finally {
     channelApiInFlight.delete(messageId);
   }
 });
 
 console.log('[MAKER CHANNEL AUTOMATION] POST /api/automation/channel-send registered');
+
 
 // GitHub pushes create an editable draft; they do NOT publish automatically.
 app.post('/github-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
@@ -1190,6 +1448,7 @@ app.post('/github-webhook', express.raw({ type: 'application/json' }), async (re
 
     processingGitHubDeliveries.add(delivery);
     try {
+      // Reserve before sending so a GitHub retry cannot duplicate an uncertain delivery.
       saveGitHubDelivery(delivery, 'unknown');
       processedGitHubDeliveries.add(delivery);
       await sock.sendMessage(CHANNEL_JID, { text: post });
@@ -1217,7 +1476,6 @@ app.post('/api/channel-draft', express.json({ limit: '100kb' }), requireChannelP
   pendingChannelDraft = { text, source: 'Manual / Edited', createdAt: new Date().toISOString(), deliveryId: pendingChannelDraft.deliveryId };
   res.json({ ok: true, draft: pendingChannelDraft });
 });
-
 app.post('/api/channel-send', express.json({ limit: '100kb' }), requireChannelPanel, async (req, res) => {
   try {
     const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
@@ -1264,3 +1522,4 @@ app.listen(port, () => console.log(`Server running on port ${port}`));
 
 startBackupInterval();
 startDml();
+      
