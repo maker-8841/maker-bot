@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [repair/index-js-status-duplicate]
+    branches: [main]
 
 jobs:
   syntax:
@@ -16,9 +16,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check index.js syntax
-        run: node --check index.js
-      - name: Check startup scripts syntax
+      - name: Check core and repaired plugin syntax
         run: |
+          node --check index.js
           node --check diagnose.mjs
           node --check patch-baileys.js
+          node --check handlers/commandHandler.js
+          node --check Dmlplugins/NSFW/xvideos.js
+          node --check Dmlplugins/Downloader/xvideo.js
+          node --check Dmlplugins/General/fullmenu.js
+          node --check Dmlplugins/General/nsfwmenu.js
+          node --check lib/xvideoSearch.js
