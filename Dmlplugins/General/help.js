@@ -30,7 +30,8 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
             return;
         }
 
-        const cmdName = args[0].toLowerCase().replace(/^\./, '');
+        const requestedCmdName = args[0].toLowerCase().replace(/^\./, '');
+        const cmdName = context.aliases?.[requestedCmdName] || requestedCmdName;
 
         const helpData = {
             waifu: { usage: `${effectivePrefix}waifu`, desc: 'Get a random anime waifu image. Aliases: animegirl, waifupic' },
