@@ -157,7 +157,7 @@ function resolveLidToPhoneNumber(lidJid) {
             const { resolveJidFromLid } = require ? null : null;
         } catch {}
         try {
-            // dynamic import path not available sync — read session files directly
+            // Read existing reverse LID mappings without changing any Session/Auth files.
             const sessionDirs = [
                 path.join(__dirname, '../Session'),
                 path.join(process.cwd(), 'Session'),
@@ -166,25 +166,16 @@ function resolveLidToPhoneNumber(lidJid) {
             for (const sessionDir of sessionDirs) {
                 if (!fs.existsSync(sessionDir)) continue;
                 const revFile = path.join(sessionDir, `lid-mapping-${lidNumber}_reverse.json`);
-                if (fs.existsSync(revFile)) {
-                    const raw = fs.readFileSync(revFile, 'utf-8');
-                    const jid = JSON.parse(raw);
-                    const n = String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
-                    if (n && n.length >= 7 && n.length <= 15 && n !== lidNumber) {
-                        lidMappingCache.set(lidNumber, n);
-                        if (globalThis.lidPhoneCache) globalThis.lidPhoneCache.set(lidNumber, n);
-                        return n + '@s.whatsapp.net';
-                    }
+                if (!fs.existsSync(revFile)) continue;
+
+                const raw = fs.readFileSync(revFile, 'utf-8');
+                const jid = JSON.parse(raw);
+                const n = String(jid).split('@')[0].split(':')[0].replace(/\\D/g, '');
+                if (n && n.length >= 7 && n.length <= 15 && n !== lidNumber) {
+                    lidMappingCache.set(lidNumber, n);
+                    if (globalThis.lidPhoneCache) globalThis.lidPhoneCache.set(lidNumber, n);
+                    return n + '@s.whatsapp.net';
                 }
-                                            const lidVal = String(val).split('@')[0].split(':')[0].replace(/\D/g, '');
-                            if (lidVal === lidNumber) {
-                                lidMappingCache.set(lidNumber, pnCandidate);
-                                if (globalThis.lidPhoneCache) globalThis.lidPhoneCache.set(lidNumber, pnCandidate);
-                                return pnCandidate + '@s.whatsapp.net';
-                            }
-                        } catch {}
-                    }
-                } catch {}
             }
         } catch {}
         lidScanMissCache.set(lidNumber, Date.now());
