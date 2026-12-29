@@ -49,6 +49,14 @@ async function fetchLatestVersion(repo, branch) {
     return res.data?.version || null;
 }
 
+async function fetchLatestCommit(repo) {
+    const res = await axios.get('https://api.github.com/repos/' + repo + '/commits/main', {
+        timeout: 20000,
+        headers: { 'User-Agent': 'Maker Bot', Accept: 'application/vnd.github+json' }
+    });
+    return String(res.data?.sha || '').trim() || null;
+}
+
 function cmpVer(a, b) {
     const pa = String(a).split('-')[0].split('.').map(n => parseInt(n, 10) || 0);
     const pb = String(b).split('-')[0].split('.').map(n => parseInt(n, 10) || 0);
@@ -143,15 +151,27 @@ export default {
 
                 let botLatest = null;
                 let bailsLatest = null;
+                let botLatestCommit = null;
+                let botCurrentCommit = process.env.HEROKU_SLUG_COMMIT || process.env.SOURCE_VERSION || process.env.GIT_COMMIT || '';
                 let checkFailed = false;
                 try { botLatest = await fetchLatestVersion(REPO, 'main'); } catch { checkFailed = true; }
                 try { bailsLatest = await fetchLatestVersion(bInfo.repo, bInfo.branch); } catch { checkFailed = true; }
-
-                const botOutdated = !botLocal || (botLatest ? cmpVer(botLatest, botLocal) > 0 : false);
+                try { botLatestCommit = await fetchLatestCommit(REPO); } catch { checkFailed = true; }
+                if (!botCurrentCommit) {
+                    try {
+                        const localCommit = await execAsync('git rev-parse HEAD', opts);
+                        botCurrentCommit = String(localCommit.stdout || '').trim();
+                    } catch {}
+                }
+                const commitOutdated = Boolean(botLatestCommit && botCurrentCommit && botLatestCommit !== botCurrentCommit);
+                const botOutdated = !botLocal || (botLatest ? cmpVer(botLatest, botLocal) > 0 : false) || commitOutdated;
                 const bailsOutdated = !bailsLocal || (bailsLatest ? cmpVer(bailsLatest, bailsLocal) > 0 : false);
 
+                const shortCurrentCommit = botCurrentCommit ? botCurrentCommit.slice(0, 7) : 'unknown';
+                const shortLatestCommit = botLatestCommit ? botLatestCommit.slice(0, 7) : 'unknown';
                 const statusLines = [
                     'Maker Bot: ' + (botLocal || 'unknown') + ' → ' + (botLatest || 'unknown') + (botOutdated ? ' ⬆️' : ' ✅'),
+                    'Code: ' + shortCurrentCommit + ' → ' + shortLatestCommit + (commitOutdated ? ' ⬆️' : ' ✅'),
                     'Baileys: ' + (bailsLocal || 'not installed') + ' → ' + (bailsLatest || 'unknown') + (bailsOutdated ? ' ⬆️' : ' ✅')
                 ];
 
