@@ -51,6 +51,24 @@ import { sendHtml } from '../lib/sendHtml.js';
 import { handlePollVoteTap, extractPollVoteId } from '../lib/pollVote.js';
 import { primeGroupUsernames, getCachedUsername, resolveTarget as resolveUserTarget, resolveUsernameToJid, resolveMentionsFromText } from '../lib/usernameResolver.js';
 await commandsReady;
+
+// Commands temporarily wrap client.sendMessage to track their final reaction.
+// Serialize command execution per WhatsApp socket so concurrent messages cannot
+// overwrite one another's wrappers or restore a stale wrapper.
+const _clientCommandTails = new WeakMap();
+async function acquireClientCommandLock(client) {
+    const previous = _clientCommandTails.get(client) || Promise.resolve();
+    let releaseCurrent;
+    const current = new Promise(resolve => { releaseCurrent = resolve; });
+    const tail = previous.then(() => current);
+    _clientCommandTails.set(client, tail);
+    await previous;
+    return () => {
+        releaseCurrent();
+        if (_clientCommandTails.get(client) === tail) _clientCommandTails.delete(client);
+    };
+}
+
 const USERNAME_TARGET_COMMANDS = new Set([
     'remove', 'kick', 'yeet', 'boot', 'removemember',
     'promote', 'makeadmin', 'addadmin', 'promoteuser',
@@ -604,7 +622,11 @@ if (xvideoReplyHandled) return;
 
         let resolvedCommandName = aliases[commandName] || commandName;
         let cmd = commands[resolvedCommandName];
-        if (cmd) console.log('⚡ [CMD]', resolvedCommandName, 'from', (m.sender||'').split('@')[0]);
+        if (cmd) {
+            console.log('⚡ [CMD]', resolvedCommandName, 'from', (m.sender||'').split('@')[0]);
+        } else if (commandName) {
+            console.warn('⚠️ [CMD UNKNOWN]', commandName, 'prefix=', usedPrefix || '(none)', 'body=', body.slice(0, 100));
+        }
         // Build command arguments safely for normal, multi-prefix and prefix-free modes.
         const _activePrefix = typeof usedPrefix === 'string' ? usedPrefix : '';
         const _commandSource = commandName ? body.slice(_activePrefix.length).trim() : '';
@@ -850,6 +872,8 @@ if (xvideoReplyHandled) return;
             if (mode === 'inbox' && m.isGroup) return;
         }
 
+        const releaseCommandLock = cmd ? await acquireClientCommandLock(client) : null;
+        try {
         const isStealthOn = stealth === 'true' || stealth === true;
         if (!client._stealthGate) {
             client._stealthGate = true;
@@ -1197,6 +1221,9 @@ if (xvideoReplyHandled) return;
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 } catch {}
             }
+        }
+        } finally {
+            releaseCommandLock?.();
         }
 
         autoai({ client, m, settings, botNumber, body, isDev, isSudo, Owner,
