@@ -52,17 +52,17 @@ export default async (context) => {
 
             await client.sendMessage(m.chat, {
                 text:
-                    `✅ *BROADCAST IMEKAMILIKA*\n\n` +
-                    `Groups zilizopokea: ${sent}\n` +
-                    `Zilizoshindwa: ${failed}\n` +
-                    `Jumla: ${groupIds.length}`
+                    `✅ *BROADCAST COMPLETED*\n\n` +
+                    `Groups reached: ${sent}\n` +
+                    `Failed: ${failed}\n` +
+                    `Total groups: ${groupIds.length}`
             });
 
         } catch (error) {
             console.error('[BROADCAST ERROR]', error);
 
             await client.sendMessage(m.chat, {
-                text: `❌ Broadcast imeshindwa: ${error.message}`
+                text: `❌ Broadcast failed: ${error.message}`
             });
         }
     });
