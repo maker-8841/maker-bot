@@ -36,33 +36,33 @@ export default [
         run: async ({ client, m, text, prefix }) => {
             const number = getUserNumber(m);
             if (!number || number.length < 7) {
-                return client.sendMessage(m.chat, { text: box(['Imeshindikana kutambua namba yako ya WhatsApp.']) });
+                return client.sendMessage(m.chat, { text: box(['Unable to identify your WhatsApp number.']) });
             }
             const raw = String(text || '').trim();
             const separator = raw.indexOf('|');
             if (separator < 1 || separator === raw.length - 1) {
                 return client.sendMessage(m.chat, { text: box([
-                    `Matumizi: ${prefix}teach swali | jibu`,
-                    'Mfano: .teach Mnafanya kazi saa ngapi? | Tunapatikana Jumatatu hadi Jumamosi, saa 2 asubuhi hadi 12 jioni.',
-                    `Orodha: ${prefix}teachlist`,
-                    `Futa moja: ${prefix}teachdelete 1`,
-                    `Futa zote: ${prefix}teachclear`
+                    `Usage: ${prefix}teach question | answer`,
+                    'Example: .teach What are your business hours? | We are open Monday to Saturday, 8:00 AM to 6:00 PM.',
+                    `List: ${prefix}teachlist`,
+                    `Delete one: ${prefix}teachdelete 1`,
+                    `Delete all: ${prefix}teachclear`
                 ]) });
             }
             const question = raw.slice(0, separator).trim();
             const answer = raw.slice(separator + 1).trim();
             if (question.length < 3 || answer.length < 2 || question.length > 500 || answer.length > 1200) {
-                return client.sendMessage(m.chat, { text: box(['Swali liwe na herufi 3–500 na jibu liwe na herufi 2–1200.']) });
+                return client.sendMessage(m.chat, { text: box(['The question must be 3–500 characters and the answer must be 2–1,200 characters.']) });
             }
             const rows = await readTraining(number);
             const existing = rows.findIndex(item => String(item.question).toLowerCase() === question.toLowerCase());
             if (existing >= 0) rows[existing] = { question, answer, updatedAt: new Date().toISOString() };
             else {
-                if (rows.length >= 40) return client.sendMessage(m.chat, { text: box(['Umefikia kikomo cha maswali 40. Futa baadhi kabla ya kuongeza mengine.']) });
+                if (rows.length >= 40) return client.sendMessage(m.chat, { text: box(['You have reached the 40-question limit. Delete some entries before adding more.']) });
                 rows.push({ question, answer, createdAt: new Date().toISOString() });
             }
             await saveTraining(number, rows);
-            return client.sendMessage(m.chat, { text: box([existing >= 0 ? 'Jibu lako limeboreshwa.' : 'Swali na jibu vimehifadhiwa.', 'AI itatumia maelezo haya inapopata swali linalohusiana.']) });
+            return client.sendMessage(m.chat, { text: box([existing >= 0 ? 'Your answer has been updated.' : 'Your question and answer have been saved.', 'The AI will use this information when it receives a related question.']) });
         }
     },
     {
@@ -72,7 +72,7 @@ export default [
         run: async ({ client, m, prefix }) => {
             const number = getUserNumber(m);
             const rows = await readTraining(number);
-            if (!rows.length) return client.sendMessage(m.chat, { text: box([`Bado hujafundisha AI. Tumia ${prefix}teach swali | jibu`]) });
+            if (!rows.length) return client.sendMessage(m.chat, { text: box([`You have not taught the AI yet. Use ${prefix}teach question | answer`]) });
             const lines = rows.map((item, i) => `${i + 1}. ${String(item.question).slice(0, 180)}`);
             return client.sendMessage(m.chat, { text: box(lines) });
         }
@@ -86,11 +86,11 @@ export default [
             const index = Number.parseInt(String(text || '').trim(), 10);
             const rows = await readTraining(number);
             if (!Number.isInteger(index) || index < 1 || index > rows.length) {
-                return client.sendMessage(m.chat, { text: box(['Taja namba ya swali kutoka kwenye .teachlist.']) });
+                return client.sendMessage(m.chat, { text: box(['Enter a question number from .teachlist.']) });
             }
             rows.splice(index - 1, 1);
             await saveTraining(number, rows);
-            return client.sendMessage(m.chat, { text: box([`Jibu namba ${index} limefutwa kwenye mafunzo yako.`]) });
+            return client.sendMessage(m.chat, { text: box([`Training entry #${index} has been deleted.`]) });
         }
     },
     {
@@ -100,10 +100,10 @@ export default [
         run: async ({ client, m, text }) => {
             const number = getUserNumber(m);
             if (String(text || '').trim().toLowerCase() !== 'confirm') {
-                return client.sendMessage(m.chat, { text: box(['Hii itafuta mafunzo yako yote.', 'Thibitisha kwa kuandika .teachclear confirm']) });
+                return client.sendMessage(m.chat, { text: box(['This will delete all your training entries.', 'Type .teachclear confirm to proceed.']) });
             }
             await saveTraining(number, []);
-            return client.sendMessage(m.chat, { text: box(['Mafunzo yako yote yamefutwa.']) });
+            return client.sendMessage(m.chat, { text: box(['All your training entries have been deleted.']) });
         }
     }
 ];
