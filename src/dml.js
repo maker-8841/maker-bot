@@ -855,6 +855,7 @@ if (xvideoReplyHandled) return;
         if (cmd && !isDev) {
             const senderNumber = (m.sender || '').replace(/@s\.whatsapp\.net$/, '').split(':')[0];
             if (bannedUsers.includes(senderNumber)) {
+                console.warn('[CMD BLOCKED] sender is banned:', senderNumber);
                 await client.sendMessage(m.chat, {
                     text: `╭─❏ 「 BANNED 」\n│ You're banned from using commands.\n│ Get lost.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
@@ -863,13 +864,23 @@ if (xvideoReplyHandled) return;
         }
 
         if (m.isGroup && !itsMe && !isDev && !Owner && bannedGroups.includes(m.chat)) {
+            if (commandName) console.warn('[CMD BLOCKED] group is banned:', m.chat, 'command=', commandName);
             return;
         }
 
         if (cmd && !itsMe && !isDev && !Owner) {
-            if (mode === 'private') return;
-            if (mode === 'group' && !m.isGroup) return;
-            if (mode === 'inbox' && m.isGroup) return;
+            if (mode === 'private') {
+                console.warn('[CMD BLOCKED] mode=private sender=', m.sender, 'command=', commandName);
+                return;
+            }
+            if (mode === 'group' && !m.isGroup) {
+                console.warn('[CMD BLOCKED] mode=group in private chat sender=', m.sender, 'command=', commandName);
+                return;
+            }
+            if (mode === 'inbox' && m.isGroup) {
+                console.warn('[CMD BLOCKED] mode=inbox in group chat sender=', m.sender, 'command=', commandName);
+                return;
+            }
         }
 
         const releaseCommandLock = cmd ? await acquireClientCommandLock(client) : null;
