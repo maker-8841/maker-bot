@@ -160,8 +160,7 @@ const EXTRA_ALIASES = {
   gcname: ['changename', 'changegcname', 'groupname', 'editgcname', 'renamegc', 'setgcname', 'gcnm', 'renamegroup', 'gname'],
 
   // MAKER AI PRO aliases
-  aiassistantpro: ['aipro', 'askpro', 'makerai'],
-  aipro: ['askpro', 'makerai']
+  aiassistantpro: ['aipro', 'askpro', 'makerai']
 };
 
 export const commands = {};
