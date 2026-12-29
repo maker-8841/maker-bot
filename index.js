@@ -1275,13 +1275,15 @@ async function publishNextGitHubMessage(sock) {
 
   try {
     const topics = [
-      'Akili bandia (AI) na matumizi yake kwenye biashara na maisha ya kila siku',
-      'Usalama wa WhatsApp, akaunti na taarifa binafsi mtandaoni',
-      'WhatsApp bots na automation zinazorahisisha kazi',
-      'Programu, coding na ujuzi wa kidijitali kwa vijana',
-      'Fursa za biashara za kidijitali Afrika Mashariki',
-      'Ubunifu wa teknolojia na matumizi salama ya simu',
-      'Ujuzi wa kujifunza ili kuendana na mabadiliko ya teknolojia'
+      'Feature spotlight: WhatsApp group management, moderation na usalama wa makundi',
+      'Feature spotlight: AI assistants, AI chat na tools za ubunifu',
+      'Feature spotlight: kupakua media na content kutoka majukwaa yanayoungwa mkono',
+      'Feature spotlight: stickers, picha, video na media tools',
+      'Feature spotlight: developer tools, coding na GitHub utilities',
+      'Feature spotlight: taarifa za group, polls na interactive WhatsApp tools',
+      'Feature spotlight: MAKER-BOT commands, menu na jinsi ya kuanza',
+      'Feature spotlight: automation, productivity na matumizi salama ya bot',
+      'Elimu ya teknolojia, AI, cybersecurity na biashara za kidijitali'
     ];
     const recent = Object.values(state.deliveries)
       .filter(item => item && item.status === 'sent')
@@ -1293,13 +1295,15 @@ async function publishNextGitHubMessage(sock) {
       messages: [
         {
           role: 'system',
-          content: 'Wewe ni mwandishi wa MAKER TECH. Andika kwa Kiswahili fasaha, cha kawaida na chenye manufaa. Kila post iwe ya kipekee, yenye mtazamo na mifano tofauti. Usirudie sentensi, kichwa au muundo wa post zilizotangulia. Usibuni habari za breaking news, takwimu, vyanzo au matangazo yasiyothibitishwa. Toa elimu na ushauri wa vitendo. Usitumie madai ya uongo. Usiweke salamu za kila siku zinazojirudia.'
+          content: 'Wewe ni mwandishi rasmi wa matangazo ya MAKER-BOT na MAKER TECH. Andika kwa Kiswahili fasaha, cha kuvutia na chenye manufaa. Lengo ni kutangaza FEATURES HALISI za MAKER-BOT pamoja na kutoa elimu ya teknolojia. Tumia mada za feature spotlight, matumizi ya command, mifano ya matumizi na faida kwa mtumiaji. Makundi ya features yanayoweza kutajwa ni AI assistants/chat na AI tools, media downloaders za majukwaa yanayoungwa mkono, sticker/image/video tools, group management/moderation, polls na interactive tools, developer/coding utilities, na bot menu/commands. Usidai feature au command maalum inafanya kazi ikiwa huna uhakika; usibuni command syntax, bei, link, huduma au matokeo. Eleza feature kwa ujumla pale command halisi haijathibitishwa. Kila post iwe na angle na muundo tofauti, usirudie post za nyuma. Changanya matangazo ya features na elimu fupi ya usalama/teknolojia; usiwe elimu ya jumla pekee. Usibuni breaking news, takwimu au vyanzo.'
         },
         {
           role: 'user',
           content: `Tengeneza post mpya ya WhatsApp Channel kuhusu mada hii: ${topic}.
-Andika kichwa kifupi chenye mvuto, maelezo yenye pointi 2 hadi 4, mfano au hatua ya vitendo, kisha hitimisho fupi.
-Urefu uwe takribani maneno 100 hadi 160. Tumia emoji chache. Malizia na “⚡ MAKER TECH”.
+Lengo kuu ni kumfahamisha msomaji feature ya MAKER-BOT, inavyomsaidia na namna ya kuanza kuitumia. Weka kichwa chenye mvuto, maelezo ya feature, matumizi au mfano wa kawaida, na mwito mfupi wa kujaribu bot.
+Tumia jina MAKER-BOT kwa usahihi. Usibuni command syntax; unaweza kumwelekeza msomaji aandike menu au help kuona commands zinazopatikana. Usiahidi kwamba feature zote zinapatikana kwa kila mtumiaji au kwamba huduma ya nje itafanya kazi bila masharti.
+Kila baada ya post 2 au 3 za feature, unaweza kutoa post moja ya elimu ya teknolojia inayohusiana na bot.
+Urefu uwe takribani maneno 100 hadi 160. Tumia emoji chache. Malizia na “🤖 MAKER-BOT | ⚡ MAKER TECH”.
 Usinakili wala kufanana na post hizi zilizopita:
 ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
         }
@@ -1313,7 +1317,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
     const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
     if (state.deliveries[contentHash]) throw new Error('AI imerudisha maudhui yaliyokwisha tumwa; post imezuiwa.');
 
-    const title = 'MAKER TECH | DAILY UPDATE';
+    const title = 'MAKER-BOT | DAILY FEATURES & TECH';
     const message = `🤖 *${title}*\n\n${clean}`;
     reservedId = contentHash;
 
@@ -1368,7 +1372,7 @@ function startChannelAutoPoster(sock) {
     return;
   }
 
-  console.log(`[CHANNEL AUTO-POST] Scheduler imewashwa. Ratiba: kila saa 1. Channel: ${CHANNEL_JID}`);
+  console.log(`[CHANNEL AUTO-POST] Scheduler imewashwa. Ratiba: kila siku saa 3:00 asubuhi. Channel: ${CHANNEL_JID}`);
   channelAutoPostTimer = setInterval(() => {
     publishNextGitHubMessage(sock).catch(error =>
       console.error('[CHANNEL AUTO-POST] Scheduler error:', error?.message || error)
