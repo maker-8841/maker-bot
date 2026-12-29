@@ -8,13 +8,13 @@ export default async (context) => {
         try {
             if (!text || !text.trim()) {
                 return await client.sendMessage(m.chat, {
-                    text: 'Tafadhali andika ujumbe wa broadcast.'
+                    text: 'Please enter a broadcast message.'
                 });
             }
 
             if (!m.isGroup) {
                 return await client.sendMessage(m.chat, {
-                    text: 'Tumia command hii ndani ya group.'
+                    text: 'Use this command in a group.'
                 });
             }
 
