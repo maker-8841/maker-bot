@@ -1227,7 +1227,7 @@ if (xvideoReplyHandled) return;
                     client.sendMessage = _origSend;
                 }
             } catch (cmdErr) {
-                console.log('Command error:', cmdErr.message);
+                console.error('[CMD ERROR]', resolvedCommandName || commandName || 'unknown', 'chat=', m.chat, 'sender=', m.sender, cmdErr?.stack || cmdErr);
                 try {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 } catch {}
@@ -1245,6 +1245,6 @@ if (xvideoReplyHandled) return;
         }
 
     } catch (e) {
-        console.log('dml.js main error:', e.message);
+        console.error('[DML MAIN ERROR] chat=', m?.chat || 'unknown', 'sender=', m?.sender || 'unknown', e?.stack || e);
     }
 };
