@@ -72,11 +72,11 @@ export default {
     for (const category of categories) {
       const commandNames = registeredByCategory.get(category.name.toUpperCase()) || [];
       if (commandNames.length === 0) continue;
-      menuText += `╭─❏ 「 ${category.display}」\\n`;
+      menuText += `╭─❏ 「 ${category.display}」\n`;
       for (const commandName of commandNames) {
-        menuText += `│ *${toFancyFont(commandName)}*\\n`;
+        menuText += `│ *${toFancyFont(commandName)}*\n`;
       }
-      menuText += `╰───────────────\\n\\n`;
+      menuText += `╰───────────────\n\n`;
     }
 
     menuText += `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
