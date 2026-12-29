@@ -1234,8 +1234,10 @@ let pendingChannelDraft = { text: '', source: 'manual', createdAt: null, deliver
 const CHANNEL_PANEL_PASSWORD = process.env.CHANNEL_PANEL_PASSWORD || '';
 const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || '';
 
-const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check the daily Tanzania schedule once per minute.
-const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json');
+const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check saved interval settings once per minute.
+const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json'); // Separate from WhatsApp credentials.
+const CHANNEL_AUTO_POST_SETTINGS_FILE = path.join(__dirname, 'channel-auto-post-settings.json');
+const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 240 };
 const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
 let channelAutoPostTimer = null;
 let channelAutoPostInFlight = false;
@@ -1281,14 +1283,22 @@ function stopChannelAutoPoster() {
 async function publishNextGitHubMessage(sock) {
   if (channelAutoPostInFlight) return;
   if (!sock?.ws?.isOpen || !sock?.user?.id) return;
+  const settings = readChannelAutoPostSettings();
+  if (!settings.enabled) return;
 
-  // One fresh AI-written post per calendar day in Tanzania (09:00 EAT).
   const now = DateTime.now().setZone('Africa/Dar_es_Salaam');
-  if (now.hour < 9) return;
-  const today = now.toISODate();
-  const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 2, deliveries: {}, lastPostedDate: null });
+  const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 3, deliveries: {}, lastPostedDate: null, lastAttemptAt: null, lastPostedAt: null });
   if (!state.deliveries || typeof state.deliveries !== 'object' || Array.isArray(state.deliveries)) state.deliveries = {};
-  if (state.lastPostedDate === today) return;
+  const lastAttempt = Date.parse(state.lastAttemptAt || state.lastPostedAt || '');
+  // On first activation, wait one full interval rather than unexpectedly posting during deployment.
+  if (!Number.isFinite(lastAttempt)) {
+    state.lastAttemptAt = now.toISO();
+    writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+    console.log(`[CHANNEL AUTO-POST] First-run timer started: ${settings.intervalMinutes} minutes.`);
+    return;
+  }
+  if (now.toMillis() - lastAttempt < settings.intervalMinutes * 60 * 1000) return;
+  const today = now.toISODate();
 
   channelAutoPostInFlight = true;
   let reservedId = null;
@@ -1315,7 +1325,7 @@ async function publishNextGitHubMessage(sock) {
       messages: [
         {
           role: 'system',
-          content: 'Wewe ni mwandishi rasmi wa matangazo ya MAKER-BOT na MAKER TECH. Andika kwa Kiswahili fasaha, cha kuvutia na chenye manufaa. Lengo ni kutangaza FEATURES HALISI za MAKER-BOT pamoja na kutoa elimu ya teknolojia. Tumia mada za feature spotlight, matumizi ya command, mifano ya matumizi na faida kwa mtumiaji. Makundi ya features yanayoweza kutajwa ni AI assistants/chat na AI tools, media downloaders za majukwaa yanayoungwa mkono, sticker/image/video tools, group management/moderation, polls na interactive tools, developer/coding utilities, na bot menu/commands. Usidai feature au command maalum inafanya kazi ikiwa huna uhakika; usibuni command syntax, bei, link, huduma au matokeo. Eleza feature kwa ujumla pale command halisi haijathibitishwa. Kila post iwe na angle na muundo tofauti, usirudie post za nyuma. Changanya matangazo ya features na elimu fupi ya usalama/teknolojia; usiwe elimu ya jumla pekee. Usibuni breaking news, takwimu au vyanzo.'
+          content: 'You are the official MAKER-BOT and MAKER TECH channel writer. Every post MUST be bilingual in one message: write a complete, natural Swahili section first, then a faithful English version below it. Use clear headings “🇹🇿 KISWAHILI” and “🇬🇧 ENGLISH”. Both versions must convey the same facts and advice. Write naturally, not word-for-word. Keep the content useful, engaging and accurate. Lengo ni kutangaza FEATURES HALISI za MAKER-BOT pamoja na kutoa elimu ya teknolojia. Tumia mada za feature spotlight, matumizi ya command, mifano ya matumizi na faida kwa mtumiaji. Makundi ya features yanayoweza kutajwa ni AI assistants/chat na AI tools, media downloaders za majukwaa yanayoungwa mkono, sticker/image/video tools, group management/moderation, polls na interactive tools, developer/coding utilities, na bot menu/commands. Usidai feature au command maalum inafanya kazi ikiwa huna uhakika; usibuni command syntax, bei, link, huduma au matokeo. Eleza feature kwa ujumla pale command halisi haijathibitishwa. Kila post iwe na angle na muundo tofauti, usirudie post za nyuma. Changanya matangazo ya features na elimu fupi ya usalama/teknolojia; usiwe elimu ya jumla pekee. Usibuni breaking news, takwimu au vyanzo.'
         },
         {
           role: 'user',
@@ -1323,7 +1333,7 @@ async function publishNextGitHubMessage(sock) {
 Lengo kuu ni kumfahamisha msomaji feature ya MAKER-BOT, inavyomsaidia na namna ya kuanza kuitumia. Weka kichwa chenye mvuto, maelezo ya feature, matumizi au mfano wa kawaida, na mwito mfupi wa kujaribu bot.
 Tumia jina MAKER-BOT kwa usahihi. Usibuni command syntax; unaweza kumwelekeza msomaji aandike menu au help kuona commands zinazopatikana. Usiahidi kwamba feature zote zinapatikana kwa kila mtumiaji au kwamba huduma ya nje itafanya kazi bila masharti.
 Kila baada ya post 2 au 3 za feature, unaweza kutoa post moja ya elimu ya teknolojia inayohusiana na bot.
-Urefu uwe takribani maneno 100 hadi 160. Tumia emoji chache. Malizia na “🤖 MAKER-BOT | ⚡ MAKER TECH”.
+Jumla ya post iwe takribani maneno 120 hadi 180 kwa lugha zote mbili. Tumia emoji chache. Malizia na “🤖 MAKER-BOT | ⚡ MAKER TECH”. Hakikisha sehemu ya Kiswahili na Kiingereza zote zipo.
 Usinakili wala kufanana na post hizi zilizopita:
 ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
         }
@@ -1343,6 +1353,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
 
     // Persist the reservation and date before sending: never risk duplicate delivery on restart.
     state.lastPostedDate = today;
+    state.lastAttemptAt = now.toISO();
     state.deliveries[reservedId] = {
       status: 'sending',
       title,
@@ -1361,8 +1372,9 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
       sentAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
       whatsappMessageId: result?.key?.id || null
     };
+    state.lastPostedAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
     writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
-    console.log(`[CHANNEL AUTO-POST] DAILY SUCCESS date=${today} jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+    console.log(`[CHANNEL AUTO-POST] SUCCESS interval=${settings.intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
   } catch (error) {
     if (reservedId) {
       try {
@@ -1385,6 +1397,27 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
   }
 }
 
+function readChannelAutoPostSettings() {
+  const saved = readJsonFile(CHANNEL_AUTO_POST_SETTINGS_FILE, {});
+  const intervalMinutes = Number(saved.intervalMinutes);
+  return {
+    enabled: saved.enabled === undefined ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.enabled : saved.enabled === true,
+    intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 15 && intervalMinutes <= 10080
+      ? intervalMinutes
+      : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes
+  };
+}
+
+function writeChannelAutoPostSettings(value = {}) {
+  const intervalMinutes = Number(value.intervalMinutes);
+  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 15 || intervalMinutes > 10080) {
+    throw new Error('Muda lazima uwe kati ya dakika 15 na siku 7.');
+  }
+  const settings = { enabled: value.enabled === true, intervalMinutes };
+  writeJsonFileAtomically(CHANNEL_AUTO_POST_SETTINGS_FILE, settings);
+  return settings;
+}
+
 function startChannelAutoPoster(sock) {
   stopChannelAutoPoster();
   if (!sock?.ws?.isOpen || !sock?.user?.id) {
@@ -1392,7 +1425,8 @@ function startChannelAutoPoster(sock) {
     return;
   }
 
-  console.log(`[CHANNEL AUTO-POST] Scheduler imewashwa. Ratiba: kila siku saa 3:00 asubuhi. Channel: ${CHANNEL_JID}`);
+  const settings = readChannelAutoPostSettings();
+  console.log(`[CHANNEL AUTO-POST] Scheduler ready. Enabled=${settings.enabled}; interval=${settings.intervalMinutes} minutes. Channel: ${CHANNEL_JID}`);
   // Check immediately after WhatsApp reconnects; the daily guard prevents duplicates.
   publishNextGitHubMessage(sock).catch(error =>
     console.error('[CHANNEL AUTO-POST] Initial check failed:', error?.message || error)
@@ -1420,6 +1454,31 @@ const CHANNEL_API_KEY = process.env.CHANNEL_API_KEY || '';
 // records "sending" before calling this endpoint, so uncertain deliveries are not retried.
 const channelApiDeliveries = new Map();
 const channelApiInFlight = new Set();
+
+app.get('/api/automation/autopost-settings', (req, res) => {
+  const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
+  const expectedKey = Buffer.from(String(CHANNEL_API_KEY));
+  if (!CHANNEL_API_KEY || suppliedKey.length !== expectedKey.length || !crypto.timingSafeEqual(suppliedKey, expectedKey)) {
+    return res.status(401).json({ success: false, error: 'Unauthorized' });
+  }
+  const settings = readChannelAutoPostSettings();
+  const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, {});
+  res.json({ ...settings, lastPostedAt: state.lastPostedAt || null, lastAttemptAt: state.lastAttemptAt || null });
+});
+
+app.put('/api/automation/autopost-settings', express.json({ limit: '10kb' }), (req, res) => {
+  const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
+  const expectedKey = Buffer.from(String(CHANNEL_API_KEY));
+  if (!CHANNEL_API_KEY || suppliedKey.length !== expectedKey.length || !crypto.timingSafeEqual(suppliedKey, expectedKey)) {
+    return res.status(401).json({ success: false, error: 'Unauthorized' });
+  }
+  try {
+    const settings = writeChannelAutoPostSettings(req.body || {});
+    res.json({ success: true, ...settings });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
 
 app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async (req, res) => {
   const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
