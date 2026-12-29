@@ -420,14 +420,25 @@ async function startDml() {
     }, 30 * 1000);
 
     if (global._dmlCurrentClient) {
+      const oldClient = global._dmlCurrentClient;
       try {
         global._dmlShuttingDown = true;
-        global._dmlCurrentClient.ev.removeAllListeners();
-        global._dmlCurrentClient.ws.removeAllListeners();
-        try { global._dmlCurrentClient.end(new Error("Restarting client")); } catch (e) {}
-        try { global._dmlCurrentClient.ws.close(); } catch (e) {}
-      } catch (e) {} finally {
-        global._dmlCurrentClient = null;
+        try { oldClient.ev?.removeAllListeners(); } catch {}
+        try { oldClient.ws?.removeAllListeners(); } catch {}
+        const waitForClose = new Promise(resolve => {
+          if (!oldClient.ws || oldClient.ws.isOpen === false) return resolve();
+          try {
+            oldClient.ws.once('close', resolve);
+            oldClient.ws.once('error', resolve);
+          } catch { resolve(); }
+        });
+        try { oldClient.end(new Error("Restarting client")); } catch {}
+        try { oldClient.ws?.close(); } catch {}
+        await Promise.race([waitForClose, new Promise(resolve => setTimeout(resolve, 4000))]);
+      } catch (e) {
+        console.warn('[START] Previous WhatsApp socket cleanup warning:', e?.message || e);
+      } finally {
+        if (global._dmlCurrentClient === oldClient) global._dmlCurrentClient = null;
         global._dmlShuttingDown = false;
       }
     }
@@ -1071,7 +1082,10 @@ if (
       }      if (connection === "close") {
         console.log('📡 [CONNECTION] close reason=', reason, lastDisconnect?.error?.message || '');
         if (global._dmlShuttingDown) return;
-        global._dmlCurrentClient = null;
+        // A delayed close event from an old socket must never clear a newer client.
+        if (global._dmlCurrentClient === client) {
+          global._dmlCurrentClient = null;
+        }
 
         if (reason === DisconnectReason.loggedOut || reason === 401) {          // Preserve the existing auth directory. Never erase a user's session automatically.
           invalidateSettings();
@@ -1081,6 +1095,22 @@ if (
           console.log(chalk.red('│ Stopping now to avoid an endless reconnect loop.'));
           console.log(chalk.red('╰───────────────\n'));
           setTimeout(() => process.exit(0), 1500);
+          return;
+        }
+
+        // 440 / connectionReplaced means another WhatsApp Web socket is using
+        // this same account. A rapid retry loop makes competing instances fight.
+        if (reason === 440 || reason === DisconnectReason.connectionReplaced) {
+          const conflictDelay = Math.min(120000 * Math.pow(2, reconnectAttempts), 10 * 60 * 1000);
+          reconnectAttempts++;
+          console.error(`⚠️ [CONNECTION CONFLICT] Another WhatsApp session may be active. Retrying once in ${Math.round(conflictDelay / 1000)}s. Do not delete Session/Auth.`);
+          if (!global._dmlReconnectTimer) {
+            global._dmlReconnectTimer = setTimeout(() => {
+              global._dmlReconnectTimer = null;
+              // startDml() itself checks whether a healthy client already exists.
+              startDml();
+            }, conflictDelay);
+          }
           return;
         }
 
