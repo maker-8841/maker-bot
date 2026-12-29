@@ -1,6 +1,5 @@
 import { DateTime } from 'luxon';
-import fs from 'fs';
-import path from 'path';
+import { getCommandCategories } from '../../lib/menuCommands.js';
 import { getSettings } from '../../lib/fastSettings.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { ButtonV2 } from '@whiskeysockets/baileys';
@@ -35,6 +34,8 @@ export default {
       { name: 'Coding', display: 'CODINGMENU', emoji: '💻' },
       { name: 'Search', display: 'SEARCHMENU', emoji: '🔍' },
       { name: 'Games', display: 'GAMESMENU', emoji: '🎮' },
+      { name: 'Sports', display: 'SPORTSMENU', emoji: '⚽' },
+      { name: 'Other', display: 'OTHER', emoji: '📦' },
       { name: 'Dev', display: 'DEVMENU', emoji: '🧑‍💻' }
     ];
 
@@ -65,37 +66,17 @@ export default {
 
     let menuText = `╭─❏ 「 Fᴜʟʟ Mᴇɴᴜ」\n│ Greetings, @${m.sender.split('@')[0].split(':')[0]}\n│ \n│ Bot: ${botname}\n│ Total Commands: ${totalCommands}\n│ Time: ${getCurrentTimeInNairobi()}\n│ Prefix: ${effectivePrefix || 'None'}\n│ Mode: ${mode}\n│ Library: Baileys\n╰───────────────\n\n`;
 
+    const registered = await getCommandCategories();
+    const registeredByCategory = new Map((registered.categories || []).map(item => [item.name, item.commands || []]));
+
     for (const category of categories) {
-      let commandFiles;
-      try {
-        commandFiles = fs.readdirSync(path.join(process.cwd(), 'Dmlplugins', category.name)).filter(file => file.endsWith('.js') && file !== 'links.js');
-      } catch (e) { continue; }
-
-      if (commandFiles.length === 0 && category.name !== 'NSFW') continue;
-
-      menuText += `╭─❏ 「 ${category.display}」\n`;
-
-      for (const file of commandFiles) {
-        let displayName = file.replace('.js', '');
-        try {
-          const { pathToFileURL } = await import('url');
-          const modUrl = pathToFileURL(path.join(process.cwd(), 'Dmlplugins', category.name, file)).href;
-          const modRaw = await import(modUrl);
-          const mod = modRaw.default !== undefined ? modRaw.default : modRaw;
-          if (Array.isArray(mod)) {
-            for (const cmd of mod) {
-              if (cmd && cmd.name) menuText += `│ *${toFancyFont(cmd.name)}*\n`;
-            }
-            continue;
-          }
-          if (mod && typeof mod === 'object' && mod.name && typeof mod.name === 'string') {
-            displayName = mod.name;
-          }
-        } catch (e) {}
-        menuText += `│ *${toFancyFont(displayName)}*\n`;
+      const commandNames = registeredByCategory.get(category.name.toUpperCase()) || [];
+      if (commandNames.length === 0) continue;
+      menuText += `╭─❏ 「 ${category.display}」\\n`;
+      for (const commandName of commandNames) {
+        menuText += `│ *${toFancyFont(commandName)}*\\n`;
       }
-
-      menuText += `╰───────────────\n\n`;
+      menuText += `╰───────────────\\n\\n`;
     }
 
     menuText += `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
