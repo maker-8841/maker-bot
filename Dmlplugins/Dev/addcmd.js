@@ -156,4 +156,5 @@ return sendInteractive(
     m,
     fmt(`Command "${name}" added successfully and is ready to use!`)
 );
-
+    });
+};
