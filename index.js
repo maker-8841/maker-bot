@@ -1393,6 +1393,10 @@ function startChannelAutoPoster(sock) {
   }
 
   console.log(`[CHANNEL AUTO-POST] Scheduler imewashwa. Ratiba: kila siku saa 3:00 asubuhi. Channel: ${CHANNEL_JID}`);
+  // Check immediately after WhatsApp reconnects; the daily guard prevents duplicates.
+  publishNextGitHubMessage(sock).catch(error =>
+    console.error('[CHANNEL AUTO-POST] Initial check failed:', error?.message || error)
+  );
   channelAutoPostTimer = setInterval(() => {
     publishNextGitHubMessage(sock).catch(error =>
       console.error('[CHANNEL AUTO-POST] Scheduler error:', error?.message || error)
