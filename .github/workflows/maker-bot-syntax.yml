@@ -1,5 +1,6 @@
 name: MAKER BOT syntax check
 
+# Temporary diagnostic PR: run Node's parser against the current main source.
 on:
   pull_request:
     branches: [main]
