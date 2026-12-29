@@ -93,6 +93,7 @@ import { smsg } from './handlers/smsg.js';
 import { rememberPoll } from './lib/pollSecrets.js';
 import { recordChannelPost, pickMediaFields } from './lib/groupStatusStore.js';
 import { getGitHubMessages } from './lib/githubMessages.js';
+import { groqChat } from './lib/groqChat.js';
 import { notifyOwnerOfUpdate, maybeSendTestUpdateAlert } from './lib/updateChecker.js';
 import { recordAntighostActivity } from './lib/antighostStore.js';
 import { startAntighostSweeper } from './lib/antighost.js';
@@ -1213,7 +1214,7 @@ let pendingChannelDraft = { text: '', source: 'manual', createdAt: null, deliver
 const CHANNEL_PANEL_PASSWORD = process.env.CHANNEL_PANEL_PASSWORD || '';
 const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || '';
 
-const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 60 * 1000;
+const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check the daily Tanzania schedule once per minute.
 const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json');
 const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
 let channelAutoPostTimer = null;
@@ -1259,87 +1260,102 @@ function stopChannelAutoPoster() {
 
 async function publishNextGitHubMessage(sock) {
   if (channelAutoPostInFlight) return;
-  if (!sock?.ws?.isOpen || !sock?.user?.id) {
-    console.log('[CHANNEL AUTO-POST] Imesitishwa: WhatsApp connection haipo.');
-    return;
-  }
+  if (!sock?.ws?.isOpen || !sock?.user?.id) return;
+
+  // One fresh AI-written post per calendar day in Tanzania (09:00 EAT).
+  const now = DateTime.now().setZone('Africa/Dar_es_Salaam');
+  if (now.hour < 9) return;
+  const today = now.toISODate();
+  const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 2, deliveries: {}, lastPostedDate: null });
+  if (!state.deliveries || typeof state.deliveries !== 'object' || Array.isArray(state.deliveries)) state.deliveries = {};
+  if (state.lastPostedDate === today) return;
 
   channelAutoPostInFlight = true;
   let reservedId = null;
 
   try {
-    const messages = await getGitHubMessages();
-    if (!Array.isArray(messages) || messages.length === 0) {
-      console.warn('[CHANNEL AUTO-POST] Hakuna messages halali zilizopatikana GitHub.');
-      return;
-    }
+    const topics = [
+      'Akili bandia (AI) na matumizi yake kwenye biashara na maisha ya kila siku',
+      'Usalama wa WhatsApp, akaunti na taarifa binafsi mtandaoni',
+      'WhatsApp bots na automation zinazorahisisha kazi',
+      'Programu, coding na ujuzi wa kidijitali kwa vijana',
+      'Fursa za biashara za kidijitali Afrika Mashariki',
+      'Ubunifu wa teknolojia na matumizi salama ya simu',
+      'Ujuzi wa kujifunza ili kuendana na mabadiliko ya teknolojia'
+    ];
+    const recent = Object.values(state.deliveries)
+      .filter(item => item && item.status === 'sent')
+      .slice(-25)
+      .map(item => String(item.content || '').slice(0, 900));
+    const topic = topics[Math.floor(Math.random() * topics.length)];
 
-    const validMessages = messages.filter(item =>
-      item && typeof item.title === 'string' && item.title.trim() &&
-      typeof item.message === 'string' && item.message.trim()
-    );
-    if (!validMessages.length) {
-      console.warn('[CHANNEL AUTO-POST] messages.json haina title/message halali.');
-      return;
-    }
-
-    const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 1, deliveries: {} });
-    if (!state.deliveries || typeof state.deliveries !== 'object' || Array.isArray(state.deliveries)) {
-      state.deliveries = {};
-    }
-
-    const selected = validMessages.find(item => {
-      const id = crypto.createHash('sha256')
-        .update(`${item.title.trim()}\n${item.message.trim()}`)
-        .digest('hex');
-      return !state.deliveries[id];
+    const { reply } = await groqChat({
+      messages: [
+        {
+          role: 'system',
+          content: 'Wewe ni mwandishi wa MAKER TECH. Andika kwa Kiswahili fasaha, cha kawaida na chenye manufaa. Kila post iwe ya kipekee, yenye mtazamo na mifano tofauti. Usirudie sentensi, kichwa au muundo wa post zilizotangulia. Usibuni habari za breaking news, takwimu, vyanzo au matangazo yasiyothibitishwa. Toa elimu na ushauri wa vitendo. Usitumie madai ya uongo. Usiweke salamu za kila siku zinazojirudia.'
+        },
+        {
+          role: 'user',
+          content: `Tengeneza post mpya ya WhatsApp Channel kuhusu mada hii: ${topic}.
+Andika kichwa kifupi chenye mvuto, maelezo yenye pointi 2 hadi 4, mfano au hatua ya vitendo, kisha hitimisho fupi.
+Urefu uwe takribani maneno 100 hadi 160. Tumia emoji chache. Malizia na “⚡ MAKER TECH”.
+Usinakili wala kufanana na post hizi zilizopita:
+${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
+        }
+      ],
+      temperature: 0.9,
+      max_tokens: 450
     });
 
-    if (!selected) {
-      console.log('[CHANNEL AUTO-POST] Ujumbe wote wa sasa tayari umetumwa. Inasubiri content mpya GitHub.');
-      return;
-    }
+    const clean = String(reply || '').trim();
+    if (clean.length < 80) throw new Error('AI imerudisha ujumbe mfupi au batili.');
+    const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
+    if (state.deliveries[contentHash]) throw new Error('AI imerudisha maudhui yaliyokwisha tumwa; post imezuiwa.');
 
-    reservedId = crypto.createHash('sha256')
-      .update(`${selected.title.trim()}\n${selected.message.trim()}`)
-      .digest('hex');
+    const title = 'MAKER TECH | DAILY UPDATE';
+    const message = `🤖 *${title}*\n\n${clean}`;
+    reservedId = contentHash;
 
-    // Save reservation before sending to avoid duplicate posts after restarts.
+    // Persist the reservation and date before sending: never risk duplicate delivery on restart.
+    state.lastPostedDate = today;
     state.deliveries[reservedId] = {
       status: 'sending',
-      title: selected.title.trim(),
-      reservedAt: new Date().toISOString()
+      title,
+      content: clean,
+      reservedAt: now.toISO()
     };
+    const entries = Object.entries(state.deliveries).slice(-500);
+    state.deliveries = Object.fromEntries(entries);
     writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
 
-    const text = `*${selected.title.trim()}*\n\n${selected.message.trim()}`;
-    const result = await sock.sendMessage(CHANNEL_JID, { text });
-
+    const result = await sock.sendMessage(CHANNEL_JID, { text: message });
     state.deliveries[reservedId] = {
       status: 'sent',
-      title: selected.title.trim(),
-      sentAt: new Date().toISOString(),
+      title,
+      content: clean,
+      sentAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
       whatsappMessageId: result?.key?.id || null
     };
     writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
-    console.log(`[CHANNEL AUTO-POST] SUCCESS title="${selected.title.trim()}" jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+    console.log(`[CHANNEL AUTO-POST] DAILY SUCCESS date=${today} jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
   } catch (error) {
     if (reservedId) {
       try {
-        const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 1, deliveries: {} });
-        state.deliveries ||= {};
-        state.deliveries[reservedId] = {
-          ...(state.deliveries[reservedId] || {}),
+        const latest = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 2, deliveries: {}, lastPostedDate: today });
+        latest.deliveries ||= {};
+        latest.deliveries[reservedId] = {
+          ...(latest.deliveries[reservedId] || {}),
           status: 'unknown',
-          failedAt: new Date().toISOString(),
+          failedAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
           error: String(error?.message || error).slice(0, 500)
         };
-        writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+        writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, latest);
       } catch (stateError) {
-        console.error('[CHANNEL AUTO-POST] Imeshindwa kuhifadhi delivery state:', stateError?.message || stateError);
+        console.error('[CHANNEL AUTO-POST] State save failed:', stateError?.message || stateError);
       }
     }
-    console.error('[CHANNEL AUTO-POST] FAILED/UNKNOWN:', error?.message || error);
+    console.error('[CHANNEL AUTO-POST] Daily post failed:', error?.message || error);
   } finally {
     channelAutoPostInFlight = false;
   }
