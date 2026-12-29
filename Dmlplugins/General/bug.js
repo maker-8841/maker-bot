@@ -38,6 +38,7 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
 │ Report:\n│ ${reportText.split('\n').join('\n│ ')}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         try {
+            console.log(`[BUG REPORT] Forwarding report to ${DEV_JID}`);
             await client.sendMessage(DEV_JID, {
                 text: devMsg,
                 mentions: [m.sender]
