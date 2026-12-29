@@ -2,10 +2,10 @@ import { getSettings, updateSetting } from '../../database/config.js';
 
 function getUserNumber(m) {
     const raw = String(m?.sender || m?.key?.participant || m?.key?.remoteJid || '');
-    let number = raw.split('@')[0].split(':')[0].replace(/\\D/g, '');
+    let number = raw.split('@')[0].split(':')[0].replace(/\D/g, '');
     if (raw.endsWith('@lid') && globalThis.resolvePhoneFromLid) {
         const resolved = globalThis.resolvePhoneFromLid(raw);
-        if (resolved) number = String(resolved).replace(/\\D/g, '');
+        if (resolved) number = String(resolved).replace(/\D/g, '');
     }
     return number;
 }
@@ -15,7 +15,7 @@ function keyFor(number) {
 }
 
 function box(lines) {
-    return `╭─❏ 「 MAKER AI TRAINING 」\\n${lines.map(line => `│ ${line}`).join('\\n')}\\n╰───────────────\\n> © Maker Tech`;
+    return `╭─❏ 「 MAKER AI TRAINING 」\n${lines.map(line => `│ ${line}`).join('\n')}\n╰───────────────\n> © Maker Tech`;
 }
 
 async function readTraining(number) {
