@@ -1,5 +1,6 @@
 name: MAKER BOT syntax check
 
+# Temporary diagnostic PR: check every JavaScript module without changing bot files (rerun).
 on:
   pull_request:
     branches: [main]
@@ -16,14 +17,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check core and repaired plugin syntax
+      - name: Check all JavaScript module syntax
+        shell: bash
         run: |
-          node --check index.js
-          node --check diagnose.mjs
-          node --check patch-baileys.js
-          node --check handlers/commandHandler.js
-          node --check Dmlplugins/NSFW/xvideos.js
-          node --check Dmlplugins/Downloader/xvideo.js
-          node --check Dmlplugins/General/fullmenu.js
-          node --check Dmlplugins/General/nsfwmenu.js
-          node --check lib/xvideoSearch.js
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Checking: $file"
+            node --check "$file"
+          done < <(find . -type d \( -name .git -o -name node_modules \) -prune -o -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
