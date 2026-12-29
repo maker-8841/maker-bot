@@ -170,7 +170,7 @@ function resolveLidToPhoneNumber(lidJid) {
 
                 const raw = fs.readFileSync(revFile, 'utf-8');
                 const jid = JSON.parse(raw);
-                const n = String(jid).split('@')[0].split(':')[0].replace(/\\D/g, '');
+                const n = String(jid).split('@')[0].split(':')[0].replace(/\D/g, '');
                 if (n && n.length >= 7 && n.length <= 15 && n !== lidNumber) {
                     lidMappingCache.set(lidNumber, n);
                     if (globalThis.lidPhoneCache) globalThis.lidPhoneCache.set(lidNumber, n);
@@ -514,20 +514,6 @@ export default async (client, m, chatUpdate, store) => {
         await handlePollVoteTap(client, m, resolveLidToPhoneNumber).catch(e => console.log('❌ [POLLVOTE]:', e?.message || e));
         return;
     }
-                if (msg.viewOnceMessageV2Extension?.message) return _deepText(msg.viewOnceMessageV2Extension.message);
-            try {
-                const id = msg.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
-                if (id) return (typeof id === 'string' ? JSON.parse(id) : id)?.id || '';
-            } catch {}
-            return msg.buttonsResponseMessage?.selectedButtonId || msg.templateButtonReplyMessage?.selectedId || '';
-        };
-        let _fmBody = (m.text || m.body || _deepText(m.message) || '').trim();
-        if (!_fmBody) _fmBody = _deepText(m.message?.deviceSentMessage?.message || m.message).trim();
-        if (!_fmBody || !_allPfx.some(p => _fmBody.startsWith(p))) return;
-        m.text = _fmBody;
-        m.body = _fmBody;
-    }
-
     try {
         const rawSudoUsers = getCachedSudoSync();
         const rawBannedUsers = getCachedBannedSync();
