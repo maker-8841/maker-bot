@@ -8,12 +8,12 @@ export default async function ({ client, m, text, args }) {
 
         if (!input) {
             return m.reply(
-                'Tumia command hivi:\n.sauti Habari karibu MAKER-BOT'
+                'Usage:\n.sauti Welcome to MAKER-BOT'
             );
         }
 
         if (input.length > 3000) {
-            return m.reply('Maandishi ni marefu sana. Tafadhali punguza.');
+            return m.reply('The text is too long. Please shorten it.');
         }
 
         await client.sendMessage(m.chat, {
@@ -49,7 +49,7 @@ export default async function ({ client, m, text, args }) {
 
         const reason = String(error?.message || error || 'Unknown error').slice(0, 240);
         await m.reply(
-            `Imeshindikana kutengeneza sauti: ${reason}\n\nHakikisha Heroku Config Vars zina ELEVENLABS_API_KEY na ELEVENLABS_VOICE_ID, kisha restart app.`
+            `Failed to generate audio: ${reason}\n\nMake sure Heroku Config Vars include ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID, then restart the app.`
         );
     }
 }
