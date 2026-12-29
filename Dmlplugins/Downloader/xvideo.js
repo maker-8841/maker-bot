@@ -17,7 +17,7 @@ export default async (context) => {
     query
   ).catch(async (error) => {
     await client.sendMessage(m.chat, {
-      text: `❌ Imeshindikana kuchagua video:\n\n${error.message}`
+      text: `❌ Failed to select the video:\n\n${error.message}`
     });
     return true;
   });
@@ -29,8 +29,8 @@ export default async (context) => {
       text:
         `╭─❏ 「 XVideos Search 」\n` +
         `│\n` +
-        `│ Tafuta video kwa kuandika:\n` +
-        `│ ${prefix}xvideo jina la utafutaji\n` +
+        `│ Search for a video using:\n` +
+        `│ ${prefix}xvideo search query\n` +
         `│\n` +
         `╰───────────────\n` +
         `> MAKER BOT`
@@ -56,13 +56,13 @@ export default async (context) => {
     await client.sendMessage(m.chat, {
       text:
         `╭─❏ 「 XVideos Results 」\n` +
-        `│ 🔍 Utafutaji: ${query}\n` +
-        `│ 📹 Matokeo: ${results.length}\n` +
+        `│ 🔍 Search: ${query}\n` +
+        `│ 📹 Results: ${results.length}\n` +
         `╰───────────────\n\n` +
         `${list}\n\n` +
-        `Jibu kwa kutuma namba ya video unayotaka.\n` +
+        `Reply with the number of the video you want.\n` +
         `Mfano: 1\n\n` +
-        `⏳ Muda wa kuchagua ni dakika 5.\n` +
+        `⏳ You have 5 minutes to select a video.\n` +
         `> MAKER BOT`
     });
 

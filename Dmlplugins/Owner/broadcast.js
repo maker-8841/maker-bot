@@ -8,13 +8,13 @@ export default async (context) => {
         try {
             if (!text || !text.trim()) {
                 return await client.sendMessage(m.chat, {
-                    text: 'Tafadhali andika ujumbe wa broadcast.'
+                    text: 'Please enter a broadcast message.'
                 });
             }
 
             if (!m.isGroup) {
                 return await client.sendMessage(m.chat, {
-                    text: 'Tumia command hii ndani ya group.'
+                    text: 'Use this command in a group.'
                 });
             }
 
@@ -52,17 +52,17 @@ export default async (context) => {
 
             await client.sendMessage(m.chat, {
                 text:
-                    `✅ *BROADCAST IMEKAMILIKA*\n\n` +
-                    `Groups zilizopokea: ${sent}\n` +
-                    `Zilizoshindwa: ${failed}\n` +
-                    `Jumla: ${groupIds.length}`
+                    `✅ *BROADCAST COMPLETED*\n\n` +
+                    `Groups reached: ${sent}\n` +
+                    `Failed: ${failed}\n` +
+                    `Total groups: ${groupIds.length}`
             });
 
         } catch (error) {
             console.error('[BROADCAST ERROR]', error);
 
             await client.sendMessage(m.chat, {
-                text: `❌ Broadcast imeshindwa: ${error.message}`
+                text: `❌ Broadcast failed: ${error.message}`
             });
         }
     });

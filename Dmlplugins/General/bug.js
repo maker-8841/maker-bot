@@ -26,10 +26,10 @@ export default {
         if (!reportText) {
             return client.sendMessage(m.chat, {
                 text: formatBox([
-                    `Matumizi: *${prefix}bug <eleza tatizo>*`,
-                    `Au reply ujumbe wenye tatizo kisha andika *${prefix}bug*`,
+                    `Usage: *${prefix}bug <describe the issue>*`,
+                    `Or reply to the message related to the issue, then type *${prefix}bug*`,
                     '',
-                    `Mfano: *${prefix}bug play command haifanyi kazi*`
+                    `Example: *${prefix}bug the play command is not working*`
                 ])
             });
         }
@@ -41,7 +41,7 @@ export default {
         );
         const senderNumber = senderJid.endsWith('@s.whatsapp.net')
             ? senderJid.split('@')[0].split(':')[0].replace(/\D/g, '')
-            : 'Haipatikani';
+            : 'Unavailable';
         const chatType = m.isGroup ? `Group: ${m.chat}` : 'Private chat';
         const now = new Date().toLocaleString('en-GB', {
             timeZone: 'Africa/Dar_es_Salaam'
@@ -50,12 +50,12 @@ export default {
         const ownerMessage = [
             '╭─❏ 「 🐛 MAKER-BOT BUG REPORT」',
             '│',
-            `│ Kutoka: ${senderNumber}`,
-            `│ Jina: ${String(m.pushName || 'Unknown').slice(0, 80)}`,
+            `│ From: ${senderNumber}`,
+            `│ Name: ${String(m.pushName || 'Unknown').slice(0, 80)}`,
             `│ Chat: ${chatType}`,
-            `│ Muda: ${now}`,
+            `│ Time: ${now}`,
             '│',
-            '│ Tatizo:',
+            '│ Issue:',
             ...safeReport.split('\n').map(line => `│ ${line}`),
             '╰───────────────',
             '> © Maker Tech'
@@ -68,9 +68,9 @@ export default {
             }).catch(() => {});
             return client.sendMessage(m.chat, {
                 text: formatBox([
-                    'Taarifa yako imetumwa kwa mmiliki wa MAKER-BOT kwa faragha.',
+                    'Your report has been sent privately to the MAKER-BOT owner.',
                     '',
-                    'Asante kwa kusaidia kuboresha bot.'
+                    'Thank you for helping improve the bot.'
                 ])
             });
         } catch (error) {
@@ -80,8 +80,8 @@ export default {
             }).catch(() => {});
             return client.sendMessage(m.chat, {
                 text: formatBox([
-                    'Imeshindikana kutuma ripoti kwa sasa.',
-                    'Tafadhali jaribu tena baadae.'
+                    'Unable to send your report right now.',
+                    'Please try again later.'
                 ])
             });
         }
