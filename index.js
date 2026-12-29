@@ -1300,6 +1300,9 @@ async function publishNextGitHubMessage(sock) {
   if (now.toMillis() - lastAttempt < settings.intervalMinutes * 60 * 1000) return;
   const today = now.toISODate();
 
+  // Reserve the interval before calling AI so provider errors cannot trigger a request every minute.
+  state.lastAttemptAt = now.toISO();
+  writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
   channelAutoPostInFlight = true;
   let reservedId = null;
 
@@ -1344,6 +1347,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
 
     const clean = String(reply || '').trim();
     if (clean.length < 80) throw new Error('AI imerudisha ujumbe mfupi au batili.');
+    if (!/KISWAHILI/i.test(clean) || !/ENGLISH/i.test(clean)) throw new Error('AI post haijajumuisha sehemu zote mbili za lugha.');
     const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
     if (state.deliveries[contentHash]) throw new Error('AI imerudisha maudhui yaliyokwisha tumwa; post imezuiwa.');
 
