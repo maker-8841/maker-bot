@@ -261,6 +261,9 @@ export const commandsReady = (async () => {
 
   await loadPlugins(pluginsPath);
 
+  const deployApp = process.env.HEROKU_APP_NAME || 'local';
+  const deployCommit = process.env.HEROKU_SLUG_COMMIT || process.env.SOURCE_VERSION || process.env.GIT_COMMIT || 'unknown';
+  console.log(`[BUILD] app=${deployApp} commit=${deployCommit} node=${process.version}`);
   console.log(`✅ MAKER BOT: ${totalCommands} unique commands loaded from ${pluginLoadReport.loaded}/${pluginLoadReport.discovered} plugin files.`);
   if (pluginLoadReport.failed.length) console.error(`❌ [PLUGIN LOAD] ${pluginLoadReport.failed.length} plugin file(s) failed.`, pluginLoadReport.failed);
   if (pluginLoadReport.duplicates.length) console.warn(`⚠️ [PLUGIN LOAD] ${pluginLoadReport.duplicates.length} duplicate command/alias registration(s).`, pluginLoadReport.duplicates);
