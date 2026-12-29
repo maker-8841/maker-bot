@@ -674,7 +674,13 @@ if (xvideoReplyHandled) return;
         let text = args.join(" ");
         const arg = budy.trim().substring(budy.indexOf(" ") + 1);
         const arg1 = arg.trim().substring(arg.indexOf(" ") + 1);
-                if (m.isGroup) {
+
+        // Initialize permission flags for every message, including private chats.
+        // Group metadata may promote these flags below; never assign undeclared names.
+        let isAdmin = false;
+        let isBotAdmin = false;
+
+        if (m.isGroup) {
             try {
                 const cached = _groupMetaCache.get(m.chat);
                 if (cached && (Date.now() - cached.time) < GROUP_META_TTL) {
