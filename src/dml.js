@@ -51,6 +51,24 @@ import { sendHtml } from '../lib/sendHtml.js';
 import { handlePollVoteTap, extractPollVoteId } from '../lib/pollVote.js';
 import { primeGroupUsernames, getCachedUsername, resolveTarget as resolveUserTarget, resolveUsernameToJid, resolveMentionsFromText } from '../lib/usernameResolver.js';
 await commandsReady;
+
+// Commands temporarily wrap client.sendMessage to track their final reaction.
+// Serialize command execution per WhatsApp socket so concurrent messages cannot
+// overwrite one another's wrappers or restore a stale wrapper.
+const _clientCommandTails = new WeakMap();
+async function acquireClientCommandLock(client) {
+    const previous = _clientCommandTails.get(client) || Promise.resolve();
+    let releaseCurrent;
+    const current = new Promise(resolve => { releaseCurrent = resolve; });
+    const tail = previous.then(() => current);
+    _clientCommandTails.set(client, tail);
+    await previous;
+    return () => {
+        releaseCurrent();
+        if (_clientCommandTails.get(client) === tail) _clientCommandTails.delete(client);
+    };
+}
+
 const USERNAME_TARGET_COMMANDS = new Set([
     'remove', 'kick', 'yeet', 'boot', 'removemember',
     'promote', 'makeadmin', 'addadmin', 'promoteuser',
@@ -604,7 +622,11 @@ if (xvideoReplyHandled) return;
 
         let resolvedCommandName = aliases[commandName] || commandName;
         let cmd = commands[resolvedCommandName];
-        if (cmd) console.log('⚡ [CMD]', resolvedCommandName, 'from', (m.sender||'').split('@')[0]);
+        if (cmd) {
+            console.log('⚡ [CMD]', resolvedCommandName, 'from', (m.sender||'').split('@')[0]);
+        } else if (commandName) {
+            console.warn('⚠️ [CMD UNKNOWN]', commandName, 'prefix=', usedPrefix || '(none)', 'body=', body.slice(0, 100));
+        }
         // Build command arguments safely for normal, multi-prefix and prefix-free modes.
         const _activePrefix = typeof usedPrefix === 'string' ? usedPrefix : '';
         const _commandSource = commandName ? body.slice(_activePrefix.length).trim() : '';
@@ -833,6 +855,7 @@ if (xvideoReplyHandled) return;
         if (cmd && !isDev) {
             const senderNumber = (m.sender || '').replace(/@s\.whatsapp\.net$/, '').split(':')[0];
             if (bannedUsers.includes(senderNumber)) {
+                console.warn('[CMD BLOCKED] sender is banned:', senderNumber);
                 await client.sendMessage(m.chat, {
                     text: `╭─❏ 「 BANNED 」\n│ You're banned from using commands.\n│ Get lost.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                 });
@@ -841,15 +864,27 @@ if (xvideoReplyHandled) return;
         }
 
         if (m.isGroup && !itsMe && !isDev && !Owner && bannedGroups.includes(m.chat)) {
+            if (commandName) console.warn('[CMD BLOCKED] group is banned:', m.chat, 'command=', commandName);
             return;
         }
 
         if (cmd && !itsMe && !isDev && !Owner) {
-            if (mode === 'private') return;
-            if (mode === 'group' && !m.isGroup) return;
-            if (mode === 'inbox' && m.isGroup) return;
+            if (mode === 'private') {
+                console.warn('[CMD BLOCKED] mode=private sender=', m.sender, 'command=', commandName);
+                return;
+            }
+            if (mode === 'group' && !m.isGroup) {
+                console.warn('[CMD BLOCKED] mode=group in private chat sender=', m.sender, 'command=', commandName);
+                return;
+            }
+            if (mode === 'inbox' && m.isGroup) {
+                console.warn('[CMD BLOCKED] mode=inbox in group chat sender=', m.sender, 'command=', commandName);
+                return;
+            }
         }
 
+        const releaseCommandLock = cmd ? await acquireClientCommandLock(client) : null;
+        try {
         const isStealthOn = stealth === 'true' || stealth === true;
         if (!client._stealthGate) {
             client._stealthGate = true;
@@ -1192,11 +1227,14 @@ if (xvideoReplyHandled) return;
                     client.sendMessage = _origSend;
                 }
             } catch (cmdErr) {
-                console.log('Command error:', cmdErr.message);
+                console.error('[CMD ERROR]', resolvedCommandName || commandName || 'unknown', 'chat=', m.chat, 'sender=', m.sender, cmdErr?.stack || cmdErr);
                 try {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 } catch {}
             }
+        }
+        } finally {
+            releaseCommandLock?.();
         }
 
         autoai({ client, m, settings, botNumber, body, isDev, isSudo, Owner,
@@ -1207,6 +1245,6 @@ if (xvideoReplyHandled) return;
         }
 
     } catch (e) {
-        console.log('dml.js main error:', e.message);
+        console.error('[DML MAIN ERROR] chat=', m?.chat || 'unknown', 'sender=', m?.sender || 'unknown', e?.stack || e);
     }
 };
