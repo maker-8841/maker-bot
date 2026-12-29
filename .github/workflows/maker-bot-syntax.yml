@@ -1,6 +1,6 @@
 name: MAKER BOT syntax check
 
-# Temporary diagnostic PR: check every JavaScript module without changing bot files.
+# Temporary diagnostic PR: check every JavaScript module without changing bot files (rerun).
 on:
   pull_request:
     branches: [main]
