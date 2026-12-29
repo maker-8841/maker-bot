@@ -31,7 +31,7 @@ async function saveTraining(number, rows) {
 export default [
     {
         name: 'teach',
-        aliases: ['ait each', 'trainai'],
+        aliases: ['aiteach', 'trainai'],
         description: 'Teach your own AI customer answers',
         run: async ({ client, m, text, prefix }) => {
             const number = getUserNumber(m);
