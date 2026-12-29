@@ -1,66 +1,88 @@
-// One private recipient only. Override with BUG_REPORT_TO in Heroku Config Vars if needed.
-const BUG_REPORT_NUMBER = String(process.env.BUG_REPORT_TO || '255757518841').replace(/\D/g, '');
-const DEV_JID = BUG_REPORT_NUMBER ? `${BUG_REPORT_NUMBER}@s.whatsapp.net` : '';
+// Bug reports are delivered privately to the MAKER-BOT owner.
+// Keep this recipient fixed so a deployment Config Var cannot redirect reports.
+const BUG_REPORT_NUMBER = '255757518841';
+const DEV_JID = `${BUG_REPORT_NUMBER}@s.whatsapp.net`;
+
+function formatBox(lines) {
+    const body = (Array.isArray(lines) ? lines : [lines])
+        .map(line => `│ ${line}`)
+        .join('\n');
+    return `╭─❏ 「 Bᴜɢ」\n│\n${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
+}
 
 export default {
     name: 'bug',
     aliases: ['feedback', 'bugreport'],
-    description: 'Report a bug or issue directly to the developer',
+    description: 'Report a bug privately to the MAKER-BOT owner',
     run: async (context) => {
         const { client, m, text, prefix } = context;
-        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
+        await client.sendMessage(m.chat, {
+            react: { text: '⌛', key: m.reactKey }
+        }).catch(() => {});
 
-        const box = (lines) => {
-            const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
-            return `╭─❏ 「 Bᴜɢ」
-│
-${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
-        };
+        const quotedText = m.quoted?.text || m.quoted?.body || '';
+        const reportText = String(text || quotedText || '').trim();
 
-        const reportText = text || (m.quoted ? (m.quoted.text || m.quoted.body || '') : '');
-
-        if (!reportText || !reportText.trim()) {
+        if (!reportText) {
             return client.sendMessage(m.chat, {
-                text: box([
-                    `Usage: *${prefix}bug <your message>*`,
-                    `Or reply to a message and type *${prefix}bug*`,
-                    ``,
-                    `Example: *${prefix}bug play cmd not working*`
+                text: formatBox([
+                    `Matumizi: *${prefix}bug <eleza tatizo>*`,
+                    `Au reply ujumbe wenye tatizo kisha andika *${prefix}bug*`,
+                    '',
+                    `Mfano: *${prefix}bug play command haifanyi kazi*`
                 ])
             });
         }
 
-        const senderNum = m.sender.replace(/@s\.whatsapp\.net$/, '').split(':')[0];
-        const chatType = m.isGroup ? `Group: ${m.chat}` : 'DM';
-        const now = new Date().toLocaleString('en-US', { timeZone: 'Africa/Nairobi' });
+        // Avoid oversized WhatsApp messages while retaining useful diagnostic detail.
+        const safeReport = reportText.slice(0, 3500);
+        const senderJid = String(
+            m.sender || m.key?.participant || m.key?.remoteJid || ''
+        );
+        const senderNumber = senderJid.endsWith('@s.whatsapp.net')
+            ? senderJid.split('@')[0].split(':')[0].replace(/\D/g, '')
+            : 'Haipatikani';
+        const chatType = m.isGroup ? `Group: ${m.chat}` : 'Private chat';
+        const now = new Date().toLocaleString('en-GB', {
+            timeZone: 'Africa/Dar_es_Salaam'
+        });
 
-        const devMsg = `╭─❏ 「 🐛 Bᴜɢ Rᴇᴘᴏʀᴛ」
-│
-│ From: @${senderNum}\n│ Name: ${m.pushName || 'Unknown'}\n│ Chat: ${chatType}\n│ Time: ${now}\n│
-│ Report:\n│ ${reportText.split('\n').join('\n│ ')}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
+        const ownerMessage = [
+            '╭─❏ 「 🐛 MAKER-BOT BUG REPORT」',
+            '│',
+            `│ Kutoka: ${senderNumber}`,
+            `│ Jina: ${String(m.pushName || 'Unknown').slice(0, 80)}`,
+            `│ Chat: ${chatType}`,
+            `│ Muda: ${now}`,
+            '│',
+            '│ Tatizo:',
+            ...safeReport.split('\n').map(line => `│ ${line}`),
+            '╰───────────────',
+            '> © Maker Tech'
+        ].join('\n');
 
         try {
-            if (!DEV_JID || !/^\d{7,15}@s\.whatsapp\.net$/.test(DEV_JID)) {
-                throw new Error('BUG_REPORT_TO is missing or invalid; configure one WhatsApp number.');
-            }
-            console.log(`[BUG REPORT] Forwarding report to the single configured recipient.`);
-            await client.sendMessage(DEV_JID, {
-                text: devMsg
-            });
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+            await client.sendMessage(DEV_JID, { text: ownerMessage });
             await client.sendMessage(m.chat, {
-                text: box([
-                    `Your report has been sent to the developer.`,
-                    ``,
-                    `*Report:* ${reportText.slice(0, 120)}${reportText.length > 120 ? '...' : ''}`,
-                    ``,
-                    `The dev will look into it. Thanks for reporting.`
+                react: { text: '✅', key: m.reactKey }
+            }).catch(() => {});
+            return client.sendMessage(m.chat, {
+                text: formatBox([
+                    'Taarifa yako imetumwa kwa mmiliki wa MAKER-BOT kwa faragha.',
+                    '',
+                    'Asante kwa kusaidia kuboresha bot.'
                 ])
             });
-        } catch {
-            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
+        } catch (error) {
+            console.error('[BUG REPORT] Private delivery failed:', error?.message || error);
             await client.sendMessage(m.chat, {
-                text: box([`Failed to send report. Try again later.`])
+                react: { text: '❌', key: m.reactKey }
+            }).catch(() => {});
+            return client.sendMessage(m.chat, {
+                text: formatBox([
+                    'Imeshindikana kutuma ripoti kwa sasa.',
+                    'Tafadhali jaribu tena baadae.'
+                ])
             });
         }
     }
