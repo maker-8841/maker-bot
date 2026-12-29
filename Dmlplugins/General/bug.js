@@ -1,4 +1,6 @@
-const DEV_JID = '255757518841@s.whatsapp.net';
+// One private recipient only. Override with BUG_REPORT_TO in Heroku Config Vars if needed.
+const BUG_REPORT_NUMBER = String(process.env.BUG_REPORT_TO || '255757518841').replace(/\D/g, '');
+const DEV_JID = BUG_REPORT_NUMBER ? `${BUG_REPORT_NUMBER}@s.whatsapp.net` : '';
 
 export default {
     name: 'bug',
@@ -6,7 +8,7 @@ export default {
     description: 'Report a bug or issue directly to the developer',
     run: async (context) => {
         const { client, m, text, prefix } = context;
-        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
         const box = (lines) => {
             const body = (Array.isArray(lines) ? lines : [lines]).map(l => `│ ${l}`).join('\n');
@@ -38,10 +40,12 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
 │ Report:\n│ ${reportText.split('\n').join('\n│ ')}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         try {
-            console.log(`[BUG REPORT] Forwarding report to ${DEV_JID}`);
+            if (!DEV_JID || !/^\d{7,15}@s\.whatsapp\.net$/.test(DEV_JID)) {
+                throw new Error('BUG_REPORT_TO is missing or invalid; configure one WhatsApp number.');
+            }
+            console.log(`[BUG REPORT] Forwarding report to the single configured recipient.`);
             await client.sendMessage(DEV_JID, {
-                text: devMsg,
-                mentions: [m.sender]
+                text: devMsg
             });
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
             await client.sendMessage(m.chat, {
