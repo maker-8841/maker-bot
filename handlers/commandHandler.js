@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname } from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -168,6 +168,8 @@ export const commands = {};
 export const aliases = {};
 
 export let totalCommands = 0;
+export const pluginLoadReport = { discovered: 0, loaded: 0, failed: [], duplicates: [] };
+const commandSources = new Map();
 
 export const commandsReady = (async () => {
   const pluginsPath = path.join(__dirname, '..', 'Dmlplugins');
@@ -187,55 +189,57 @@ export const commandsReady = (async () => {
       if (stat.isDirectory()) {
         await loadPlugins(filePath);
       } else if (file.endsWith('.js')) {
+        pluginLoadReport.discovered++;
         try {
-          const plugin = await import(`file://${filePath}`);
+          const plugin = await import(pathToFileURL(filePath).href);
+          pluginLoadReport.loaded++;
+          const relativePath = path.relative(pluginsPath, filePath).split(path.sep).join('/');
+          const registerCommand = (name, run, commandAliases = []) => {
+            if (commands[name]) {
+              pluginLoadReport.duplicates.push({ name, previous: commandSources.get(name), replacement: relativePath });
+            } else {
+              totalCommands++;
+            }
+            commands[name] = run;
+            commandSources.set(name, relativePath);
+            for (const alias of commandAliases) {
+              if (!aliases[alias]) aliases[alias] = name;
+              else if (aliases[alias] !== name) {
+                pluginLoadReport.duplicates.push({ name: `alias:${alias}`, previous: aliases[alias], replacement: name, file: relativePath });
+              }
+            }
+          };
           const cmd = plugin.default;
 
           if (Array.isArray(cmd)) {
             for (const singleCmd of cmd) {
               if (singleCmd && singleCmd.name && typeof singleCmd.run === 'function') {
-                commands[singleCmd.name] = singleCmd.run;
-                totalCommands++;
-
                 const allAliases = [
                   ...(singleCmd.aliases || []),
                   ...(singleCmd.alias || []),
                   ...(EXTRA_ALIASES[singleCmd.name] || [])
                 ];
-
-                for (const alias of allAliases) {
-                  if (!aliases[alias]) aliases[alias] = singleCmd.name;
-                }
+                registerCommand(singleCmd.name, singleCmd.run, allAliases);
               }
             }
           } else if (typeof cmd === 'function') {
             const commandName = path.basename(file, '.js');
-            commands[commandName] = cmd;
-            totalCommands++;
-
             const allAliases = [
               ...(EXTRA_ALIASES[commandName] || [])
             ];
-
-            for (const alias of allAliases) {
-              if (!aliases[alias]) aliases[alias] = commandName;
-            }
+            registerCommand(commandName, cmd, allAliases);
           } else if (cmd && cmd.name && typeof cmd.run === 'function') {
-            commands[cmd.name] = cmd.run;
-            totalCommands++;
-
             const allAliases = [
               ...(cmd.aliases || []),
               ...(cmd.alias || []),
               ...(EXTRA_ALIASES[cmd.name] || [])
             ];
-
-            for (const alias of allAliases) {
-              if (!aliases[alias]) aliases[alias] = cmd.name;
-            }
+            registerCommand(cmd.name, cmd.run, allAliases);
           }
         } catch (e) {
-          console.log(`Failed to load plugin ${file}:`, e.message);
+          const relativePath = path.relative(pluginsPath, filePath).split(path.sep).join('/');
+          pluginLoadReport.failed.push({ file: relativePath, error: e?.message || String(e) });
+          console.error(`❌ [PLUGIN LOAD] ${relativePath}:`, e?.stack || e);
         }
       }
     }
@@ -243,5 +247,7 @@ export const commandsReady = (async () => {
 
   await loadPlugins(pluginsPath);
 
-  console.log(`✅ MAKER BOT: ${totalCommands} commands loaded`);
+  console.log(`✅ MAKER BOT: ${totalCommands} unique commands loaded from ${pluginLoadReport.loaded}/${pluginLoadReport.discovered} plugin files.`);
+  if (pluginLoadReport.failed.length) console.error(`❌ [PLUGIN LOAD] ${pluginLoadReport.failed.length} plugin file(s) failed.`, pluginLoadReport.failed);
+  if (pluginLoadReport.duplicates.length) console.warn(`⚠️ [PLUGIN LOAD] ${pluginLoadReport.duplicates.length} duplicate command/alias registration(s).`, pluginLoadReport.duplicates);
 })();
