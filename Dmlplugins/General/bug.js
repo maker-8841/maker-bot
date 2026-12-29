@@ -45,8 +45,7 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
             }
             console.log(`[BUG REPORT] Forwarding report to the single configured recipient.`);
             await client.sendMessage(DEV_JID, {
-                text: devMsg,
-                mentions: [m.sender]
+                text: devMsg
             });
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
             await client.sendMessage(m.chat, {
