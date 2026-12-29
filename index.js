@@ -1467,7 +1467,11 @@ app.get('/api/automation/autopost-settings', (req, res) => {
   }
   const settings = readChannelAutoPostSettings();
   const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, {});
-  res.json({ ...settings, lastPostedAt: state.lastPostedAt || null, lastAttemptAt: state.lastAttemptAt || null });
+  const recentPosts = Object.values(state.deliveries || {})
+    .filter(item => item && typeof item === 'object')
+    .slice(-20).reverse()
+    .map(item => ({ title: item.title || 'MAKER-BOT AI AutoPost', status: item.status || 'unknown', sentAt: item.sentAt || null, failedAt: item.failedAt || null, content: String(item.content || '').slice(0, 1200) }));
+  res.json({ ...settings, lastPostedAt: state.lastPostedAt || null, lastAttemptAt: state.lastAttemptAt || null, recentPosts });
 });
 
 app.put('/api/automation/autopost-settings', express.json({ limit: '10kb' }), (req, res) => {
