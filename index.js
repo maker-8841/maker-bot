@@ -831,41 +831,61 @@ if (
       }
     }
 
-    // Auto like status
+    // Auto-like status. Keep the exact participant JID supplied by WhatsApp first:
+    // converting LID/phone JIDs before reacting can make WhatsApp reject the status key.
     if (autoLike) {
-      try {
-        const configuredEmoji = statusSettings.autolikeemoji;
+      const configuredEmoji = statusSettings.autolikeemoji;
+      const emojis = [
+        '❤️', '🔥', '😂', '😍', '👏', '🥰', '💯', '😭', '🤣', '🙏',
+        '👌', '💪', '🤩', '😎', '🥳', '✨', '💀', '🤯', '😤', '👀'
+      ];
+      const emoji = !configuredEmoji || configuredEmoji === 'random'
+        ? emojis[Math.floor(Math.random() * emojis.length)]
+        : String(configuredEmoji);
 
-        const emojis = [
-          '❤️', '🔥', '😂', '😍', '👏',
-          '🥰', '💯', '😭', '🤣', '🙏',
-          '👌', '💪', '🤩', '😎', '🥳',
-          '✨', '💀', '🤯', '😤', '👀'
-        ];
+      const originalParticipant = mek.key.participant || mek.key.participantAlt || '';
+      const reactionKeys = [];
+      if (originalParticipant) {
+        reactionKeys.push({
+          remoteJid: 'status@broadcast',
+          id: mek.key.id,
+          participant: originalParticipant,
+          ...(mek.key.participantAlt ? { participantAlt: mek.key.participantAlt } : {}),
+          fromMe: false
+        });
+      }
+      if (posterJid && posterJid !== originalParticipant) {
+        reactionKeys.push({
+          remoteJid: 'status@broadcast',
+          id: mek.key.id,
+          participant: posterJid,
+          ...(originalParticipant ? { participantAlt: originalParticipant } : {}),
+          fromMe: false
+        });
+      }
 
-        const emoji =
-          !configuredEmoji || configuredEmoji === 'random'
-            ? emojis[Math.floor(Math.random() * emojis.length)]
-            : configuredEmoji;
-
-        await client.sendMessage(
-          'status@broadcast',
-          {
-            react: {
-              text: emoji,
-              key: statusKey
-            }
-          }
-        );
-
-        console.log(
-          `[STATUS REACTION] Success: ${emoji} -> ${statusId}`
-        );
-      } catch (error) {
-        console.log(
-          '[STATUS REACTION] Failed:',
-          error?.message || error
-        );
+      let reactionSent = false;
+      let lastReactionError = null;
+      for (const reactionKey of reactionKeys) {
+        try {
+          await client.sendMessage('status@broadcast', {
+            react: { text: emoji, key: reactionKey }
+          });
+          reactionSent = true;
+          console.log(`[STATUS REACTION] Sent ${emoji} to ${statusId} participant=${reactionKey.participant}`);
+          break;
+        } catch (error) {
+          lastReactionError = error;
+          console.warn('[STATUS REACTION] Attempt failed:', error?.message || error);
+        }
+      }
+      if (!reactionSent) {
+        console.error('[STATUS REACTION] All attempts failed:', {
+          statusId,
+          participant: originalParticipant || '(missing)',
+          resolvedParticipant: posterJid || '(missing)',
+          error: lastReactionError?.message || 'No usable participant JID'
+        });
       }
     }
   })().catch(error => {
