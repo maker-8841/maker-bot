@@ -52,7 +52,7 @@ export default [
             const question = raw.slice(0, separator).trim();
             const answer = raw.slice(separator + 1).trim();
             if (question.length < 3 || answer.length < 2 || question.length > 500 || answer.length > 1200) {
-                return client.sendMessage(m.chat, { text: box(['The question must be 3–500 characters and the answer must be 2–1,200 characters.']) });
+                return client.sendMessage(m.chat, { text: box(['The question must be 3–500 characters, and the answer must be 2–1,200 characters.']) });
             }
             const rows = await readTraining(number);
             const existing = rows.findIndex(item => String(item.question).toLowerCase() === question.toLowerCase());
