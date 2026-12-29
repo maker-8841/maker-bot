@@ -20,16 +20,7 @@ export default {
 ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         if (!args || args.length === 0) {
-            const pluginsDir = path.join(__dirname, '..');
-            const categories = fs.readdirSync(pluginsDir).filter(f => fs.statSync(path.join(pluginsDir, f)).isDirectory());
-            let allCommands = [];
-            for (const cat of categories) {
-                const files = fs.readdirSync(path.join(pluginsDir, cat)).filter(f => f.endsWith('.js'));
-                for (const file of files) {
-                    allCommands.push(file.replace('.js', ''));
-                }
-            }
-            allCommands.sort();
+            const allCommands = Object.keys(context.commands || {}).sort();
 
             const body = allCommands.map(cmd => `│ *${effectivePrefix}${cmd}*`).join('\n');
             await client.sendMessage(m.chat, {
@@ -39,7 +30,8 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
             return;
         }
 
-        const cmdName = args[0].toLowerCase().replace(/^\./, '');
+        const requestedCmdName = args[0].toLowerCase().replace(/^\./, '');
+        const cmdName = context.aliases?.[requestedCmdName] || requestedCmdName;
 
         const helpData = {
             waifu: { usage: `${effectivePrefix}waifu`, desc: 'Get a random anime waifu image. Aliases: animegirl, waifupic' },

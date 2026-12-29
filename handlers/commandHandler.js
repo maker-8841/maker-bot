@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname } from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -155,19 +155,35 @@ const EXTRA_ALIASES = {
   delcmd: ['delcommand', 'rmcmd', 'removecmd'],
   setmention: ['sm', 'setm'],
   gpp: ['setgpp', 'setgrouppp', 'setgcprofile', 'gcprofile', 'changegpp', 'grouppp', 'gcpp', 'groupphoto', 'setgroupphoto', 'gcpic', 'setgcpic', 'grouppic', 'setgrouppic'],
-  xreport: ['xrp', 'reportspam', 'interopspam'],
+  xreport: ['xrp', 'interopspam'],
   updatebails: ['ub', 'updatebaileys', 'reinstall', 'npmi'],
   gcname: ['changename', 'changegcname', 'groupname', 'editgcname', 'renamegc', 'setgcname', 'gcnm', 'renamegroup', 'gname'],
 
   // MAKER AI PRO aliases
-  aiassistantpro: ['aipro', 'askpro', 'makerai'],
-  aipro: ['askpro', 'makerai']
+  aiassistantpro: ['aipro', 'askpro', 'makerai']
 };
 
 export const commands = {};
 export const aliases = {};
 
 export let totalCommands = 0;
+export const pluginLoadReport = { discovered: 0, loaded: 0, failed: [], duplicates: [] };
+export function getRegisteredCommandCategories() {
+  const groups = new Map();
+  for (const [name, source] of commandSources) {
+    const parts = String(source || '').split('/');
+    const category = parts.length > 1 ? parts[0] : 'Other';
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(name);
+  }
+  const preferred = ['General', 'Settings', 'Owner', 'Dev', 'Heroku', 'Privacy', 'Group', 'AI', 'Downloader', 'Editing', 'Logos', 'Anime', 'NSFW', 'Tools', 'Reactions', 'Coding', 'Search', 'Games', 'Sports', 'Other'];
+  return [...groups.entries()].sort((a, b) => {
+    const ai = preferred.indexOf(a[0]); const bi = preferred.indexOf(b[0]);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a[0].localeCompare(b[0]);
+  }).map(([name, list]) => ({ name: name.toUpperCase(), commands: [...new Set(list)].sort((a, b) => a.localeCompare(b)) }));
+}
+
+export const commandSources = new Map();
 
 export const commandsReady = (async () => {
   const pluginsPath = path.join(__dirname, '..', 'Dmlplugins');
@@ -187,55 +203,57 @@ export const commandsReady = (async () => {
       if (stat.isDirectory()) {
         await loadPlugins(filePath);
       } else if (file.endsWith('.js')) {
+        pluginLoadReport.discovered++;
         try {
-          const plugin = await import(`file://${filePath}`);
+          const plugin = await import(pathToFileURL(filePath).href);
+          pluginLoadReport.loaded++;
+          const relativePath = path.relative(pluginsPath, filePath).split(path.sep).join('/');
+          const registerCommand = (name, run, commandAliases = []) => {
+            if (commands[name]) {
+              pluginLoadReport.duplicates.push({ name, previous: commandSources.get(name), replacement: relativePath });
+            } else {
+              totalCommands++;
+            }
+            commands[name] = run;
+            commandSources.set(name, relativePath);
+            for (const alias of commandAliases) {
+              if (!aliases[alias]) aliases[alias] = name;
+              else if (aliases[alias] !== name) {
+                pluginLoadReport.duplicates.push({ name: `alias:${alias}`, previous: aliases[alias], replacement: name, file: relativePath });
+              }
+            }
+          };
           const cmd = plugin.default;
 
           if (Array.isArray(cmd)) {
             for (const singleCmd of cmd) {
               if (singleCmd && singleCmd.name && typeof singleCmd.run === 'function') {
-                commands[singleCmd.name] = singleCmd.run;
-                totalCommands++;
-
                 const allAliases = [
                   ...(singleCmd.aliases || []),
                   ...(singleCmd.alias || []),
                   ...(EXTRA_ALIASES[singleCmd.name] || [])
                 ];
-
-                for (const alias of allAliases) {
-                  if (!aliases[alias]) aliases[alias] = singleCmd.name;
-                }
+                registerCommand(singleCmd.name, singleCmd.run, allAliases);
               }
             }
           } else if (typeof cmd === 'function') {
             const commandName = path.basename(file, '.js');
-            commands[commandName] = cmd;
-            totalCommands++;
-
             const allAliases = [
               ...(EXTRA_ALIASES[commandName] || [])
             ];
-
-            for (const alias of allAliases) {
-              if (!aliases[alias]) aliases[alias] = commandName;
-            }
+            registerCommand(commandName, cmd, allAliases);
           } else if (cmd && cmd.name && typeof cmd.run === 'function') {
-            commands[cmd.name] = cmd.run;
-            totalCommands++;
-
             const allAliases = [
               ...(cmd.aliases || []),
               ...(cmd.alias || []),
               ...(EXTRA_ALIASES[cmd.name] || [])
             ];
-
-            for (const alias of allAliases) {
-              if (!aliases[alias]) aliases[alias] = cmd.name;
-            }
+            registerCommand(cmd.name, cmd.run, allAliases);
           }
         } catch (e) {
-          console.log(`Failed to load plugin ${file}:`, e.message);
+          const relativePath = path.relative(pluginsPath, filePath).split(path.sep).join('/');
+          pluginLoadReport.failed.push({ file: relativePath, error: e?.message || String(e) });
+          console.error(`❌ [PLUGIN LOAD] ${relativePath}:`, e?.stack || e);
         }
       }
     }
@@ -243,5 +261,10 @@ export const commandsReady = (async () => {
 
   await loadPlugins(pluginsPath);
 
-  console.log(`✅ MAKER BOT: ${totalCommands} commands loaded`);
+  const deployApp = process.env.HEROKU_APP_NAME || 'local';
+  const deployCommit = process.env.HEROKU_SLUG_COMMIT || process.env.SOURCE_VERSION || process.env.GIT_COMMIT || 'unknown';
+  console.log(`[BUILD] app=${deployApp} commit=${deployCommit} node=${process.version}`);
+  console.log(`✅ MAKER BOT: ${totalCommands} unique commands loaded from ${pluginLoadReport.loaded}/${pluginLoadReport.discovered} plugin files.`);
+  if (pluginLoadReport.failed.length) console.error(`❌ [PLUGIN LOAD] ${pluginLoadReport.failed.length} plugin file(s) failed.`, pluginLoadReport.failed);
+  if (pluginLoadReport.duplicates.length) console.warn(`⚠️ [PLUGIN LOAD] ${pluginLoadReport.duplicates.length} duplicate command/alias registration(s).`, pluginLoadReport.duplicates);
 })();

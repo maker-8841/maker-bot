@@ -1152,7 +1152,7 @@ if (xvideoReplyHandled) return;
                     m.mentionedJid = resolved;
                 }
                 const cmdCtx = {
-                    client, m, args, text, prefix: usedPrefix, command: commandName, pushname, botNumber,
+                    client, m, args, text, prefix: usedPrefix, command: commandName, commands, aliases, pushname, botNumber,
                     itsMe, isDev, isSudo, isEnvOwner, Owner, settings, Tag, msgDml, budy, sock: client, conn: client, wa: client, bot: client, xh: client, clint: client, tox: client, 'dmlMd': client, Dml: client, sendHtml, store,
                     isAdmin, isBotAdmin, mode, pict, botname, totalCommands, isGroup: m.isGroup,
                     participants, groupMetadata, body, fq: fakeQuoted, fakeQuoted, mime, qmsg,
