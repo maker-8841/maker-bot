@@ -30,7 +30,7 @@ export default async function ({ client, m, text, args }) {
             {
                 audio,
                 mimetype: 'audio/mpeg',
-                ptt: true
+                ptt: false
             },
             {
                 quoted: m
@@ -47,8 +47,9 @@ export default async function ({ client, m, text, args }) {
     } catch (error) {
         console.error('[ELEVENLABS]:', error);
 
+        const reason = String(error?.message || error || 'Unknown error').slice(0, 240);
         await m.reply(
-            'Samahani, imeshindikana kutengeneza sauti. Tafadhali jaribu tena.'
+            `Imeshindikana kutengeneza sauti: ${reason}\n\nHakikisha Heroku Config Vars zina ELEVENLABS_API_KEY na ELEVENLABS_VOICE_ID, kisha restart app.`
         );
     }
 }
