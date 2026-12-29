@@ -91,8 +91,8 @@ export default {
                 `│ AI Assistant Pro is ready to help.\n` +
                 `│\n` +
                 `│ Usage:\n` +
-                `│ ${prefix || '.'}aipro habari za teknolojia\n` +
-                `│ ${prefix || '.'}aipro niandikie tangazo\n` +
+                `│ ${prefix || '.'}aipro technology news\n` +
+                `│ ${prefix || '.'}aipro write an announcement\n` +
                 `│ ${prefix || '.'}aipro explain coding\n` +
                 `│\n` +
                 `│ Reset mazungumzo:\n` +
