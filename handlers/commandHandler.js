@@ -169,7 +169,22 @@ export const aliases = {};
 
 export let totalCommands = 0;
 export const pluginLoadReport = { discovered: 0, loaded: 0, failed: [], duplicates: [] };
-const commandSources = new Map();
+export function getRegisteredCommandCategories() {
+  const groups = new Map();
+  for (const [name, source] of commandSources) {
+    const parts = String(source || '').split('/');
+    const category = parts.length > 1 ? parts[0] : 'Other';
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(name);
+  }
+  const preferred = ['General', 'Settings', 'Owner', 'Dev', 'Heroku', 'Privacy', 'Group', 'AI', 'Downloader', 'Editing', 'Logos', 'Anime', 'NSFW', 'Tools', 'Reactions', 'Coding', 'Search', 'Games', 'Sports', 'Other'];
+  return [...groups.entries()].sort((a, b) => {
+    const ai = preferred.indexOf(a[0]); const bi = preferred.indexOf(b[0]);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a[0].localeCompare(b[0]);
+  }).map(([name, list]) => ({ name: name.toUpperCase(), commands: [...new Set(list)].sort((a, b) => a.localeCompare(b)) }));
+}
+
+export const commandSources = new Map();
 
 export const commandsReady = (async () => {
   const pluginsPath = path.join(__dirname, '..', 'Dmlplugins');
