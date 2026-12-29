@@ -76,8 +76,8 @@ export default {
                 client,
                 m,
                 `╭─❏ 「 AI ASSISTANT PRO 」\n` +
-                `│ Mazungumzo yako yameanza upya.\n` +
-                `│ Kumbukumbu ya mazungumzo yaliyopita imefutwa.\n` +
+                `│ Your conversation has been reset.\n` +
+                `│ Previous conversation history has been cleared.\n` +
                 `╰───────────────\n` +
                 `> © MAKER-BOT`
             );
@@ -88,9 +88,9 @@ export default {
                 client,
                 m,
                 `╭─❏ 「 AI ASSISTANT PRO 」\n` +
-                `│ AI Assistant Pro iko tayari kukusaidia.\n` +
+                `│ AI Assistant Pro is ready to help.\n` +
                 `│\n` +
-                `│ Matumizi:\n` +
+                `│ Usage:\n` +
                 `│ ${prefix || '.'}aipro habari za teknolojia\n` +
                 `│ ${prefix || '.'}aipro niandikie tangazo\n` +
                 `│ ${prefix || '.'}aipro explain coding\n` +
@@ -107,12 +107,12 @@ export default {
                 client,
                 m,
                 `╭─❏ 「 AI ASSISTANT PRO 」\n` +
-                `│ Niambie unahitaji msaada gani.\n` +
+                `│ Tell me what you need help with.\n` +
                 `│\n` +
-                `│ Mfano:\n` +
-                `│ ${prefix || '.'}aipro Nisaidie kuandika tangazo\n` +
+                `│ Example:\n` +
+                `│ ${prefix || '.'}aipro Help me write an announcement\n` +
                 `│\n` +
-                `│ Tumia reset kuanza upya.\n` +
+                `│ Use reset to start a new conversation.\n` +
                 `╰───────────────\n` +
                 `> © MAKER-BOT`
             );
@@ -151,7 +151,7 @@ export default {
             const reply = String(result.reply || '').trim();
 
             if (!reply) {
-                throw new Error('AI haijarudisha majibu. Jaribu tena.');
+                throw new Error('The AI did not return a response. Please try again.');
             }
 
             history.push(
@@ -180,9 +180,9 @@ export default {
                 client,
                 m,
                 `╭─❏ 「 AI ASSISTANT PRO 」\n` +
-                `│ Imeshindikana kupata majibu kwa sasa.\n` +
+                `│ Unable to get a response right now.\n` +
                 `│ ${String(error.message || error).slice(0, 700)}\n` +
-                `│ Tafadhali jaribu tena.\n` +
+                `│ Please try again.\n` +
                 `╰───────────────\n` +
                 `> © MAKER-BOT`
             );
