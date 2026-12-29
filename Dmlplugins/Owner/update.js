@@ -173,14 +173,17 @@ export default {
                     return sendInteractive(client, m, fmt(statusLines.join('\n│ ') + '\n│ Could not reach GitHub to check versions.\n│ Nothing was changed. Try again, or use .update force.'));
                 }
 
-                if (mode !== 'force' && !botOutdated && !bailsOutdated) {
+                // On Heroku, `.update` must fetch the latest GitHub source even when package.json versions are unchanged.
+                // New plugin files/commands do not necessarily bump the package version.
+                const isHeroku = !!(process.env.DYNO || process.env.HEROKU);
+                const shouldRebuildHeroku = isHeroku && mode === 'update';
+                if (mode !== 'force' && !shouldRebuildHeroku && !botOutdated && !bailsOutdated) {
                     client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
                     return sendInteractive(client, m, fmt(statusLines.join('\n│ ') + '\n│ Already up to date — nothing to update.'));
                 }
 
                 await sendInteractive(client, m, fmt(statusLines.join('\n│ ') + '\n│ Updating' + (mode === 'force' ? ' (forced)' : '') + '...'));
 
-                const isHeroku = !!(process.env.DYNO || process.env.HEROKU);
                 if (isHeroku) {
                     const apiKey = getHerokuApiKey();
                     const appName = herokuAppName;
