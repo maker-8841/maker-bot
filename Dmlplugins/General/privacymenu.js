@@ -1,3 +1,4 @@
+import { getBotBrandImage } from '../../lib/botBranding.js';
 import { DateTime } from 'luxon';
 import fs from 'fs';
 import { getSettings } from '../../database/config.js';
@@ -8,6 +9,7 @@ export default {
   description: 'Displays only the Privacy menu',
   run: async (context) => {
     const { client, m, pict } = context;
+        const botImage = await getBotBrandImage(pict);
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
     const botname = 'Maker Bot';
 
@@ -47,7 +49,7 @@ export default {
           showAdAttribution: false,
           title: `Maker Bot WA bot`,
           body: `©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`,
-          thumbnail: pict,
+          thumbnail: botImage,
           sourceUrl: `https://github.com/maker-8841/maker-bot`,
           mediaType: 1,
           renderLargerThumbnail: true
