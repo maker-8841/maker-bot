@@ -1,3 +1,4 @@
+import { getBotBrandImage } from '../../lib/botBranding.js';
 import fs from 'fs';
 import { getSettings } from '../../database/config.js';
 
@@ -7,6 +8,7 @@ export default {
   description: 'Displays the reactions commands menu',
   run: async (context) => {
     const { client, m, pict } = context;
+        const botImage = await getBotBrandImage(pict);
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
     const settings = await getSettings();
