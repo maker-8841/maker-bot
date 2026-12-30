@@ -9,6 +9,7 @@ import { randomUUID } from 'crypto';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 import { getTanzaniaGreeting } from '../../lib/timeGreeting.js';
+import { getBotBrandImage } from '../../lib/botBranding.js';
 
 const CHANNEL_URL = 'https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s';
 
@@ -88,6 +89,7 @@ export default {
     description: 'Displays the Maker Bot command menu',
     run: async (context) => {
         const { client, m, mode, pict, botname, prefix, totalCommands } = context;
+        const botImage = await getBotBrandImage(pict);
 
         try {
             await client.sendMessage(m.chat, { react: { text: '🤖', key: m.key } }).catch(() => {});
@@ -128,9 +130,9 @@ export default {
 
         // 1) Always send a plain text reply first (guarantees user sees a response)
         try {
-            if (pict?.length) {
+            if (botImage?.length) {
                 await client.sendMessage(m.chat, {
-                    image: pict,
+                    image: botImage,
                     caption: menuText,
                     mentions: [m.sender]
                 });
@@ -152,10 +154,10 @@ export default {
         // 2) Try interactive buttons: WhatsApp Channel + Categories
         try {
             let imageMsg = null;
-            if (pict?.length) {
+            if (botImage?.length) {
                 try {
                     const media = await prepareWAMessageMedia(
-                        { image: pict },
+                        { image: botImage },
                         { upload: client.waUploadToServer }
                     );
                     imageMsg = media?.imageMessage || null;
