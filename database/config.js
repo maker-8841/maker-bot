@@ -534,6 +534,22 @@ async function getAllowedUsers() {
     return rows.map(r => r.num);
 }
 
+async function getNotifyUsers() {
+    const settings = await getSettings();
+    const values = Array.isArray(settings.notify_users) ? settings.notify_users : [];
+    return [...new Set(values.map(value => String(value).replace(/\\D/g, '')).filter(value => value.length >= 7 && value.length <= 15))];
+}
+
+async function addNotifyUser(num) {
+    const normalized = String(num || '').replace(/\\D/g, '');
+    if (normalized.length < 7 || normalized.length > 15) return;
+    const current = await getNotifyUsers();
+    if (!current.includes(normalized)) {
+        current.push(normalized);
+        await updateSetting('notify_users', current);
+    }
+}
+
 async function addAllowedUser(num) {
     await qRun('INSERT INTO allowed_users (num) VALUES ($1) ON CONFLICT DO NOTHING', [num]);
 }
@@ -705,6 +721,7 @@ async function getPhoneFromLid(lid) {
     banUser, unbanUser, getBannedUsers,
     addSudoUser, removeSudoUser, getSudoUsers,
     getAllowedUsers, addAllowedUser, removeAllowedUser,
+    getNotifyUsers, addNotifyUser,
     getConversationHistory, addConversationMessage, clearConversationHistory, clearOldConversationHistory,
     getWarnCount, addWarn, resetWarn, setWarnLimit, getWarnLimit,
     saveMessage, getMessage, deleteMessage, cleanupOldMsgStore,
