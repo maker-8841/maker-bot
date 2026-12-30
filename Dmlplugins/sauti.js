@@ -12,7 +12,7 @@ export default async function ({ client, m, text, args }) {
         let input = String(text || args?.join(' ') || '').trim();
         if (/^(languages|langs|lugha)$/i.test(input)) {
             const list = Object.entries(LANGUAGES).map(([code, name]) => code + ' — ' + name).join('\n');
-            return m.reply('🎙️ MAKER-BOT VOICE LANGUAGES\n\n' + list + '\n\nUsage: .sauti lang:ko 안녕하세요\nExample: .sauti lang:en Hello, welcome to MAKER-BOT');
+            return m.reply('🎙️ MAKER-BOT VOICE LANGUAGES\n\n' + list + '\n\nUsage: .sauti lang:<code> <text>\nExample (English): .sauti lang:en Hello, welcome to MAKER-BOT\nExample (Swahili): .sauti lang:sw Habari, karibu MAKER-BOT');
         }
         let languageCode = '';
         const match = input.match(/^lang(?:uage)?[:=]([a-z-]+)\s+/i);
@@ -22,7 +22,7 @@ export default async function ({ client, m, text, args }) {
             if (!languageCode) return m.reply('Unsupported voice language. Use .sauti languages to see available languages.');
             input = input.slice(match[0].length).trim();
         }
-        if (!input) return m.reply('Usage: .sauti lang:en Your text\nSee languages: .sauti languages');
+        if (!input) return m.reply('Usage: .sauti lang:en Your text\nTo view supported voice languages: .sauti languages');
         if (input.length > 3000) return m.reply('Your text is too long. Please keep it under 3000 characters.');
         await client.sendMessage(m.chat, { react: { text: '🎙️', key: m.reactKey || m.key } });
         const audio = await generateSpeech(input, { languageCode });

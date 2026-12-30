@@ -75,7 +75,7 @@ export default {
         }
 
         return await client.sendMessage(m.chat, {
-          text: 'Matumizi:\n' + prefix + 'autopost status\n' + prefix + 'autopost on\n' + prefix + 'autopost off'
+          text: 'Usage:\n' + prefix + 'autopost status\n' + prefix + 'autopost on\n' + prefix + 'autopost off'
         });
       } catch (error) {
         console.error('[CHANNEL AUTO-POST COMMAND] Failed:', error?.stack || error);

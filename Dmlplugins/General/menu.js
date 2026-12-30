@@ -171,9 +171,7 @@ export default {
                 ? { title: botname || 'Maker Bot', hasMediaAttachment: true, imageMessage: imageMsg }
                 : { title: botname || 'Maker Bot', hasMediaAttachment: false };
 
-            const buttons = [
-                {
-            ];
+            const buttons = [];
             buttons.push({
                 name: 'cta_url',
                 buttonParamsJson: JSON.stringify({
