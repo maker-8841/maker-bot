@@ -1382,6 +1382,7 @@ async function publishNextGitHubMessage(sock) {
     let topic = '';
     let pollQuestion = '';
     let pollOptions = [];
+    let pollCorrectAnswer = '';
 
     for (let attempt = 0; attempt < 3; attempt++) {
       const availableTopics = topics.filter(item => !recentTopics.includes(item));
@@ -1393,8 +1394,8 @@ async function publishNextGitHubMessage(sock) {
           {
             role: 'system',
             content: language === 'sw'
-              ? 'Create one original, factually correct WhatsApp quiz poll in natural Kiswahili only. Return ONLY valid JSON with exactly two keys: "question" (a concise question) and "options" (an array of exactly four short answer choices). No markdown, no explanation, no English translation, no answer key, and no extra keys. The four choices must be distinct and only one should be the best correct answer. Keep the question and all choices in Kiswahili.'
-              : 'Create one original, factually correct WhatsApp quiz poll in natural English only. Return ONLY valid JSON with exactly two keys: "question" (a concise question) and "options" (an array of exactly four short answer choices). No markdown, no explanation, no Swahili translation, no answer key, and no extra keys. The four choices must be distinct and only one should be the best correct answer. Keep the question and all choices in English.'
+              ? 'Create one original, factually correct WhatsApp quiz poll in natural Kiswahili only. Return ONLY valid JSON with exactly three keys: "question" (a concise question), "options" (an array of exactly four short answer choices), and "correctAnswer" (the exact text of the one correct option). No markdown, no explanation, no extra keys. The four choices must be distinct and only one should be correct. Keep the question and all choices in Kiswahili.'
+              : 'Create one original, factually correct WhatsApp quiz poll in natural English only. Return ONLY valid JSON with exactly three keys: "question" (a concise question), "options" (an array of exactly four short answer choices), and "correctAnswer" (the exact text of the one correct option). No markdown, no explanation, no extra keys. The four choices must be distinct and only one should be correct. Keep the question and all choices in English.'
           },
           {
             role: 'user',
@@ -1414,11 +1415,15 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
       try { parsed = JSON.parse(raw); } catch { throw new Error('AI returned invalid poll JSON.'); }
       const question = String(parsed?.question || '').trim();
       const options = Array.isArray(parsed?.options) ? parsed.options.map(value => String(value).trim()) : [];
+      const correctAnswer = String(parsed?.correctAnswer || '').trim();
       if (!question || question.length > 255 || options.length !== 4 || options.some(value => !value || value.length > 100)) {
-        throw new Error('AI returned an invalid poll: question and exactly four short options are required.');
+        throw new Error('AI returned an invalid quiz: question and exactly four short options are required.');
       }
       if (new Set(options.map(value => value.toLowerCase())).size !== 4) {
-        throw new Error('AI returned duplicate poll options.');
+        throw new Error('AI returned duplicate quiz options.');
+      }
+      if (!correctAnswer || !options.some(option => option.toLowerCase() === correctAnswer.toLowerCase())) {
+        throw new Error('AI returned a quiz answer that does not exactly match one of the four options.');
       }
       const draft = [question, ...options].join(' | ');
       const similarity = recent.reduce((maximum, previous) =>
@@ -1426,12 +1431,13 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
       if (similarity < 0.24) {
         pollQuestion = question;
         pollOptions = options;
+        pollCorrectAnswer = correctAnswer;
         break;
       }
       console.warn(`[CHANNEL AUTO-POST] Similar poll blocked (similarity=${similarity.toFixed(2)}); generating a fresh question.`);
     }
 
-    if (!pollQuestion || pollOptions.length !== 4) throw new Error('AI could not generate a fresh valid poll after three attempts.');
+    if (!pollQuestion || pollOptions.length !== 4 || !pollCorrectAnswer) throw new Error('AI could not generate a fresh valid quiz after three attempts.');
     const clean = [pollQuestion, ...pollOptions].join(' | ');
     const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
     if (state.deliveries[contentHash]) throw new Error('AI returned content that was already published; the poll was blocked.');
@@ -1440,7 +1446,8 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
     const poll = {
       name: `🤖 MAKER-BOT QUIZ\n${pollQuestion}`,
       values: pollOptions,
-      selectableCount: 1
+      selectableCount: 1,
+      correctAnswer: pollCorrectAnswer
     };
     reservedId = contentHash;
 
