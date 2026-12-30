@@ -23,7 +23,8 @@ export default async (context) => {
 
         if (_ON.has(value) || _OFF.has(value)) {
         const newState = _ON.has(value);
-        if (settings.autoview === newState) {
+        const currentlyEnabled = settings.autoview === true || settings.autoview === 'true' || settings.autoview === 1;
+        if (currentlyEnabled === newState) {
           return await client.sendMessage(
             m.chat,
             { text: formatStylishReply('AUTOVIEW', `Autoview Status is already ${value.toUpperCase()}.\n│ \n│ 📌 Usage: ${prefix}autoview on | ${prefix}autoview off`) },
@@ -42,7 +43,7 @@ export default async (context) => {
 
           await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
           await sendInteractive(client, m, `╭─❏ 「 AUTOVIEW」
-│ Status: ${settings.autoview ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}autoview on\n│ ${prefix}autoview off\n╰───────────────`);
+│ Status: ${(settings.autoview === true || settings.autoview === 'true' || settings.autoview === 1) ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}autoview on\n│ ${prefix}autoview off\n╰───────────────`);
 
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
