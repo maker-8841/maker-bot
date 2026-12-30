@@ -1,3 +1,4 @@
+import { getBotBrandImage } from '../../lib/botBranding.js';
 import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 
 const EFFECT_CMDS = [
@@ -14,6 +15,7 @@ export default {
     description: 'Displays all text effect commands',
     run: async (context) => {
         const { client, m, pict, prefix } = context;
+        const botImage = await getBotBrandImage(pict);
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
         const toFancyFont = (text) => {
@@ -40,7 +42,7 @@ export default {
                     title: 'Maker Bot — Text Effects',
                     body: '30 text effects. Go make something ugly.',
                     mediaType: 1,
-                    thumbnail: pict,
+                    thumbnail: botImage,
                     sourceUrl: 'https://github.com/maker-8841/maker-bot',
                     showAdAttribution: false,
                     renderLargerThumbnail: false }
