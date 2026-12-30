@@ -29,6 +29,9 @@ export default async (context) => {
                 }
                 if (/^confirm$/i.test(action)) {
                     const draft = pendingNotifyDraft;
+                    if (draft && (draft.creator !== m.sender || draft.chat !== m.chat)) {
+                        return await client.sendMessage(m.chat, { text: 'Notify hii imeandaliwa kwenye chat nyingine au na owner mwingine. Tengeneza preview yako mwenyewe.' });
+                    }
                     if (!draft || Date.now() - draft.createdAt > 15 * 60 * 1000) {
                         pendingNotifyDraft = null;
                         return await client.sendMessage(m.chat, { text: 'Hakuna Notify draft hai. Andika .notify ujumbe wako kuandaa preview mpya.' });
@@ -49,7 +52,7 @@ export default async (context) => {
                 const recipients = [...new Set((users || []).map(value => String(value || '').replace(/\D/g, '')))].filter(number => number && number !== botNumber && number.length >= 7 && number.length <= 15);
                 if (!recipients.length) return await client.sendMessage(m.chat, { text: 'Bado hakuna watumiaji waliosajiliwa. Hakuna ujumbe uliotumwa.' });
                 const announcement = '📢 *TAARIFA RASMI — MAKER-BOT*\n\n' + message + '\n\n🤖 MAKER-BOT | MAKER TECH';
-                pendingNotifyDraft = { announcement, recipients, createdAt: Date.now() };
+                pendingNotifyDraft = { announcement, recipients, createdAt: Date.now(), creator: m.sender, chat: m.chat };
                 const masked = recipients.slice(0, 5).map(number => number.slice(0, 3) + '••••' + number.slice(-2)).join(', ');
                 return await client.sendMessage(m.chat, { text: '🔎 *NOTIFY PREVIEW — HAKUNA UJUMBE ULIOWAFIKIA USERS*\n\nWalengwa: ' + recipients.length + ' inbox za WhatsApp (DM pekee)\nNamba za mfano: ' + masked + (recipients.length > 5 ? ', ...' : '') + '\n\n*Ujumbe:*\n' + announcement + '\n\nDraft itaisha baada ya dakika 15.\nKutuma: *.notify confirm*\nKufuta: *.notify cancel*' });
             }
