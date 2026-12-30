@@ -11,7 +11,7 @@ export default {
   run: async (context) => {
     const { client, m, totalCommands, mode, pict } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-    const botname = 'Maker Bot';
+    const botname = 'MAKER-BOT';
 
     const settings = await getSettings();
     const effectivePrefix = settings.prefix || '';
@@ -55,7 +55,18 @@ export default {
         .join('');
     };
 
-    let menuText = `╭─❏ 「 Fᴜʟʟ Mᴇɴᴜ」\n│ ${getGreeting()}, @${m.sender.split('@')[0].split(':')[0]}\n│ \n│ Bot: ${botname}\n│ Total Commands: ${totalCommands}\n│ Time: ${getCurrentTimeInNairobi()}\n│ Prefix: ${effectivePrefix || 'None'}\n│ Mode: ${mode}\n│ Library: Baileys\n╰───────────────\n\n`;
+    let menuText = `╭─❏ 「 Fᴜʟʟ Mᴇɴᴜ」
+│ ${getGreeting()}, @${m.sender.split('@')[0].split(':')[0]}
+│
+│ Bot: ${botname}
+│ Total Commands: ${totalCommands}
+│ Time: ${getCurrentTimeInNairobi()}
+│ Prefix: ${effectivePrefix || 'None'}
+│ Mode: ${mode}
+│ Library: Baileys
+╰───────────────
+
+`;
 
     const registered = await getCommandCategories();
     const registeredByCategory = new Map((registered.categories || []).map(item => [item.name, item.commands || []]));
@@ -63,20 +74,40 @@ export default {
     for (const category of categories) {
       const commandNames = registeredByCategory.get(category.name.toUpperCase()) || [];
       if (commandNames.length === 0) continue;
-      menuText += `╭─❏ 「 ${category.display}」\n`;
+      menuText += `╭─❏ 「 ${category.display}」
+`;
       for (const commandName of commandNames) {
-        menuText += `│ *${toFancyFont(commandName)}*\n`;
+        menuText += `│ *${toFancyFont(commandName)}*
+`;
       }
-      menuText += `╰───────────────\n\n`;
+      menuText += `╰───────────────
+
+`;
     }
 
-    menuText += `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
+    menuText += `> © Powered by Maker Tech • Tanzania 🇹🇿`;
 
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-    await client.sendMessage(m.chat, {
-      text: menuText,
-      contextInfo: { mentionedJid: [m.sender] }
-    });
+    try {
+      if (pict && Buffer.isBuffer(pict) && pict.length) {
+        await client.sendMessage(m.chat, {
+          image: pict,
+          caption: menuText,
+          contextInfo: { mentionedJid: [m.sender] }
+        });
+      } else {
+        await client.sendMessage(m.chat, {
+          text: menuText,
+          contextInfo: { mentionedJid: [m.sender] }
+        });
+      }
+    } catch (imageError) {
+      console.log('[FULLMENU] Image send failed; using text fallback:', imageError?.message || imageError);
+      await client.sendMessage(m.chat, {
+        text: menuText,
+        contextInfo: { mentionedJid: [m.sender] }
+      });
+    }
 
     const device = await getDeviceMode();
 
@@ -87,11 +118,13 @@ export default {
 
     try {
       const btnV2 = new ButtonV2(client);
-      btnV2.setBody(`╭─❏ 「 Quick Nav」\n│ Tap a category to jump to it\n╰───────────────`)
-          .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech')
-          .addButton('📜 General', `${effectivePrefix}generalmenu`)
-          .addButton('🛠️ Settings', `${effectivePrefix}settingsmenu`)
-          .addButton('👥 Groups', `${effectivePrefix}groupmenu`);
+      btnV2.setBody(`╭─❏ 「 Quick Nav」
+│ Tap a category to jump to it
+╰───────────────`)
+        .setFooter('> © Powered by Maker Tech')
+        .addButton('📜 General', `${effectivePrefix}generalmenu`)
+        .addButton('🛠️ Settings', `${effectivePrefix}settingsmenu`)
+        .addButton('👥 Groups', `${effectivePrefix}groupmenu`);
       await btnV2.send(m.chat, { userJid: client.user?.id || '', mentions: [m.sender] });
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
     } catch {
