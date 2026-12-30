@@ -71,10 +71,7 @@ export default async (context) => {
                 id => id.endsWith('@g.us')
             );
 
-            const announcement =
-                `📢 *MAKER BOT BROADCAST*\n\n` +
-                `${text.trim()}\n\n` +
-                `— ${pushname || 'MAKER BOT'}`;
+            const announcement = text.trim();
 
             let sent = 0;
             let failed = 0;
