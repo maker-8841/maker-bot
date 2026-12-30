@@ -8,6 +8,7 @@ import { botname } from '../../config/settings.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { getGreeting } from '../../lib/language.js';
 import { getTanzaniaGreeting } from '../../lib/timeGreeting.js';
+import { getBotBrandImage } from '../../lib/botBranding.js';
 
 const getTimeGreeting = () => {
     try { return getTanzaniaGreeting(); } catch { return getGreeting(); }
@@ -19,6 +20,7 @@ export default {
   description: 'Checks if the bot is alive and running',
   run: async (context) => {
     const { client, m, prefix, pict } = context;
+    const botImage = await getBotBrandImage(pict);
     client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
     const bName = botname || 'Maker Bot';
@@ -63,8 +65,8 @@ export default {
       const mentionList = stillLid ? [] : [displayJid];
 
       try {
-        if (pict && Buffer.isBuffer(pict)) {
-          await client.sendMessage(m.chat, { image: pict, caption: caption, mentions: mentionList });
+        if (botImage && Buffer.isBuffer(botImage)) {
+          await client.sendMessage(m.chat, { image: botImage, caption: caption, mentions: mentionList });
         } else {
           await client.sendMessage(m.chat, { text: caption, mentions: mentionList });
         }
