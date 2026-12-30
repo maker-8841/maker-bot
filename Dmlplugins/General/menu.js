@@ -8,16 +8,11 @@ import { generateWAMessageFromContent, proto, prepareWAMessageMedia } from '@whi
 import { randomUUID } from 'crypto';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { getCommandCategories } from '../../lib/menuCommands.js';
+import { getTanzaniaGreeting } from '../../lib/timeGreeting.js';
 
 const CHANNEL_URL = 'https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s';
 
-const getTimeGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) return 'Good morning';
-    if (hour >= 12 && hour < 17) return 'Good afternoon';
-    if (hour >= 17 && hour < 21) return 'Good evening';
-    return 'Good night';
-};
+const getTimeGreeting = getTanzaniaGreeting;
 
 const activeCatMenus = new Map();
 
