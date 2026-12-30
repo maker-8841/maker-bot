@@ -1359,16 +1359,16 @@ async function publishNextGitHubMessage(sock) {
 
   try {
     const topics = [
-      'MAKER-BOT command tutorial: .menu and .help',
-      'MAKER-BOT voice features: .sauti languages and language selection',
-      'Text-to-speech tutorial: .tts language options',
-      'Useful digital skill: protecting a WhatsApp account from scams',
-      'MAKER-BOT utility command tutorial: currency and unit conversion',
-      'WhatsApp community quiz: safe group administration',
-      'Technology knowledge quiz: internet safety and privacy',
-      'MAKER-BOT command tutorial: checking bot availability with .ping',
-      'Digital skills quiz: practical smartphone and web knowledge',
-      'MAKER-BOT feature spotlight: discovering supported commands'
+      'Quiz: how to recognize a suspicious WhatsApp message or phishing link',
+      'Quiz: which setting helps protect a WhatsApp account from unauthorized access',
+      'Quiz: what is the safest way to verify an unknown online offer',
+      'Quiz: what does a secure website connection (HTTPS) indicate',
+      'Quiz: which action protects personal information when using public Wi-Fi',
+      'Quiz: what does the MAKER-BOT .menu command help a user discover',
+      'Quiz: what does the MAKER-BOT .ping command test',
+      'Quiz: which habit helps keep a smartphone and its apps safer',
+      'Quiz: how should a group admin respond to suspicious links',
+      'Quiz: practical digital literacy and online privacy'
     ];
     const previousDeliveries = Object.values(state.deliveries)
       .filter(item => item && ['sent', 'sending', 'unknown'].includes(item.status))
