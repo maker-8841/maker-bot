@@ -537,11 +537,11 @@ async function getAllowedUsers() {
 async function getNotifyUsers() {
     const settings = await getSettings();
     const values = Array.isArray(settings.notify_users) ? settings.notify_users : [];
-    return [...new Set(values.map(value => String(value).replace(/\\D/g, '')).filter(value => value.length >= 7 && value.length <= 15))];
+    return [...new Set(values.map(value => String(value).replace(/\D/g, '')).filter(value => value.length >= 7 && value.length <= 15))];
 }
 
 async function addNotifyUser(num) {
-    const normalized = String(num || '').replace(/\\D/g, '');
+    const normalized = String(num || '').replace(/\D/g, '');
     if (normalized.length < 7 || normalized.length > 15) return;
     const current = await getNotifyUsers();
     if (!current.includes(normalized)) {
