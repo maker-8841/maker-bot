@@ -48,6 +48,7 @@ import { resolveTargetJid, resolveSenderJid, resolveQuotedJid } from '../lib/lid
 import { getFakeQuoted } from '../lib/fakeQuoted.js';
 import { runEval, buildScope, formatResult } from '../lib/evalRunner.js';
 import { sendHtml } from '../lib/sendHtml.js';
+import { getBotBrandImage } from '../lib/botBranding.js';
 import { handlePollVoteTap, extractPollVoteId } from '../lib/pollVote.js';
 import { primeGroupUsernames, getCachedUsername, resolveTarget as resolveUserTarget, resolveUsernameToJid, resolveMentionsFromText } from '../lib/usernameResolver.js';
 await commandsReady;
@@ -70,9 +71,16 @@ cleanupOldMessages();
 
 let _dmlPict = Buffer.alloc(0);
 try {
+    // Keep the previous image as a safe fallback, then prefer the official MAKER-BOT logo.
     _dmlPict = fs.readFileSync(path.resolve(__dirname, '../maker-bot.jpg'));
 } catch (e) {
     _dmlPict = Buffer.alloc(0);
+}
+try {
+    const officialBrandImage = await getBotBrandImage(_dmlPict);
+    if (officialBrandImage?.length) _dmlPict = officialBrandImage;
+} catch (error) {
+    console.log('[BOT BRANDING] Keeping fallback image:', error?.message || error);
 }
 setInterval(() => cleanupOldMessages(), 12 * 60 * 60 * 1000);
 
