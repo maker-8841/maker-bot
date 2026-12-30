@@ -77,7 +77,7 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
             alive: { usage: `${effectivePrefix}alive`, desc: 'Check if the bot is online and running.' },
             uptime: { usage: `${effectivePrefix}uptime`, desc: 'Shows how long the bot has been running.' },
             settings: { usage: `${effectivePrefix}settings`, desc: 'View current bot settings.' },
-            mode: { usage: `${effectivePrefix}mode <public|private|sudo>`, desc: 'Change the bot mode. Public = everyone, Private = owner only, Sudo = sudo users too.' },
+            mode: { usage: `${effectivePrefix}mode <public|private|sudo|group|inbox>`, desc: 'Public = everyone; Private = bot owner only; Sudo = bot owner and approved sudo users; Group = groups only; Inbox = private chats only.' },
             prefix: { usage: `${effectivePrefix}prefix <newprefix>`, desc: 'Change the command prefix.' },
             presence: { usage: `${effectivePrefix}presence <online|offline|typing|recording>`, desc: 'Set the bot presence status in private chats.' },
             autoread: { usage: `${effectivePrefix}autoread <on|off>`, desc: 'Auto read private messages.' },
