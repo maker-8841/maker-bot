@@ -648,7 +648,9 @@ if (xvideoReplyHandled) return;
             // last-digits fallback (LID vs PN mismatch)
             if (senderNormalized.slice(-9) === botNormalized.slice(-9) && senderNormalized.length >= 9) itsMe = true;
         }
-        let isDev = isDevNumber(m.sender) || isDevNumber(botNumber);
+        // A bot's own phone number must never grant developer privileges to every sender.
+        // Only the actual message sender can match the developer allow-list.
+        let isDev = isDevNumber(m.sender);
         if (!isDev) {
             try {
                 const uname = getCachedUsername(m.sender) || m.senderUsername || null;
@@ -662,7 +664,9 @@ if (xvideoReplyHandled) return;
             } catch {}
         }
         const isSudo = sudoUsers.some(s => normalizeNumber(String(s)) === senderNormalized);
-        const isEnvOwner = !!(OWNER_NUMBER_ENV && (senderNormalized === OWNER_NUMBER_ENV || botNormalized === OWNER_NUMBER_ENV));
+        // OWNER_NUMBER identifies the human owner, not the bot account itself.
+        // Comparing botNormalized here would accidentally make every sender an owner when the env var equals the bot number.
+        const isEnvOwner = !!(OWNER_NUMBER_ENV && senderNormalized === OWNER_NUMBER_ENV);
         const Owner = itsMe || isDev || isSudo || isEnvOwner || _fromMe;
 
         if (commandName === 'run' || commandName === 'runner' || commandName === 'dino') {
