@@ -778,101 +778,86 @@ if (
 ) {
   if (!global._statusSeen) global._statusSeen = new Set();
 
-  const statusId = mek.key.id || '';
-
-  if (statusId && global._statusSeen.has(statusId)) continue;
-
+  const statusId = String(mek.key.id || '');
+  const rawParticipant = mek.key.participant || mek.key.participantAlt || '';
+  const statusSeenKey = `${statusId}:${rawParticipant}`;
+  if (statusId && global._statusSeen.has(statusSeenKey)) continue;
   if (statusId) {
-    global._statusSeen.add(statusId);
-
-    if (global._statusSeen.size > 300) {
-      global._statusSeen.delete(
-        global._statusSeen.values().next().value
-      );
+    global._statusSeen.add(statusSeenKey);
+    if (global._statusSeen.size > 1000) {
+      global._statusSeen.delete(global._statusSeen.values().next().value);
     }
   }
 
   (async () => {
-    // Read settings through the async cache loader.
     const statusSettings = await getCachedSettings().catch(() => ({}));
-
-    const autoView = [true, 'true', 1].includes(statusSettings.autoview);
-    const autoLike = [true, 'true', 1].includes(statusSettings.autolike);
-
+    const isEnabled = value => value === true || value === 'true' || value === 1;
+    const autoView = isEnabled(statusSettings.autoview);
+    const autoLike = isEnabled(statusSettings.autolike);
     if (!autoView && !autoLike) return;
 
-    const rawPoster =
-      mek.key.participantAlt ||
-      mek.key.participant ||
-      '';
+    const participantCandidates = [
+      mek.key.participant,
+      mek.key.participantAlt
+    ].filter((value, index, values) =>
+      typeof value === 'string' && value.length > 0 && values.indexOf(value) === index
+    );
 
-    let posterJid = rawPoster;
-
+    const rawPoster = participantCandidates[0] || '';
+    let resolvedPoster = rawPoster;
     if (rawPoster.endsWith('@lid')) {
-      posterJid = await resolveLidForStatus(client, rawPoster)
-              .catch(() => rawPoster);
+      resolvedPoster = await resolveLidForStatus(client, rawPoster).catch(() => rawPoster);
     }
 
-    const statusKey = {
+    const baseStatusKey = {
       ...mek.key,
       remoteJid: 'status@broadcast',
-      participant: posterJid || rawPoster
+      ...(rawPoster ? { participant: rawPoster } : {})
     };
 
-    // Auto view status
     if (autoView) {
-      try {
-        await client.readMessages([statusKey]);
-      } catch (error) {
-        console.log(
-          '[STATUS VIEW] Failed:',
-          error?.message || error
-        );
+      const viewKeys = [baseStatusKey];
+      if (resolvedPoster && resolvedPoster !== rawPoster) {
+        viewKeys.push({ ...baseStatusKey, participant: resolvedPoster });
       }
+      let viewed = false;
+      for (const key of viewKeys) {
+        try {
+          await client.readMessages([key]);
+          viewed = true;
+          break;
+        } catch (error) {
+          console.warn('[STATUS VIEW] Attempt failed:', error?.message || error);
+        }
+      }
+      if (!viewed) console.error('[STATUS VIEW] Could not mark status as viewed:', statusId);
     }
 
-    // Auto-like status. Keep the exact participant JID supplied by WhatsApp first:
-    // converting LID/phone JIDs before reacting can make WhatsApp reject the status key.
     if (autoLike) {
       const configuredEmoji = statusSettings.autolikeemoji;
-      const emojis = [
-        '❤️', '🔥', '😂', '😍', '👏', '🥰', '💯', '😭', '🤣', '🙏',
-        '👌', '💪', '🤩', '😎', '🥳', '✨', '💀', '🤯', '😤', '👀'
-      ];
+      const emojis = ['❤️', '🔥', '😂', '😍', '👏', '🥰', '💯', '😭', '🤣', '🙏', '👌', '💪', '🤩', '😎', '🥳', '✨', '💀', '🤯', '😤', '👀'];
       const emoji = !configuredEmoji || configuredEmoji === 'random'
         ? emojis[Math.floor(Math.random() * emojis.length)]
         : String(configuredEmoji);
 
-      const originalParticipant = mek.key.participant || mek.key.participantAlt || '';
-      const reactionKeys = [];
-      if (originalParticipant) {
-        reactionKeys.push({
-          remoteJid: 'status@broadcast',
-          id: mek.key.id,
-          participant: originalParticipant,
-          ...(mek.key.participantAlt ? { participantAlt: mek.key.participantAlt } : {}),
-          fromMe: false
-        });
-      }
-      if (posterJid && posterJid !== originalParticipant) {
-        reactionKeys.push({
-          remoteJid: 'status@broadcast',
-          id: mek.key.id,
-          participant: posterJid,
-          ...(originalParticipant ? { participantAlt: originalParticipant } : {}),
-          fromMe: false
-        });
-      }
+      const participantJids = [...participantCandidates];
+      if (resolvedPoster && !participantJids.includes(resolvedPoster)) participantJids.push(resolvedPoster);
 
       let reactionSent = false;
       let lastReactionError = null;
-      for (const reactionKey of reactionKeys) {
+      for (const participant of participantJids) {
+        const reactionKey = {
+          ...mek.key,
+          remoteJid: 'status@broadcast',
+          participant,
+          fromMe: false
+        };
         try {
           await client.sendMessage('status@broadcast', {
             react: { text: emoji, key: reactionKey }
           });
           reactionSent = true;
-          console.log(`[STATUS REACTION] Sent ${emoji} to ${statusId} participant=${reactionKey.participant}`);
+          console.log(`[STATUS REACTION] Sent ${emoji} status=${statusId} participant=${participant}`);
           break;
         } catch (error) {
           lastReactionError = error;
@@ -880,24 +865,19 @@ if (
         }
       }
       if (!reactionSent) {
-        console.error('[STATUS REACTION] All attempts failed:', {
+        console.error('[STATUS REACTION] Failed for status:', {
           statusId,
-          participant: originalParticipant || '(missing)',
-          resolvedParticipant: posterJid || '(missing)',
-          error: lastReactionError?.message || 'No usable participant JID'
+          participants: participantJids,
+          error: lastReactionError?.message || 'Status key has no usable participant'
         });
       }
     }
   })().catch(error => {
-    console.log(
-      '[STATUS HANDLER] Failed:',
-      error?.message || error
-    );
+    console.error('[STATUS HANDLER] Failed:', error?.stack || error?.message || error);
   });
 
   continue;
 }
-
 
           const m = smsg(client, mek, store);
           const settings = await getCachedSettings().catch(() => ({})) || {};
@@ -1307,9 +1287,9 @@ function channelPostSimilarity(left, right) {
     'their', 'there', 'these', 'those', 'then', 'than', 'also', 'more', 'using'
   ]);
   const tokenize = value => String(value || '').toLowerCase()
-    .normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '')
-    .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
-    .split(/\\s+/).filter(word => word.length > 3 && !stopWords.has(word));
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .split(/\s+/).filter(word => word.length > 3 && !stopWords.has(word));
   const shingles = words => {
     const result = new Set();
     for (let i = 0; i < words.length - 3; i++) result.add(words.slice(i, i + 4).join(' '));
@@ -1412,7 +1392,7 @@ Lengo kuu ni kumfahamisha msomaji feature ya MAKER-BOT, inavyomsaidia na namna y
 Tumia jina MAKER-BOT kwa usahihi. Usibuni command syntax; unaweza kumwelekeza msomaji aandike menu au help kuona commands zinazopatikana. Usiahidi kwamba feature zote zinapatikana kwa kila mtumiaji au kwamba huduma ya nje itafanya kazi bila masharti.
 Jumla ya post iwe takribani maneno 120 hadi 180 kwa lugha zote mbili. Tumia emoji chache. Malizia na “🤖 MAKER-BOT | ⚡ MAKER TECH”. Hakikisha sehemu ya Kiswahili na Kiingereza zote zipo.
 Usinakili, usibadilishe maneno tu, wala usitumie tena muundo wa post hizi:
-${recent.join('\\n---\\n') || 'Hakuna post za awali zilizorekodiwa.'}`
+${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
           }
         ],
         temperature: 0.95,
