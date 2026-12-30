@@ -7,20 +7,16 @@ const __dirname = dirname(__filename);
 import { generateWAMessageFromContent, proto, prepareWAMessageMedia } from '@whiskeysockets/baileys';
 import { randomUUID } from 'crypto';
 import { getDeviceMode } from '../../lib/deviceMode.js';
-import { getGreeting } from '../../lib/language.js';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 
-const HOSTING_URL = 'https://dmlhosting.com';
 const CHANNEL_URL = 'https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s';
 
 const getTimeGreeting = () => {
-    try { return getGreeting(); } catch {
-        const hour = new Date().getHours();
-        if (hour >= 5 && hour < 12) return 'Good morning';
-        if (hour >= 12 && hour < 17) return 'Good afternoon';
-        if (hour >= 17 && hour < 21) return 'Good evening';
-        return 'Good night';
-    }
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 17) return 'Good afternoon';
+    if (hour >= 17 && hour < 21) return 'Good evening';
+    return 'Good night';
 };
 
 const activeCatMenus = new Map();
@@ -114,8 +110,7 @@ export default {
             `│ Mode: ${mode || 'public'}\n` +
             `│ Commands: ${totalCommands || ''}\n` +
             `│ \n` +
-            `│ 🌐 Hosting Site: use button below\n` +
-            `│ 📢 WhatsApp Channel: fungua kitufe hapa chini\n` +
+            `│ 📢 WhatsApp Channel: use the button below\n` +
             `│ 📂 Categories: use button below or ${prefix || '.'}fullmenu\n` +
             `╰───────────────\n` +
             `> © Powered by Maker Tech`;
@@ -159,7 +154,7 @@ export default {
             }
         }
 
-        // 2) Try interactive buttons: Hosting Site + WhatsApp Channel + Categories
+        // 2) Try interactive buttons: WhatsApp Channel + Categories
         try {
             let imageMsg = null;
             if (pict?.length) {
@@ -178,13 +173,6 @@ export default {
 
             const buttons = [
                 {
-                    name: 'cta_url',
-                    buttonParamsJson: JSON.stringify({
-                        display_text: 'Hosting Site',
-                        url: HOSTING_URL,
-                        merchant_url: HOSTING_URL
-                    })
-                }
             ];
             buttons.push({
                 name: 'cta_url',
@@ -207,7 +195,7 @@ export default {
             const payload = {
                 interactiveMessage: {
                     header,
-                    body: { text: `Fungua *Hosting Site*, *View Our Channel* au *Categories*.` },
+                    body: { text: `Open *View Our Channel* or browse *Categories* below.` },
                     footer: { text: `📢 WhatsApp Channel: ${CHANNEL_URL}` },
                     nativeFlowMessage: {
                         buttons,

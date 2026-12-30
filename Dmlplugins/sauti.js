@@ -1,7 +1,7 @@
 import { generateSpeech } from '../lib/elevenlabs.js';
 
 const LANGUAGES = {
-    en: 'English', sw: 'Kiswahili', fr: 'French', es: 'Spanish', de: 'German',
+    en: 'English', sw: 'Swahili', fr: 'French', es: 'Spanish', de: 'German',
     pt: 'Portuguese', ar: 'Arabic', hi: 'Hindi', zh: 'Chinese', ja: 'Japanese',
     ko: 'Korean', ru: 'Russian', it: 'Italian', tr: 'Turkish', id: 'Indonesian'
 };
@@ -19,11 +19,11 @@ export default async function ({ client, m, text, args }) {
         if (match) {
             const requested = match[1].toLowerCase();
             languageCode = LANGUAGES[requested] ? requested : (LANGUAGE_ALIASES[requested] || '');
-            if (!languageCode) return m.reply('Language not found. Use .sauti languages to see supported choices.');
+            if (!languageCode) return m.reply('Unsupported voice language. Use .sauti languages to see available languages.');
             input = input.slice(match[0].length).trim();
         }
         if (!input) return m.reply('Usage: .sauti lang:en Your text\nSee languages: .sauti languages');
-        if (input.length > 3000) return m.reply('Text is too long. Please keep it under 3000 characters.');
+        if (input.length > 3000) return m.reply('Your text is too long. Please keep it under 3000 characters.');
         await client.sendMessage(m.chat, { react: { text: '🎙️', key: m.reactKey || m.key } });
         const audio = await generateSpeech(input, { languageCode });
         await client.sendMessage(m.chat, { audio, mimetype: 'audio/mpeg', ptt: false }, { quoted: m });
@@ -31,6 +31,6 @@ export default async function ({ client, m, text, args }) {
     } catch (error) {
         console.error('[ELEVENLABS]:', error);
         const reason = String(error?.message || error || 'Unknown error').slice(0, 700);
-        await m.reply('Failed to generate audio: ' + reason);
+        await m.reply('Audio generation failed: ' + reason);
     }
 }

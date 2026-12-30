@@ -3,8 +3,6 @@ import sharp from 'sharp';
 import { DateTime } from 'luxon';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 
-const HOSTING_URL = 'https://dmlhosting.com';
-
 const toFancyFont = (text) => {
     const fonts = {
         'A': '𝘼', 'B': '𝘽', 'C': '𝘾', 'D': '𝙿', 'E': '𝙀', 'F': '𝙁', 'G': '𝙂', 'H': '𝙃', 'I': '𝙄', 'J': '𝙅', 'K': '𝙆', 'L': '𝙇', 'M': '𝙈',
@@ -66,7 +64,7 @@ export default {
                 extendedTextMessage: {
                     endCardTiles: [],
                     text: menuText.trim(),
-                    matchedText: HOSTING_URL,
+                    matchedText: '',
                     description: `Powered by ${botname || 'Maker Bot'}`,
                     title: botname || 'Menu',
                     previewType: 0,
