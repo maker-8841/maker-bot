@@ -3,6 +3,7 @@ import { getSettings } from '../../lib/fastSettings.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { ButtonV2 } from '@whiskeysockets/baileys';
 import { getTanzaniaGreeting, getTanzaniaTime } from '../../lib/timeGreeting.js';
+import { getBotBrandImage } from '../../lib/botBranding.js';
 
 export default {
   name: 'fullmenu',
@@ -10,6 +11,7 @@ export default {
   description: 'Displays the full bot command menu by category',
   run: async (context) => {
     const { client, m, totalCommands, mode, pict } = context;
+    const botImage = await getBotBrandImage(pict);
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
     const botname = 'MAKER-BOT';
 
@@ -89,9 +91,9 @@ export default {
 
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
     try {
-      if (pict && Buffer.isBuffer(pict) && pict.length) {
+      if (botImage && Buffer.isBuffer(botImage) && botImage.length) {
         await client.sendMessage(m.chat, {
-          image: pict,
+          image: botImage,
           caption: menuText,
           contextInfo: { mentionedJid: [m.sender] }
         });
