@@ -1,3 +1,4 @@
+import { sendBotMenuImage } from '../../lib/sendBotMenuImage.js';
 import fs from 'fs';
 import { getSettings } from '../../database/config.js';
 
@@ -33,7 +34,7 @@ export default {
     menuText += `╰───────────────\n`;
 
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-        await client.sendMessage(m.chat, { text: menuText });
+        await sendBotMenuImage(client, m, menuText, pict);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
   }
 };
