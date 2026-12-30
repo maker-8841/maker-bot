@@ -1359,16 +1359,16 @@ async function publishNextGitHubMessage(sock) {
 
   try {
     const topics = [
-      'Quiz: how to recognize a suspicious WhatsApp message or phishing link',
-      'Quiz: which setting helps protect a WhatsApp account from unauthorized access',
-      'Quiz: what is the safest way to verify an unknown online offer',
-      'Quiz: what does a secure website connection (HTTPS) indicate',
-      'Quiz: which action protects personal information when using public Wi-Fi',
-      'Quiz: what does the MAKER-BOT .menu command help a user discover',
-      'Quiz: what does the MAKER-BOT .ping command test',
-      'Quiz: which habit helps keep a smartphone and its apps safer',
-      'Quiz: how should a group admin respond to suspicious links',
-      'Quiz: practical digital literacy and online privacy'
+      'WhatsApp account security and scam awareness',
+      'Internet safety, privacy, and phishing prevention',
+      'Smartphone knowledge and useful digital habits',
+      'Technology basics and online safety',
+      'MAKER-BOT commands and WhatsApp features',
+      'Safe WhatsApp group and Channel administration',
+      'Passwords, two-step verification, and account protection',
+      'Websites, links, and identifying trustworthy services',
+      'AI tools and responsible technology use',
+      'Everyday digital skills and practical tech knowledge'
     ];
     const previousDeliveries = Object.values(state.deliveries)
       .filter(item => item && ['sent', 'sending', 'unknown'].includes(item.status))
@@ -1378,9 +1378,10 @@ async function publishNextGitHubMessage(sock) {
       .filter(Boolean);
     const recentTopics = previousDeliveries.slice(-8).map(item => item.topic).filter(Boolean);
     const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
-    const languageName = language === 'sw' ? 'KISWAHILI' : 'ENGLISH';
+    const languageName = language === 'sw' ? 'Kiswahili' : 'English';
     let topic = '';
-    let clean = '';
+    let pollQuestion = '';
+    let pollOptions = [];
 
     for (let attempt = 0; attempt < 3; attempt++) {
       const availableTopics = topics.filter(item => !recentTopics.includes(item));
@@ -1392,44 +1393,55 @@ async function publishNextGitHubMessage(sock) {
           {
             role: 'system',
             content: language === 'sw'
-              ? 'You are the official MAKER-BOT and MAKER TECH WhatsApp Channel writer. Write this entire post in natural, clear Kiswahili only. Do not include English translation, English section, bilingual headings, or duplicate the same content in another language. Create an original engaging post or quiz. For quizzes, ask one clear question and give multiple-choice answers A-D, then invite readers to answer. For MAKER-BOT tutorials, only use verified commands and syntax supplied in the topic; never invent commands. Keep it accurate, useful, varied, and concise. End with 🤖 MAKER-BOT | ⚡ MAKER TECH.'
-              : 'You are the official MAKER-BOT and MAKER TECH WhatsApp Channel writer. Write this entire post in natural, clear English only. Do not include a Swahili translation, Swahili section, bilingual headings, or duplicate the same content in another language. Create an original engaging post or quiz. For quizzes, ask one clear question and give multiple-choice answers A-D, then invite readers to answer. For MAKER-BOT tutorials, only use verified commands and syntax supplied in the topic; never invent commands. Keep it accurate, useful, varied, and concise. End with 🤖 MAKER-BOT | ⚡ MAKER TECH.'
+              ? 'Create one original, factually correct WhatsApp quiz poll in natural Kiswahili only. Return ONLY valid JSON with exactly two keys: "question" (a concise question) and "options" (an array of exactly four short answer choices). No markdown, no explanation, no English translation, no answer key, and no extra keys. The four choices must be distinct and only one should be the best correct answer. Keep the question and all choices in Kiswahili.'
+              : 'Create one original, factually correct WhatsApp quiz poll in natural English only. Return ONLY valid JSON with exactly two keys: "question" (a concise question) and "options" (an array of exactly four short answer choices). No markdown, no explanation, no Swahili translation, no answer key, and no extra keys. The four choices must be distinct and only one should be the best correct answer. Keep the question and all choices in English.'
           },
           {
             role: 'user',
-            content: `Create ONE original WhatsApp Channel post in ${languageName} only.
+            content: `Create a fresh interactive poll for the MAKER-BOT WhatsApp Channel.
+Language: ${languageName} ONLY.
 Topic: ${topic}.
-Make this a standalone post written originally in the selected language, not a translation of another post. Alternate the channel language by post: this post must be ${languageName}; the next successful post will use the other language.
-Every post MUST be a quiz: write one fresh, clear question with four answer choices (A-D), then invite readers to reply with their choice. Do not reveal the correct answer in the same post. Use a clear headline, practical value, a few emojis, and a natural call to action.
-Target 90-150 words. Do not copy or closely imitate previous posts:
-${recent.join('\n---\n') || 'No previous posts recorded.'}`
+Write the question and choices originally in that language, not as a translation. This must be a real multiple-choice quiz, not a normal text post. Do not reveal the answer. Keep the question under 180 characters and each of the four options concise. Avoid repeating previous questions or choices:
+${recent.join('\n---\n') || 'No previous polls recorded.'}`
           }
         ],
-        temperature: 0.95,
-        max_tokens: 350
+        temperature: 0.9,
+        max_tokens: 220
       });
 
-      clean = String(reply || '').trim();
-      if (clean.length < 60) throw new Error('AI returned an empty or invalid post.');
-      if (language === 'sw' && /\b(ENGLISH|KISWAHILI)\b/i.test(clean)) {
-        clean = clean.replace(/🇹🇿?\s*KISWAHILI/gi, '').replace(/🇬🇧?\s*ENGLISH/gi, '').trim();
+      const raw = String(reply || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch { throw new Error('AI returned invalid poll JSON.'); }
+      const question = String(parsed?.question || '').trim();
+      const options = Array.isArray(parsed?.options) ? parsed.options.map(value => String(value).trim()) : [];
+      if (!question || question.length > 255 || options.length !== 4 || options.some(value => !value || value.length > 100)) {
+        throw new Error('AI returned an invalid poll: question and exactly four short options are required.');
       }
-      if (language === 'en' && /\bKISWAHILI\b/i.test(clean)) {
-        clean = clean.replace(/🇬🇧?\s*ENGLISH/gi, '').replace(/🇹🇿?\s*KISWAHILI/gi, '').trim();
+      if (new Set(options.map(value => value.toLowerCase())).size !== 4) {
+        throw new Error('AI returned duplicate poll options.');
       }
+      const draft = [question, ...options].join(' | ');
       const similarity = recent.reduce((maximum, previous) =>
-        Math.max(maximum, channelPostSimilarity(clean, previous)), 0);
-      if (similarity < 0.24) break;
-      console.warn(`[CHANNEL AUTO-POST] Similar draft blocked (similarity=${similarity.toFixed(2)}); generating a fresh angle.`);
-      clean = '';
+        Math.max(maximum, channelPostSimilarity(draft, previous)), 0);
+      if (similarity < 0.24) {
+        pollQuestion = question;
+        pollOptions = options;
+        break;
+      }
+      console.warn(`[CHANNEL AUTO-POST] Similar poll blocked (similarity=${similarity.toFixed(2)}); generating a fresh question.`);
     }
 
-    if (!clean) throw new Error('AI repeated previous content three times; post blocked.');
+    if (!pollQuestion || pollOptions.length !== 4) throw new Error('AI could not generate a fresh valid poll after three attempts.');
+    const clean = [pollQuestion, ...pollOptions].join(' | ');
     const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
-    if (state.deliveries[contentHash]) throw new Error('AI imerudisha maudhui yaliyokwisha tumwa; post imezuiwa.');
+    if (state.deliveries[contentHash]) throw new Error('AI returned content that was already published; the poll was blocked.');
 
-    const title = 'MAKER-BOT | DAILY FEATURES & TECH';
-    const message = `🤖 *${title}*\n\n${clean}`;
+    const title = 'MAKER-BOT | DAILY QUIZ';
+    const poll = {
+      name: `🤖 MAKER-BOT QUIZ\n${pollQuestion}`,
+      values: pollOptions,
+      selectableCount: 1
+    };
     reservedId = contentHash;
 
     // Persist the reservation and date before sending: never risk duplicate delivery on restart.
@@ -1447,7 +1459,7 @@ ${recent.join('\n---\n') || 'No previous posts recorded.'}`
     state.deliveries = Object.fromEntries(entries);
     await writeChannelAutoPostState(state);
 
-    const result = await sock.sendMessage(CHANNEL_JID, { text: message });
+    const result = await sock.sendMessage(CHANNEL_JID, { poll });
     state.deliveries[reservedId] = {
       status: 'sent',
       title,
@@ -1463,7 +1475,7 @@ ${recent.join('\n---\n') || 'No previous posts recorded.'}`
     state.lastError = null;
     state.lastFailureAt = null;
     await writeChannelAutoPostState(state);
-    console.log(`[CHANNEL AUTO-POST] SUCCESS interval=${settings.intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+    console.log(`[CHANNEL AUTO-POST] POLL SUCCESS language=${language} interval=${settings.intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
   } catch (error) {
     try {
       const latest = await readChannelAutoPostState();
