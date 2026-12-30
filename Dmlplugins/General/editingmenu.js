@@ -1,3 +1,4 @@
+import { getBotBrandImage } from '../../lib/botBranding.js';
 import { DateTime } from 'luxon';
 import fs from 'fs';
 import { getSettings } from '../../database/config.js';
@@ -8,6 +9,7 @@ export default {
   description: 'Displays only the Editing menu',
   run: async (context) => {
     const { client, m, pict } = context;
+        const botImage = await getBotBrandImage(pict);
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
     const botname = 'Maker Bot';
 
