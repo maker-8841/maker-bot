@@ -11,12 +11,12 @@ export default {
   aliases: ['convert', 'unitconvert', 'measure'],
   description: 'Convert common length, weight and volume units',
   run: async ({ client, m, text, prefix }) => {
-    const parts = String(text || '').trim().toLowerCase().split(/\\s+/u);
-    if (parts.length !== 3) return sendInteractive(client, m, `📏 *UNIT CONVERTER*\\nUsage: ${prefix}unit 5 km mi\\nUnits: km m cm mm mi ft in | kg g mg lb oz | l ml gal | c f`);
+    const parts = String(text || '').trim().toLowerCase().split(/\s+/u);
+    if (parts.length !== 3) return sendInteractive(client, m, `📏 *UNIT CONVERTER*\nUsage: ${prefix}unit 5 km mi\nUnits: km m cm mm mi ft in | kg g mg lb oz | l ml gal | c f`);
     const amount = Number(parts[0]), from = parts[1], to = parts[2];
     if (!Number.isFinite(amount)) return sendInteractive(client, m, 'Enter a valid number.');
     let result, label;
-    if (['c','f'].includes(from) && ['c','f'].includes(to)) {
+    if (['c', 'f'].includes(from) && ['c', 'f'].includes(to)) {
       result = from === to ? amount : from === 'c' ? amount * 9 / 5 + 32 : (amount - 32) * 5 / 9;
       label = 'temperature';
     } else {
@@ -24,6 +24,6 @@ export default {
       if (!a || !b || a[0] !== b[0]) return sendInteractive(client, m, 'Those units cannot be converted. Use matching unit types from the help list.');
       result = amount * a[1] / b[1]; label = a[0];
     }
-    return sendInteractive(client, m, `📏 *UNIT CONVERSION*\\n\\n${amount} ${from} = *${Number(result.toPrecision(10)).toLocaleString('en-US')} ${to}*\\nType: ${label}`);
+    return sendInteractive(client, m, `📏 *UNIT CONVERSION*\n\n${amount} ${from} = *${Number(result.toPrecision(10)).toLocaleString('en-US')} ${to}*\nType: ${label}`);
   }
 };
