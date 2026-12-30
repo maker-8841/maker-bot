@@ -7,16 +7,16 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 function parseRequest(raw) {
     let prompt = String(raw || '').trim();
-    const durationMatch = prompt.match(/(?:^|\\s)--duration=(5|10|15)(?=\\s|$)/i);
-    const resolutionMatch = prompt.match(/(?:^|\\s)--resolution=(720p|1080p)(?=\\s|$)/i);
-    const ratioMatch = prompt.match(/(?:^|\\s)--ratio=(16:9|9:16|1:1|4:3|3:4)(?=\\s|$)/i);
+    const durationMatch = prompt.match(/(?:^|\s)--duration=(5|10|15)(?=\s|$)/i);
+    const resolutionMatch = prompt.match(/(?:^|\s)--resolution=(720p|1080p)(?=\s|$)/i);
+    const ratioMatch = prompt.match(/(?:^|\s)--ratio=(16:9|9:16|1:1|4:3|3:4)(?=\s|$)/i);
     const duration = durationMatch ? durationMatch[1] : '5';
     const resolution = resolutionMatch ? resolutionMatch[1] : '720p';
     const aspect_ratio = ratioMatch ? ratioMatch[1] : '16:9';
     prompt = prompt
-        .replace(/(?:^|\\s)--duration=(?:5|10|15)(?=\\s|$)/i, ' ')
-        .replace(/(?:^|\\s)--resolution=(?:720p|1080p)(?=\\s|$)/i, ' ')
-        .replace(/(?:^|\\s)--ratio=(?:16:9|9:16|1:1|4:3|3:4)(?=\\s|$)/i, ' ')
+        .replace(/(?:^|\s)--duration=(?:5|10|15)(?=\s|$)/i, ' ')
+        .replace(/(?:^|\s)--resolution=(?:720p|1080p)(?=\s|$)/i, ' ')
+        .replace(/(?:^|\s)--ratio=(?:16:9|9:16|1:1|4:3|3:4)(?=\s|$)/i, ' ')
         .trim();
     return { prompt, duration, resolution, aspect_ratio };
 }
