@@ -22,7 +22,8 @@ export default async (context) => {
         if (_ON.has(value) || _OFF.has(value)) {
         const newValue = _ON.has(value);
 
-        if (settings.autolike === newValue) {
+        const currentlyEnabled = settings.autolike === true || settings.autolike === 'true' || settings.autolike === 1;
+        if (currentlyEnabled === newValue) {
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
           return await client.sendMessage(m.chat, { text: fmtMsg(`Autolike is already ${value.toUpperCase()}.`) });
@@ -35,7 +36,7 @@ export default async (context) => {
         });
       }
 
-      const isAutolikeOn = settings.autolike === true;
+      const isAutolikeOn = settings.autolike === true || settings.autolike === 'true' || settings.autolike === 1;
       const currentEmoji = settings.autolikeemoji || 'random';
       const statusText = isAutolikeOn
         ? `ON (${currentEmoji === 'random' ? 'Random emojis' : currentEmoji + ' emoji'})`
@@ -43,7 +44,7 @@ export default async (context) => {
 
           await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
           await sendInteractive(client, m, `╭─❏ 「 AUTOLIKE」
-│ Status: ${settings.autolike ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}autolike on\n│ ${prefix}autolike off\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
+│ Status: ${isAutolikeOn ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}autolike on\n│ ${prefix}autolike off\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
 
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
