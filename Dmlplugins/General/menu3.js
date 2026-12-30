@@ -1,5 +1,4 @@
 import { getCommandCategories } from '../../lib/menuCommands.js';
-import { getGreeting } from '../../lib/language.js';
 
 const activeMenus = new Map();
 
@@ -40,8 +39,8 @@ export default {
 
         const { categories, total } = await getCommandCategories();
 
-        let greeting = 'Hello';
-        try { greeting = getGreeting(); } catch {}
+        const hour = new Date().getHours();
+        const greeting = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 17 ? 'Good afternoon' : hour >= 17 && hour < 21 ? 'Good evening' : 'Good night';
 
         const menuText =
             `╭─❏ 「 Mᴇɴᴜ」\n` +
