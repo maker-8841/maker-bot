@@ -1400,7 +1400,7 @@ async function publishNextGitHubMessage(sock) {
             content: `Create ONE original WhatsApp Channel post in ${languageName} only.
 Topic: ${topic}.
 Make this a standalone post written originally in the selected language, not a translation of another post. Alternate the channel language by post: this post must be ${languageName}; the next successful post will use the other language.
-For a quiz, write a fresh question with four answer choices (A-D) and ask readers to reply with their choice. Do not reveal the answer in the same post. Every post MUST be a quiz: write one fresh, clear question with four answer choices (A-D), then invite readers to reply with their choice. Do not reveal the correct answer in the same post. Use a clear headline, practical value, a few emojis, and a natural call to action.
+Every post MUST be a quiz: write one fresh, clear question with four answer choices (A-D), then invite readers to reply with their choice. Do not reveal the correct answer in the same post. Use a clear headline, practical value, a few emojis, and a natural call to action.
 Target 90-150 words. Do not copy or closely imitate previous posts:
 ${recent.join('\n---\n') || 'No previous posts recorded.'}`
           }
@@ -1460,23 +1460,31 @@ ${recent.join('\n---\n') || 'No previous posts recorded.'}`
     state.lastPostedAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
     state.lastSuccessfulLanguage = language;
     state.nextLanguage = language === 'sw' ? 'en' : 'sw';
+    state.lastError = null;
+    state.lastFailureAt = null;
     await writeChannelAutoPostState(state);
     console.log(`[CHANNEL AUTO-POST] SUCCESS interval=${settings.intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
   } catch (error) {
-    if (reservedId) {
-      try {
-        const latest = await readChannelAutoPostState();
+    try {
+      const latest = await readChannelAutoPostState();
+      const failedAt = DateTime.now().setZone('Africa/Dar_es_Salaam');
+      const errorText = String(error?.message || error).slice(0, 500);
+      if (reservedId) {
         latest.deliveries ||= {};
         latest.deliveries[reservedId] = {
           ...(latest.deliveries[reservedId] || {}),
           status: 'unknown',
-          failedAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
-          error: String(error?.message || error).slice(0, 500)
+          failedAt: failedAt.toISO(),
+          error: errorText
         };
-        await writeChannelAutoPostState(latest);
-      } catch (stateError) {
-        console.error('[CHANNEL AUTO-POST] State save failed:', stateError?.message || stateError);
       }
+      latest.lastFailureAt = failedAt.toISO();
+      latest.lastError = errorText;
+      // Retry after 15 minutes instead of silently waiting the full posting interval.
+      latest.lastAttemptAt = failedAt.minus({ minutes: Math.max(settings.intervalMinutes - 15, 0) }).toISO();
+      await writeChannelAutoPostState(latest);
+    } catch (stateError) {
+      console.error('[CHANNEL AUTO-POST] State save failed:', stateError?.message || stateError);
     }
     console.error('[CHANNEL AUTO-POST] Daily post failed:', error?.message || error);
   } finally {
