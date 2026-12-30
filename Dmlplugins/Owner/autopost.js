@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import { getSettings } from '../../database/config.js';
 
 // Keep this file path identical to index.js CHANNEL_AUTO_POST_SETTINGS_FILE.
 const SETTINGS_FILE = path.join(process.cwd(), 'channel-auto-post-settings.json');
@@ -42,17 +43,27 @@ export default {
       try {
         const current = readSettings();
         if (!action || action === 'status' || action === 'check') {
+          const saved = await getSettings();
+          const state = saved?.channel_auto_post_state || {};
+          const deliveries = Object.values(state.deliveries || {});
+          const latest = deliveries[deliveries.length - 1] || null;
+          const latestFailure = [...deliveries].reverse().find(item => item?.status === 'unknown' && item?.error);
           return await client.sendMessage(m.chat, {
             text: [
               '╭─❏ 「 CHANNEL AUTO-POST 」',
               '│ Status: ' + (current.enabled ? 'ENABLED ✅' : 'DISABLED ⛔'),
               '│ Interval: every ' + current.intervalMinutes + ' minutes',
+              '│ Next language: ' + (state.nextLanguage === 'sw' ? 'Kiswahili' : 'English'),
+              '│ Last attempt: ' + (state.lastAttemptAt || 'No attempt recorded'),
+              '│ Last successful post: ' + (state.lastPostedAt || 'No successful post recorded'),
+              '│ Latest delivery: ' + (latest?.status || 'No post recorded'),
+              (state.lastError || latestFailure?.error) ? '│ Latest error: ' + String(state.lastError || latestFailure.error).slice(0, 180) : '',
               '│',
               '│ Enable: ' + prefix + 'autopost on',
               '│ Disable: ' + prefix + 'autopost off',
               '│ Check status: ' + prefix + 'autopost status',
               '╰───────────────'
-            ].join('\n')
+            ].filter(Boolean).join('\n')
           });
         }
 
