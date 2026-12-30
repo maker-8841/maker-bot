@@ -71,16 +71,10 @@ cleanupOldMessages();
 
 let _dmlPict = Buffer.alloc(0);
 try {
-    // Keep the previous image as a safe fallback, then prefer the official MAKER-BOT logo.
-    _dmlPict = fs.readFileSync(path.resolve(__dirname, '../maker-bot.jpg'));
-} catch (e) {
-    _dmlPict = Buffer.alloc(0);
-}
-try {
-    const officialBrandImage = await getBotBrandImage(_dmlPict);
-    if (officialBrandImage?.length) _dmlPict = officialBrandImage;
+    _dmlPict = await getBotBrandImage();
+    if (!_dmlPict?.length) console.log('[BOT BRANDING] Official logo unavailable; menu image will use text fallback.');
 } catch (error) {
-    console.log('[BOT BRANDING] Keeping fallback image:', error?.message || error);
+    console.log('[BOT BRANDING] Official logo unavailable:', error?.message || error);
 }
 setInterval(() => cleanupOldMessages(), 12 * 60 * 60 * 1000);
 
