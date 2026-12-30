@@ -17,7 +17,7 @@ export default {
 
         const fmt = (title, body) =>
             `╭─❏ 「 ${title}」
-${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
+${body}\n╰───────────────\n> 📢 WhatsApp Channel: https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         if (!args || args.length === 0) {
             const allCommands = Object.keys(context.commands || {}).sort();
