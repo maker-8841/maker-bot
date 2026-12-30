@@ -63,7 +63,7 @@ export default {
               '│ Disable: ' + prefix + 'autopost off',
               '│ Check status: ' + prefix + 'autopost status',
               '╰───────────────'
-            ].filter(Boolean).join('\\n')
+            ].filter(Boolean).join('\n')
           });
         }
 
