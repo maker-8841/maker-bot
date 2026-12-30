@@ -1,3 +1,4 @@
+import { sendBotMenuImage } from '../../lib/sendBotMenuImage.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -34,7 +35,7 @@ export default {
         menuText += `╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
                 await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-                await client.sendMessage(m.chat, { text: menuText });
+                await sendBotMenuImage(client, m, menuText, pict);
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
     }
 };
