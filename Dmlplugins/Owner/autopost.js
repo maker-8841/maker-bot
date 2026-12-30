@@ -57,7 +57,7 @@ export default {
               '│ Last attempt: ' + (state.lastAttemptAt || 'No attempt recorded'),
               '│ Last successful post: ' + (state.lastPostedAt || 'No successful post recorded'),
               '│ Latest delivery: ' + (latest?.status || 'No post recorded'),
-              latestFailure ? '│ Latest error: ' + String(latestFailure.error).slice(0, 180) : '',
+              (state.lastError || latestFailure?.error) ? '│ Latest error: ' + String(state.lastError || latestFailure.error).slice(0, 180) : '',
               '│',
               '│ Enable: ' + prefix + 'autopost on',
               '│ Disable: ' + prefix + 'autopost off',
