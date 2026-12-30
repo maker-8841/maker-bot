@@ -23,7 +23,6 @@ export default async function ({ client, m, text, args }) {
             input = input.slice(match[0].length).trim();
         }
         if (!input) return m.reply('Usage: .sauti Your English text\nTo select another language: .sauti lang:<code> Your text');
-        if (input.length > 3000) return m.reply('Your text is too long. Please keep it under 3000 characters.');
         await client.sendMessage(m.chat, { react: { text: '🎙️', key: m.reactKey || m.key } });
         const audio = await generateSpeech(input, { languageCode });
         await client.sendMessage(m.chat, { audio, mimetype: 'audio/mpeg', ptt: false }, { quoted: m });
