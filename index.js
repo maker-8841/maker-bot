@@ -102,7 +102,7 @@ import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { botname } from './config/settings.js';
 import { DateTime } from 'luxon';
-import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
+import { commands, totalCommands, commandsReady, pluginLoadReport } from './handlers/commandHandler.js';
 import groupEvents from './handlers/eventHandler.js';
 import connectionHandler from './handlers/connectionHandler.js';
 import dml from './src/dml.js';
@@ -1768,7 +1768,24 @@ $('draft').addEventListener('input',preview);
 
 app.use(express.static('public'));
 app.get("/", (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
-app.get("/health", (req, res) => res.json({ status: "ok", uptime: process.uptime() }));
+app.get("/health", async (req, res) => {
+  await commandsReady;
+  const activeClient = global._dmlCurrentClient;
+  const whatsappConnected = Boolean(activeClient?.user?.id && activeClient?.ws && (activeClient.ws.isOpen === true || activeClient.ws.readyState === 1));
+  const failedPlugins = Array.isArray(pluginLoadReport?.failed) ? pluginLoadReport.failed.length : 0;
+  res.json({
+    status: whatsappConnected && failedPlugins === 0 ? "ok" : "degraded",
+    service: "MAKER-BOT",
+    uptimeSeconds: Math.floor(process.uptime()),
+    node: process.version,
+    whatsappConnected,
+    commandsLoaded: totalCommands,
+    pluginsDiscovered: pluginLoadReport?.discovered || 0,
+    pluginsLoaded: pluginLoadReport?.loaded || 0,
+    pluginsFailed: failedPlugins,
+    release: process.env.HEROKU_SLUG_COMMIT || process.env.SOURCE_VERSION || process.env.GIT_COMMIT || null
+  });
+});
 app.listen(port, () => console.log(`Server running on port ${port}`));
 
 startBackupInterval();

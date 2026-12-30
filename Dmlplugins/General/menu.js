@@ -46,7 +46,7 @@ const resolveChatIds = async (client, chat) => {
     return ids;
 };
 
-const registerCategoryHandler = async (client, m, categories, prefix) => {
+const registerCategoryHandler = async (client, m, categories, prefix, botImage) => {
     const key = m.chat + '|' + m.sender;
     if (activeCatMenus.has(key)) {
         client.ev.off('messages.upsert', activeCatMenus.get(key).handler);
@@ -68,7 +68,16 @@ const registerCategoryHandler = async (client, m, categories, prefix) => {
             const cat = categories.find(c => c.name === catName);
             if (!cat) return;
             const text = `╭─❏ 「 ${cat.name}」\n` + cat.commands.map(c => `│ *${c}*`).join('\n') + `\n╰───────────────\n> © Powered by Maker Tech`;
-            await client.sendMessage(m.chat, { text, mentions: [m.sender] }, { quoted: msg });
+            if (botImage && Buffer.isBuffer(botImage) && botImage.length) {
+                try {
+                    await client.sendMessage(m.chat, { image: botImage, caption: text, mentions: [m.sender] }, { quoted: msg });
+                } catch (imageError) {
+                    console.warn('[MENU CAT] Image send failed; using text fallback:', imageError?.message || imageError);
+                    await client.sendMessage(m.chat, { text, mentions: [m.sender] }, { quoted: msg });
+                }
+            } else {
+                await client.sendMessage(m.chat, { text, mentions: [m.sender] }, { quoted: msg });
+            }
         } catch (e) {
             console.log('❌ [MENU CAT]:', e?.message || e);
         }
@@ -204,7 +213,7 @@ export default {
 
             await client.relayMessage(m.chat, payload, { messageId: randomUUID() });
             if (categories.length) {
-                await registerCategoryHandler(client, m, categories, prefix);
+                await registerCategoryHandler(client, m, categories, prefix, botImage);
             }
         } catch (e) {
             console.log('❌ [MENU interactive]:', e?.message || e);
