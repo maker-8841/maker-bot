@@ -1,7 +1,5 @@
-import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 import { getSettings, updateSetting } from '../../database/config.js';
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
-import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const MODES = {
@@ -32,44 +30,67 @@ const currentMode = (settings) => {
     if (v === true || v === 1) return 'all';
     if (typeof v === 'string') {
         const s = v.toLowerCase().trim();
-        if (s === 'true' || s === '1' || s === 'on' || s === 'all') return 'all';
-        if (s === 'dm') return 'dm';
-        if (s === 'gc') return 'gc';
+        if (['true', '1', 'on', 'all', 'everywhere'].includes(s)) return 'all';
+        if (['dm', 'dms', 'private', 'pm'].includes(s)) return 'dm';
+        if (['gc', 'group', 'groups'].includes(s)) return 'gc';
     }
     return 'off';
 };
 
-const statusLine = (mode) => mode === 'off' ? 'OFF ❌' : `ON (${LABEL[mode]}) ✅`;
+const enabled = value => value === true || value === 'true' || value === 1;
+const statusLine = mode => mode === 'off' ? 'OFF ❌' : `ON (${LABEL[mode]}) ✅`;
 
 export default async (context) => {
     await ownerMiddleware(context, async () => {
         const { client, m, args, prefix } = context;
-        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
         const fmt = (title, msg) =>
             `╭─❏ 「 ${title}」\n│ ${msg}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         try {
             const settings = await getSettings();
-            const value = args.join(' ').toLowerCase();
-            const mode = modeOf(value);
+            const first = String(args[0] || '').toLowerCase();
+            const second = String(args[1] || '').toLowerCase();
 
+            // Status reactions are independent from ordinary DM/group auto-reactions.
+            // Existing .autolike and .reaction commands remain fully supported.
+            if (first === 'status') {
+                const current = enabled(settings?.autolike);
+                if (!second) {
+                    return await sendInteractive(client, m, fmt('STATUS AUTOREACT',
+                        `Status Auto React: ${current ? 'ON ✅' : 'OFF ❌'}\n│ Emoji: ${settings?.autolikeemoji || 'random'}\n│\n│ Enable: ${prefix}autoreact status on\n│ Disable: ${prefix}autoreact status off\n│ Emoji: ${prefix}reaction ❤️`));
+                }
+                if (!['on', 'off', 'enable', 'disable', 'true', 'false', 'yes', 'no', '1', '0'].includes(second)) {
+                    return await sendInteractive(client, m, fmt('STATUS AUTOREACT',
+                        `Use: ${prefix}autoreact status on\n│ or: ${prefix}autoreact status off`));
+                }
+                const next = ['on', 'enable', 'true', 'yes', '1'].includes(second);
+                if (current !== next) await updateSetting('autolike', next);
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
+                return await sendInteractive(client, m, fmt('STATUS AUTOREACT',
+                    `WhatsApp Status Auto React is now ${next ? 'ON ✅' : 'OFF ❌'}.\n│ Emoji: ${settings?.autolikeemoji || 'random'}`));
+            }
+
+            const mode = modeOf(args.join(' ').toLowerCase());
             if (mode) {
                 if (currentMode(settings) === mode) {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-                    return await sendInteractive(client, m, fmt('AUTOREACT', `Autoreact is already ${LABEL[mode]}.\n│ \n│ 📌 Usage: ${prefix}autoreact on | ${prefix}autoreact dm | ${prefix}autoreact gc | ${prefix}autoreact off`));
+                    return await sendInteractive(client, m, fmt('AUTOREACT',
+                        `Autoreact is already ${LABEL[mode]}.\n│\n│ Usage: ${prefix}autoreact on | dm | gc | off\n│ Status: ${prefix}autoreact status on | off`));
                 }
                 await updateSetting('autoreact', mode === 'off' ? false : mode);
-                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-                return await sendInteractive(client, m, fmt('AUTOREACT', `Autoreact ${LABEL[mode]}! ${DESC[mode]}\n│ \n│ 📌 Usage: ${prefix}autoreact on | ${prefix}autoreact dm | ${prefix}autoreact gc | ${prefix}autoreact off`));
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
+                return await sendInteractive(client, m, fmt('AUTOREACT',
+                    `Autoreact ${LABEL[mode]}! ${DESC[mode]}\n│\n│ Status reactions: ${prefix}autoreact status on | off`));
             }
 
-            await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
-            await sendInteractive(client, m, `╭─❏ 「 AUTOREACT」\n│ Status: ${statusLine(currentMode(settings))}\n│ \n│ React everywhere:  ${prefix}autoreact on\n│ React in DMs only:   ${prefix}autoreact dm\n│ React in groups only: ${prefix}autoreact gc\n│ Turn OFF: ${prefix}autoreact off\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
-
+            return await sendInteractive(client, m, fmt('AUTOREACT',
+                `Message Auto React: ${statusLine(currentMode(settings))}\n│ Status Auto React: ${enabled(settings?.autolike) ? 'ON ✅' : 'OFF ❌'}\n│\n│ All messages: ${prefix}autoreact on\n│ DMs only: ${prefix}autoreact dm\n│ Groups only: ${prefix}autoreact gc\n│ Off: ${prefix}autoreact off\n│ Status on: ${prefix}autoreact status on\n│ Status off: ${prefix}autoreact status off`));
         } catch (error) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            await sendInteractive(client, m, fmt('AUTOREACT', `Something broke: ${error.message || 'Try again later.'}`));
+            console.error('[AUTOREACT COMMAND ERROR]', error);
+            await sendInteractive(client, m, fmt('AUTOREACT', `Failed to update settings: ${error.message || 'Try again later.'}`));
         }
     });
 };

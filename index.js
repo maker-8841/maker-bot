@@ -855,6 +855,10 @@ if (
         try {
           await client.sendMessage('status@broadcast', {
             react: { text: emoji, key: reactionKey }
+          }, {
+            // Baileys needs the status recipient list to encrypt and relay
+            // a reaction to the status owner's devices (LID or phone JID).
+            statusJidList: [participant]
           });
           reactionSent = true;
           console.log(`[STATUS REACTION] Sent ${emoji} status=${statusId} participant=${participant}`);

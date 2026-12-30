@@ -101,7 +101,7 @@ const EXTRA_ALIASES = {
   antiedit: ['antied', 'noedit', 'trackedit', 'edittrack'],
   antiviewonce: ['viewonce', 'vo', 'antionce', 'avoice', 'viewonceprotect'],
   autoreact: ['ar'],
-  autolike: ['autolik', 'statuslike', 'likeall'],
+  autolike: ['autolik', 'statuslike', 'likeall', 'statusreact', 'autoreactstatus'],
   autoread: ['autotick', 'automark', 'autoblue', 'readall'],
   autobio: ['bio', 'setbio', 'updatebio'],
   stealth: ['ghost', 'invisible', 'stealthmode', 'hideme'],
