@@ -1771,7 +1771,7 @@ app.get("/", (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.
 app.get("/health", async (req, res) => {
   await commandsReady;
   const activeClient = global._dmlCurrentClient;
-  const whatsappConnected = Boolean(activeClient?.user?.id && (activeClient?.ws?.isOpen === true || activeClient?.user?.id));
+  const whatsappConnected = Boolean(activeClient?.user?.id && activeClient?.ws && (activeClient.ws.isOpen === true || activeClient.ws.readyState === 1));
   const failedPlugins = Array.isArray(pluginLoadReport?.failed) ? pluginLoadReport.failed.length : 0;
   res.json({
     status: whatsappConnected && failedPlugins === 0 ? "ok" : "degraded",
