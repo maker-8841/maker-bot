@@ -3,7 +3,7 @@
   "description": "⚡ A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.",
   "website": "https://github.com/maker-8841/maker-bot#readme",
   "repository": "https://github.com/maker-8841/maker-bot.git",
-  "logo": "https://raw.githubusercontent.com/xhclintohn/Music-Clips-Collection/main/images/dml.jpg",
+  "logo": "https://raw.githubusercontent.com/maker-8841/maker-bot/main/public/maker-bot-logo.svg",
   "success_url": "/",
   "keywords": [
     "whatsapp-bot",
