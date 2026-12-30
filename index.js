@@ -1402,7 +1402,7 @@ Topic: ${topic}.
 Make this a standalone post written originally in the selected language, not a translation of another post. Alternate the channel language by post: this post must be ${languageName}; the next successful post will use the other language.
 For a quiz, write a fresh question with four answer choices (A-D) and ask readers to reply with their choice. Do not reveal the answer in the same post. For a MAKER-BOT tutorial, explain only verified commands named in the topic; do not invent syntax or features. Use a clear headline, practical value, a few emojis, and a natural call to action.
 Target 90-150 words. Do not copy or closely imitate previous posts:
-${recent.join('\\n---\\n') || 'No previous posts recorded.'}`
+${recent.join('\n---\n') || 'No previous posts recorded.'}`
           }
         ],
         temperature: 0.95,
@@ -1411,11 +1411,11 @@ ${recent.join('\\n---\\n') || 'No previous posts recorded.'}`
 
       clean = String(reply || '').trim();
       if (clean.length < 60) throw new Error('AI returned an empty or invalid post.');
-      if (language === 'sw' && /\\b(ENGLISH|KISWAHILI)\\b/i.test(clean)) {
-        clean = clean.replace(/🇹🇿?\\s*KISWAHILI/gi, '').replace(/🇬🇧?\\s*ENGLISH/gi, '').trim();
+      if (language === 'sw' && /\b(ENGLISH|KISWAHILI)\b/i.test(clean)) {
+        clean = clean.replace(/🇹🇿?\s*KISWAHILI/gi, '').replace(/🇬🇧?\s*ENGLISH/gi, '').trim();
       }
-      if (language === 'en' && /\\bKISWAHILI\\b/i.test(clean)) {
-        clean = clean.replace(/🇬🇧?\\s*ENGLISH/gi, '').replace(/🇹🇿?\\s*KISWAHILI/gi, '').trim();
+      if (language === 'en' && /\bKISWAHILI\b/i.test(clean)) {
+        clean = clean.replace(/🇬🇧?\s*ENGLISH/gi, '').replace(/🇹🇿?\s*KISWAHILI/gi, '').trim();
       }
       const similarity = recent.reduce((maximum, previous) =>
         Math.max(maximum, channelPostSimilarity(clean, previous)), 0);
