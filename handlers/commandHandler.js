@@ -75,7 +75,7 @@ const EXTRA_ALIASES = {
   settings: ['config', 'botconfig', 'botsettings', 'mysettings', 'setting', 'setup', 'bset'],
   ban: ['blacklist', 'banuser'],
   unban: ['whitelist', 'unbanuser'],
-  broadcast: ['bc', 'announce', 'notifyall'],
+  broadcast: ['bc', 'announce', 'notifyall', 'notify'],
   block: ['blockuser', 'blk', 'die'],
   unblock: ['unblockuser', 'ublk'],
   joingc: ['join', 'joingroup'],
