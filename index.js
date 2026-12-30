@@ -97,7 +97,7 @@ import { groqChat } from './lib/groqChat.js';
 import { notifyOwnerOfUpdate, maybeSendTestUpdateAlert } from './lib/updateChecker.js';
 import { recordAntighostActivity } from './lib/antighostStore.js';
 import { startAntighostSweeper } from './lib/antighost.js';
-import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid } from './database/config.js';
+import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid, addNotifyUser } from './database/config.js';
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { botname } from './config/settings.js';
@@ -905,6 +905,19 @@ if (
           const senderJid = mek.key.participantAlt || mek.key.participant || remoteJid;
           const senderPhone = String(resolveLidToJid(senderJid) || senderJid).split('@')[0].split(':')[0].replace(/\D/g, '');
           const remotePhone = String(remoteJid).split('@')[0].split(':')[0].replace(/\D/g, '');
+          
+          // Register users only when they actively issue a MAKER-BOT command.
+          try {
+            const incomingText = String(m?.text || m?.body || '').trim();
+            const activePrefix = String(settings.prefix || '.');
+            if (!mek.key.fromMe && senderPhone.length >= 7 && senderPhone.length <= 15 &&
+                incomingText.startsWith(activePrefix) &&
+                !remoteJid.endsWith('@newsletter') && !remoteJid.endsWith('@broadcast')) {
+              await addNotifyUser(senderPhone);
+            }
+          } catch (notifyRegistryError) {
+            console.warn('[NOTIFY REGISTRY] Could not register user:', notifyRegistryError?.message || notifyRegistryError);
+          }
 
           try { recordAntighostActivity(remoteJid, senderPhone, remotePhone); } catch {}
 
@@ -1290,12 +1303,11 @@ async function publishNextGitHubMessage(sock) {
   const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 3, deliveries: {}, lastPostedDate: null, lastAttemptAt: null, lastPostedAt: null });
   if (!state.deliveries || typeof state.deliveries !== 'object' || Array.isArray(state.deliveries)) state.deliveries = {};
   const lastAttempt = Date.parse(state.lastAttemptAt || state.lastPostedAt || '');
-  // On first activation, wait one full interval rather than unexpectedly posting during deployment.
+  // Publish the first post immediately when automation is enabled; later posts follow the configured interval.
   if (!Number.isFinite(lastAttempt)) {
-    state.lastAttemptAt = now.toISO();
+    state.lastAttemptAt = now.minus({ minutes: settings.intervalMinutes }).toISO();
     writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
-    console.log(`[CHANNEL AUTO-POST] First-run timer started: ${settings.intervalMinutes} minutes.`);
-    return;
+    console.log('[CHANNEL AUTO-POST] First-run: sending the first scheduled post now.');
   }
   if (now.toMillis() - lastAttempt < settings.intervalMinutes * 60 * 1000) return;
   const today = now.toISODate();
