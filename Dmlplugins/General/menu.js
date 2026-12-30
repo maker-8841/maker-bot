@@ -11,6 +11,7 @@ import { getGreeting } from '../../lib/language.js';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 
 const HOSTING_URL = 'https://dmlhosting.com';
+const CHANNEL_URL = 'https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s';
 
 const getTimeGreeting = () => {
     try { return getGreeting(); } catch {
@@ -114,6 +115,7 @@ export default {
             `│ Commands: ${totalCommands || ''}\n` +
             `│ \n` +
             `│ 🌐 Hosting Site: use button below\n` +
+            `│ 📢 WhatsApp Channel: fungua kitufe hapa chini\n` +
             `│ 📂 Categories: use button below or ${prefix || '.'}fullmenu\n` +
             `╰───────────────\n` +
             `> © Powered by Maker Tech`;
@@ -157,7 +159,7 @@ export default {
             }
         }
 
-        // 2) Try interactive buttons: Hosting Site + Categories
+        // 2) Try interactive buttons: Hosting Site + WhatsApp Channel + Categories
         try {
             let imageMsg = null;
             if (pict?.length) {
@@ -184,6 +186,14 @@ export default {
                     })
                 }
             ];
+            buttons.push({
+                name: 'cta_url',
+                buttonParamsJson: JSON.stringify({
+                    display_text: '📢 View Our Channel',
+                    url: CHANNEL_URL,
+                    merchant_url: CHANNEL_URL
+                })
+            });
             if (catSections.length) {
                 buttons.push({
                     name: 'single_select',
@@ -197,8 +207,8 @@ export default {
             const payload = {
                 interactiveMessage: {
                     header,
-                    body: { text: `Tap *Hosting Site* or *Categories*` },
-                    footer: { text: `> ${HOSTING_URL}` },
+                    body: { text: `Fungua *Hosting Site*, *View Our Channel* au *Categories*.` },
+                    footer: { text: `📢 WhatsApp Channel: ${CHANNEL_URL}` },
                     nativeFlowMessage: {
                         buttons,
                         messageParamsJson: '{}'
