@@ -1454,7 +1454,7 @@ ${recent.join('\\n---\\n') || 'No previous posts recorded.'}`
       content: clean,
       topic,
       language,
-      sentAt, DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
+      sentAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
       whatsappMessageId: result?.key?.id || null
     };
     state.lastPostedAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
