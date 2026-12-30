@@ -7,6 +7,7 @@ const __dirname = dirname(__filename);
 import { getSettings } from '../../database/config.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { ButtonV2 } from '@whiskeysockets/baileys';
+import { getBotBrandImage } from '../../lib/botBranding.js';
 
 export default {
     name: 'start',
@@ -14,6 +15,7 @@ export default {
     description: 'Check if bot is alive',
     run: async (context) => {
         const { client, m, mode, pict, botname, text, prefix } = context;
+        const botImage = await getBotBrandImage(pict);
 
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
         await client.sendMessage(m.chat, { react: { text: '🤖', key: m.reactKey } });
@@ -78,8 +80,12 @@ export default {
 
         const bodyText = `╭─❏ 「 Sᴛᴀʀᴛ」\n│ Hey ${who}! ${botname} is active 24/7.\n│ Pick something useful below.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
+        if (botImage) {
+            await client.sendMessage(m.chat, { image: botImage, caption: bodyText, mentions: mentionList });
+        }
+
         if (device === 'ios') {
-            await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });
+            if (!botImage) await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });
             return;
         }
 
@@ -93,7 +99,7 @@ export default {
             await btnV2.send(m.chat, { userJid: client.user?.id || '', mentions: mentionList });
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch {
-            await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });
+            if (!botImage) await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         }
     } };
