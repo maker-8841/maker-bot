@@ -5,13 +5,15 @@ import { ButtonV2 } from '@whiskeysockets/baileys';
 
 const MODES = {
     public:  { emoji: '🌐', label: 'PUBLIC',  desc: 'Everyone can use commands, anywhere.' },
-    private: { emoji: '🔒', label: 'PRIVATE', desc: 'Only you (the owner) can use commands.' },
+    private: { emoji: '🔒', label: 'PRIVATE', desc: 'Only the bot owner can use commands.' },
+    sudo:    { emoji: '🛡️', label: 'SUDO', desc: 'Only the bot owner and approved sudo users can use commands.' },
     group:   { emoji: '👥', label: 'GROUP',   desc: 'Commands work in groups only. DMs ignored.' },
     inbox:   { emoji: '📩', label: 'INBOX',   desc: 'Commands work in DMs only. Groups ignored.' } };
 
 const CRANKY = {
     public:  "Fine. Everyone gets access. Don't complain when they break everything.",
-    private: "Private mode. Nobody touches my commands but you. Finally some peace.",
+    private: "Private mode. Only the bot owner can use commands.",
+    sudo:    "Sudo mode. Only the bot owner and approved sudo users can use commands.",
     group:   "Group mode. DMs are off. If you want something, say it in a group like everyone else.",
     inbox:   "Inbox mode. Groups ignored. Slide into my DMs and we can talk." };
 
@@ -39,11 +41,12 @@ export default {
                             `Active: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'public').toUpperCase()}`,
                             ``,
                             `PUBLIC  — Everyone can use commands everywhere`,
-                            `PRIVATE — Only you can use commands`,
+                            `PRIVATE — Only the bot owner can use commands`,
+                            `SUDO    — Owner and approved sudo users only`,
                             `GROUP   — Groups only, DMs ignored`,
                             `INBOX   — DMs only, groups ignored`,
                             ``,
-                            `Use: *${prefix}mode public/private/group/inbox*`
+                            `Use: *${prefix}mode public/private/sudo/group/inbox*`
                         ])
                     });
                 }
@@ -54,6 +57,7 @@ export default {
                         .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech')
                         .addButton('🌐 PUBLIC', `${prefix}mode public`)
                         .addButton('🔒 PRIVATE', `${prefix}mode private`)
+                        .addButton('🛡️ SUDO', `${prefix}mode sudo`)
                         .addButton('👥 GROUP', `${prefix}mode group`);
                     await btnV2.send(m.chat, { userJid: client.user?.id || '' });
                 } catch {
@@ -100,7 +104,8 @@ export default {
                         `Active: ${modeInfo.emoji} ${modeInfo.label}`,
                         ``,
                         `PUBLIC  — Everyone can use commands everywhere`,
-                        `PRIVATE — Only you can use commands`,
+                        `PRIVATE — Only the bot owner can use commands`,
+                        `SUDO    — Owner and approved sudo users only`,
                         `GROUP   — Groups only, DMs ignored`,
                         `INBOX   — DMs only, groups ignored`
                     ])
