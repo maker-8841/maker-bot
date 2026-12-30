@@ -1359,15 +1359,16 @@ async function publishNextGitHubMessage(sock) {
 
   try {
     const topics = [
-      'Feature spotlight: WhatsApp group management, moderation na usalama wa makundi',
-      'Feature spotlight: AI assistants, AI chat na tools za ubunifu',
-      'Feature spotlight: kupakua media na content kutoka majukwaa yanayoungwa mkono',
-      'Feature spotlight: stickers, picha, video na media tools',
-      'Feature spotlight: developer tools, coding na GitHub utilities',
-      'Feature spotlight: taarifa za group, polls na interactive WhatsApp tools',
-      'Feature spotlight: MAKER-BOT commands, menu na jinsi ya kuanza',
-      'Feature spotlight: automation, productivity na matumizi salama ya bot',
-      'Elimu ya teknolojia, AI, cybersecurity na biashara za kidijitali'
+      'Command tutorial: .menu and .help — how a new MAKER-BOT user finds commands and instructions',
+      'Command tutorial: .sauti languages and .sauti lang:<code> <text> — choosing a voice language and generating audio',
+      'Command tutorial: .tts lang:sw <text> — generating text-to-speech in a chosen language',
+      'Command tutorial: .currency <amount> <from> <to> — converting currency with an example',
+      'Command tutorial: .unit <value> <from> <to> — converting common units',
+      'Command tutorial: .timezone <Area/City> — checking a time zone',
+      'Command tutorial: .age YYYY-MM-DD — calculating age from a birth date',
+      'Command tutorial: .define <word> — looking up an English word',
+      'Command tutorial: .ping — checking whether MAKER-BOT is responding',
+      'Command tutorial: safe WhatsApp group administration and how to check command permissions'
     ];
     // Compare against the full retained history, not only the last 35 posts.
     // This prevents older topics/content from resurfacing after a few scheduler cycles.
@@ -1390,12 +1391,12 @@ async function publishNextGitHubMessage(sock) {
         messages: [
           {
             role: 'system',
-            content: 'You are the official MAKER-BOT and MAKER TECH channel writer. Every post MUST be bilingual in one message: write a complete, natural Swahili section first, then a faithful English version below it. Use clear headings “🇹🇿 KISWAHILI” and “🇬🇧 ENGLISH”. Both versions must convey the same facts and advice. Write naturally, not word-for-word. Keep the content useful, engaging and accurate. Lengo ni kutangaza FEATURES HALISI za MAKER-BOT pamoja na kutoa elimu ya teknolojia. Tumia mada za feature spotlight, matumizi ya command, mifano ya matumizi na faida kwa mtumiaji. Makundi ya features yanayoweza kutajwa ni AI assistants/chat na AI tools, media downloaders za majukwaa yanayoungwa mkono, sticker/image/video tools, group management/moderation, polls na interactive tools, developer/coding utilities, na bot menu/commands. Usidai feature au command maalum inafanya kazi ikiwa huna uhakika; usibuni command syntax, bei, link, huduma au matokeo. Eleza feature kwa ujumla pale command halisi haijathibitishwa. Kila post iwe na angle, mifano na muundo tofauti kabisa. Usirudie mada au maelezo ya post za nyuma; badili mtazamo, mfano na manufaa. Changanya matangazo ya features na elimu fupi ya usalama/teknolojia; usiwe elimu ya jumla pekee. Usibuni breaking news, takwimu au vyanzo.'
+            content: 'You are the official MAKER-BOT and MAKER TECH channel writer. Every post MUST be bilingual in one message: write a complete, natural Swahili section first, then a faithful English version below it. Use clear headings “🇹🇿 KISWAHILI” and “🇬🇧 ENGLISH”. Both versions must convey the same facts and advice. Write naturally, not word-for-word. Keep the content useful, engaging and accurate. Lengo kuu ni kufundisha watu jinsi ya kutumia commands HALISI za MAKER-BOT hatua kwa hatua. Kila post iwe tutorial ya command moja au seti ndogo ya commands zinazohusiana: eleza command inafanya nini, syntax yake sahihi, mfano wa matumizi na matokeo yanayotarajiwa. Tumia mada za command tutorial kwanza; elimu ya teknolojia iwe nyongeza tu. Makundi ya features yanayoweza kutajwa ni AI assistants/chat na AI tools, media downloaders za majukwaa yanayoungwa mkono, sticker/image/video tools, group management/moderation, polls na interactive tools, developer/coding utilities, na bot menu/commands. Usidai feature au command maalum inafanya kazi ikiwa huna uhakika; usibuni command syntax, bei, link, huduma au matokeo. Eleza feature kwa ujumla pale command halisi haijathibitishwa. Kila post iwe na angle, mifano na muundo tofauti kabisa. Usirudie mada au maelezo ya post za nyuma; badili mtazamo, mfano na manufaa. Changanya matangazo ya features na elimu fupi ya usalama/teknolojia; usiwe elimu ya jumla pekee. Usibuni breaking news, takwimu au vyanzo.'
           },
           {
             role: 'user',
             content: `Tengeneza post mpya ya WhatsApp Channel kuhusu mada hii: ${topic}.
-Lengo kuu ni kumfahamisha msomaji feature ya MAKER-BOT, inavyomsaidia na namna ya kuanza kuitumia. Weka kichwa chenye mvuto, maelezo ya feature, matumizi au mfano mpya wa kawaida, na mwito mfupi wa kujaribu bot.
+Lengo kuu ni kumfundisha msomaji kutumia command halisi ya MAKER-BOT. Weka kichwa, command syntax sahihi, hatua fupi za kuitumia, mfano wa input na maelezo ya matokeo. Usibuni syntax; tumia tu command na mfano ulioainishwa kwenye mada. Ikiwa command ina lugha au chaguo, eleza jinsi ya kuchagua.
 Tumia jina MAKER-BOT kwa usahihi. Usibuni command syntax; unaweza kumwelekeza msomaji aandike menu au help kuona commands zinazopatikana. Usiahidi kwamba feature zote zinapatikana kwa kila mtumiaji au kwamba huduma ya nje itafanya kazi bila masharti.
 Jumla ya post iwe takribani maneno 120 hadi 180 kwa lugha zote mbili. Tumia emoji chache. Malizia na “🤖 MAKER-BOT | ⚡ MAKER TECH”. Hakikisha sehemu ya Kiswahili na Kiingereza zote zipo.
 Usinakili, usibadilishe maneno tu, wala usitumie tena muundo wa post hizi:
