@@ -1,0 +1,88 @@
+import fs from 'fs';
+import path from 'path';
+import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+
+// Keep this file path identical to index.js CHANNEL_AUTO_POST_SETTINGS_FILE.
+const SETTINGS_FILE = path.join(process.cwd(), 'channel-auto-post-settings.json');
+const DEFAULT_INTERVAL_MINUTES = 240;
+
+function readSettings() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
+    const interval = Number(saved?.intervalMinutes);
+    return {
+      enabled: saved?.enabled === undefined ? true : saved.enabled === true,
+      intervalMinutes: Number.isInteger(interval) && interval >= 15 && interval <= 10080
+        ? interval
+        : DEFAULT_INTERVAL_MINUTES
+    };
+  } catch (error) {
+    if (error?.code !== 'ENOENT') {
+      console.error('[CHANNEL AUTO-POST COMMAND] Settings read failed:', error?.message || error);
+    }
+    return { enabled: true, intervalMinutes: DEFAULT_INTERVAL_MINUTES };
+  }
+}
+
+function writeSettings(settings) {
+  const dir = path.dirname(SETTINGS_FILE);
+  const tempFile = path.join(dir, 'channel-auto-post-settings.json.tmp');
+  fs.writeFileSync(tempFile, JSON.stringify(settings, null, 2) + '\n', 'utf8');
+  fs.renameSync(tempFile, SETTINGS_FILE);
+}
+
+export default {
+  name: 'autopost',
+  aliases: ['channelautopost', 'autochannelpost'],
+  description: 'Check or control MAKER-BOT automatic WhatsApp Channel posts.',
+  run: async (context) => {
+    await ownerMiddleware(context, async () => {
+      const { client, m, text = '', prefix = '.' } = context;
+      const action = String(text).trim().toLowerCase();
+      try {
+        const current = readSettings();
+        if (!action || action === 'status' || action === 'check') {
+          return await client.sendMessage(m.chat, {
+            text: [
+              '╭─❏ 「 CHANNEL AUTO-POST 」',
+              '│ Hali: ' + (current.enabled ? 'IMEWASHWA ✅' : 'IMEZIMWA ⛔'),
+              '│ Muda: kila dakika ' + current.intervalMinutes,
+              '│',
+              '│ Kuwasha: ' + prefix + 'autopost on',
+              '│ Kuzima: ' + prefix + 'autopost off',
+              '│ Kuangalia: ' + prefix + 'autopost status',
+              '╰───────────────'
+            ].join('\n')
+          });
+        }
+
+        if (action === 'on' || action === 'enable' || action === 'start') {
+          const next = { ...current, enabled: true };
+          writeSettings(next);
+          console.log('[CHANNEL AUTO-POST] Enabled by owner command.');
+          return await client.sendMessage(m.chat, {
+            text: '✅ Channel Auto-Post IMEWASHWA. Itaendelea kutumia ratiba iliyohifadhiwa ya kila dakika ' + next.intervalMinutes + '.'
+          });
+        }
+
+        if (action === 'off' || action === 'disable' || action === 'stop') {
+          const next = { ...current, enabled: false };
+          writeSettings(next);
+          console.log('[CHANNEL AUTO-POST] Disabled by owner command.');
+          return await client.sendMessage(m.chat, {
+            text: '⛔ Channel Auto-Post IMEZIMWA. Hakuna post za ratiba zitakazotumwa mpaka uiwashe tena.'
+          });
+        }
+
+        return await client.sendMessage(m.chat, {
+          text: 'Matumizi:\n' + prefix + 'autopost status\n' + prefix + 'autopost on\n' + prefix + 'autopost off'
+        });
+      } catch (error) {
+        console.error('[CHANNEL AUTO-POST COMMAND] Failed:', error?.stack || error);
+        return await client.sendMessage(m.chat, {
+          text: '❌ Imeshindikana kubadilisha Auto-Post settings: ' + String(error?.message || error).slice(0, 250)
+        });
+      }
+    });
+  }
+};
