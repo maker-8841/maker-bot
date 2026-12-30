@@ -1,3 +1,4 @@
+import { getBotBrandImage } from '../../lib/botBranding.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -12,6 +13,7 @@ export default {
     description: 'Displays the Anime commands menu',
     run: async (context) => {
         const { client, m, pict, prefix } = context;
+        const botImage = await getBotBrandImage(pict);
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
         const toFancyFont = (text) => {
