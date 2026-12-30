@@ -41,9 +41,13 @@ export default {
             }
             if (possibleFiles.length > 0) {
                 const randomFile = possibleFiles[Math.floor(Math.random() * possibleFiles.length)];
-                await client.sendMessage(m.chat, {
-                    audio: { url: randomFile }, ptt: true, mimetype: 'audio/mpeg', fileName: 'dml-md-start.mp3'
-                });
+                try {
+                    await client.sendMessage(m.chat, {
+                        audio: { url: randomFile }, ptt: true, mimetype: 'audio/mpeg', fileName: 'maker-bot-start.mp3'
+                    });
+                } catch (audioError) {
+                    console.warn('[START] Greeting audio failed; continuing with text/image response:', audioError?.message || audioError);
+                }
             }
         }
 
@@ -80,8 +84,15 @@ export default {
 
         const bodyText = `╭─❏ 「 Sᴛᴀʀᴛ」\n│ Hey ${who}! ${botname} is active 24/7.\n│ Pick something useful below.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
-        if (botImage) {
-            await client.sendMessage(m.chat, { image: botImage, caption: bodyText, mentions: mentionList });
+        if (botImage && Buffer.isBuffer(botImage) && botImage.length) {
+            try {
+                await client.sendMessage(m.chat, { image: botImage, caption: bodyText, mentions: mentionList });
+            } catch (imageError) {
+                console.warn('[START] Logo send failed; continuing with text/buttons:', imageError?.message || imageError);
+                await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });
+            }
+        } else {
+            await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });
         }
 
         if (device === 'ios') {
