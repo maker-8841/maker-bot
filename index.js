@@ -1359,26 +1359,26 @@ async function publishNextGitHubMessage(sock) {
 
   try {
     const topics = [
-      'Command tutorial: .menu and .help — how a new MAKER-BOT user finds commands and instructions',
-      'Command tutorial: .sauti languages and .sauti lang:<code> <text> — choosing a voice language and generating audio',
-      'Command tutorial: .tts lang:sw <text> — generating text-to-speech in a chosen language',
-      'Command tutorial: .currency <amount> <from> <to> — converting currency with an example',
-      'Command tutorial: .unit <value> <from> <to> — converting common units',
-      'Command tutorial: .timezone <Area/City> — checking a time zone',
-      'Command tutorial: .age YYYY-MM-DD — calculating age from a birth date',
-      'Command tutorial: .define <word> — looking up an English word',
-      'Command tutorial: .ping — checking whether MAKER-BOT is responding',
-      'Command tutorial: safe WhatsApp group administration and how to check command permissions'
+      'MAKER-BOT command tutorial: .menu and .help',
+      'MAKER-BOT voice features: .sauti languages and language selection',
+      'Text-to-speech tutorial: .tts language options',
+      'Useful digital skill: protecting a WhatsApp account from scams',
+      'MAKER-BOT utility command tutorial: currency and unit conversion',
+      'WhatsApp community quiz: safe group administration',
+      'Technology knowledge quiz: internet safety and privacy',
+      'MAKER-BOT command tutorial: checking bot availability with .ping',
+      'Digital skills quiz: practical smartphone and web knowledge',
+      'MAKER-BOT feature spotlight: discovering supported commands'
     ];
-    // Compare against the full retained history, not only the last 35 posts.
-    // This prevents older topics/content from resurfacing after a few scheduler cycles.
     const previousDeliveries = Object.values(state.deliveries)
       .filter(item => item && ['sent', 'sending', 'unknown'].includes(item.status))
       .slice(-80);
     const recent = previousDeliveries
       .map(item => String(item.content || '').slice(0, 900))
       .filter(Boolean);
-    const recentTopics = previousDeliveries.slice(-5).map(item => item.topic).filter(Boolean);
+    const recentTopics = previousDeliveries.slice(-8).map(item => item.topic).filter(Boolean);
+    const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
+    const languageName = language === 'sw' ? 'KISWAHILI' : 'ENGLISH';
     let topic = '';
     let clean = '';
 
@@ -1391,25 +1391,32 @@ async function publishNextGitHubMessage(sock) {
         messages: [
           {
             role: 'system',
-            content: 'You are the official MAKER-BOT and MAKER TECH channel writer. Every post MUST be bilingual in one message: write a complete, natural Swahili section first, then a faithful English version below it. Use clear headings “🇹🇿 KISWAHILI” and “🇬🇧 ENGLISH”. Both versions must convey the same facts and advice. Write naturally, not word-for-word. Keep the content useful, engaging and accurate. Lengo kuu ni kufundisha watu jinsi ya kutumia commands HALISI za MAKER-BOT hatua kwa hatua. Kila post iwe tutorial ya command moja au seti ndogo ya commands zinazohusiana: eleza command inafanya nini, syntax yake sahihi, mfano wa matumizi na matokeo yanayotarajiwa. Tumia mada za command tutorial kwanza; elimu ya teknolojia iwe nyongeza tu. Makundi ya features yanayoweza kutajwa ni AI assistants/chat na AI tools, media downloaders za majukwaa yanayoungwa mkono, sticker/image/video tools, group management/moderation, polls na interactive tools, developer/coding utilities, na bot menu/commands. Usidai feature au command maalum inafanya kazi ikiwa huna uhakika; usibuni command syntax, bei, link, huduma au matokeo. Eleza feature kwa ujumla pale command halisi haijathibitishwa. Kila post iwe na angle, mifano na muundo tofauti kabisa. Usirudie mada au maelezo ya post za nyuma; badili mtazamo, mfano na manufaa. Changanya matangazo ya features na elimu fupi ya usalama/teknolojia; usiwe elimu ya jumla pekee. Usibuni breaking news, takwimu au vyanzo.'
+            content: language === 'sw'
+              ? 'You are the official MAKER-BOT and MAKER TECH WhatsApp Channel writer. Write this entire post in natural, clear Kiswahili only. Do not include English translation, English section, bilingual headings, or duplicate the same content in another language. Create an original engaging post or quiz. For quizzes, ask one clear question and give multiple-choice answers A-D, then invite readers to answer. For MAKER-BOT tutorials, only use verified commands and syntax supplied in the topic; never invent commands. Keep it accurate, useful, varied, and concise. End with 🤖 MAKER-BOT | ⚡ MAKER TECH.'
+              : 'You are the official MAKER-BOT and MAKER TECH WhatsApp Channel writer. Write this entire post in natural, clear English only. Do not include a Swahili translation, Swahili section, bilingual headings, or duplicate the same content in another language. Create an original engaging post or quiz. For quizzes, ask one clear question and give multiple-choice answers A-D, then invite readers to answer. For MAKER-BOT tutorials, only use verified commands and syntax supplied in the topic; never invent commands. Keep it accurate, useful, varied, and concise. End with 🤖 MAKER-BOT | ⚡ MAKER TECH.'
           },
           {
             role: 'user',
-            content: `Tengeneza post mpya ya WhatsApp Channel kuhusu mada hii: ${topic}.
-Lengo kuu ni kumfundisha msomaji kutumia command halisi ya MAKER-BOT. Weka kichwa, command syntax sahihi, hatua fupi za kuitumia, mfano wa input na maelezo ya matokeo. Usibuni syntax; tumia tu command na mfano ulioainishwa kwenye mada. Ikiwa command ina lugha au chaguo, eleza jinsi ya kuchagua.
-Tumia jina MAKER-BOT kwa usahihi. Usibuni command syntax; unaweza kumwelekeza msomaji aandike menu au help kuona commands zinazopatikana. Usiahidi kwamba feature zote zinapatikana kwa kila mtumiaji au kwamba huduma ya nje itafanya kazi bila masharti.
-Jumla ya post iwe takribani maneno 120 hadi 180 kwa lugha zote mbili. Tumia emoji chache. Malizia na “🤖 MAKER-BOT | ⚡ MAKER TECH”. Hakikisha sehemu ya Kiswahili na Kiingereza zote zipo.
-Usinakili, usibadilishe maneno tu, wala usitumie tena muundo wa post hizi:
-${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
+            content: `Create ONE original WhatsApp Channel post in ${languageName} only.
+Topic: ${topic}.
+Make this a standalone post written originally in the selected language, not a translation of another post. Alternate the channel language by post: this post must be ${languageName}; the next successful post will use the other language.
+For a quiz, write a fresh question with four answer choices (A-D) and ask readers to reply with their choice. Do not reveal the answer in the same post. For a MAKER-BOT tutorial, explain only verified commands named in the topic; do not invent syntax or features. Use a clear headline, practical value, a few emojis, and a natural call to action.
+Target 90-150 words. Do not copy or closely imitate previous posts:
+${recent.join('\\n---\\n') || 'No previous posts recorded.'}`
           }
         ],
         temperature: 0.95,
-        max_tokens: 500
+        max_tokens: 350
       });
 
       clean = String(reply || '').trim();
-      if (clean.length < 80) throw new Error('AI imerudisha ujumbe mfupi au batili.');
-      if (!/KISWAHILI/i.test(clean) || !/ENGLISH/i.test(clean)) throw new Error('AI post haijajumuisha sehemu zote mbili za lugha.');
+      if (clean.length < 60) throw new Error('AI returned an empty or invalid post.');
+      if (language === 'sw' && /\\b(ENGLISH|KISWAHILI)\\b/i.test(clean)) {
+        clean = clean.replace(/🇹🇿?\\s*KISWAHILI/gi, '').replace(/🇬🇧?\\s*ENGLISH/gi, '').trim();
+      }
+      if (language === 'en' && /\\bKISWAHILI\\b/i.test(clean)) {
+        clean = clean.replace(/🇬🇧?\\s*ENGLISH/gi, '').replace(/🇹🇿?\\s*KISWAHILI/gi, '').trim();
+      }
       const similarity = recent.reduce((maximum, previous) =>
         Math.max(maximum, channelPostSimilarity(clean, previous)), 0);
       if (similarity < 0.24) break;
@@ -1417,7 +1424,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
       clean = '';
     }
 
-    if (!clean) throw new Error('AI imerudia maudhui ya zamani mara tatu; post imezuiwa ili isirudie Channel.');
+    if (!clean) throw new Error('AI repeated previous content three times; post blocked.');
     const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
     if (state.deliveries[contentHash]) throw new Error('AI imerudisha maudhui yaliyokwisha tumwa; post imezuiwa.');
 
@@ -1433,6 +1440,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
       title,
       content: clean,
       topic,
+      language,
       reservedAt: now.toISO()
     };
     const entries = Object.entries(state.deliveries).slice(-500);
@@ -1445,10 +1453,13 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
       title,
       content: clean,
       topic,
-      sentAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
+      language,
+      sentAt, DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
       whatsappMessageId: result?.key?.id || null
     };
     state.lastPostedAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
+    state.lastSuccessfulLanguage = language;
+    state.nextLanguage = language === 'sw' ? 'en' : 'sw';
     await writeChannelAutoPostState(state);
     console.log(`[CHANNEL AUTO-POST] SUCCESS interval=${settings.intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
   } catch (error) {
