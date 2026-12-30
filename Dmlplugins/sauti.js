@@ -48,8 +48,6 @@ export default async function ({ client, m, text, args }) {
         console.error('[ELEVENLABS]:', error);
 
         const reason = String(error?.message || error || 'Unknown error').slice(0, 240);
-        await m.reply(
-            `Failed to generate audio: ${reason}\n\nMake sure Heroku Config Vars include ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID, then restart the app.`
-        );
+        await m.reply(`Failed to generate audio: ${reason}`);
     }
 }
