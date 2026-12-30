@@ -1,5 +1,6 @@
 import { getCommandCategories } from '../../lib/menuCommands.js';
 import { getTanzaniaGreeting } from '../../lib/timeGreeting.js';
+import { getBotBrandImage } from '../../lib/botBranding.js';
 
 const activeMenus = new Map();
 
@@ -28,6 +29,7 @@ export default {
     description: 'Interactive category-based menu (reply with number)',
     run: async (context) => {
         const { client, m, pict, botname, prefix, mode } = context;
+        const botImage = await getBotBrandImage(pict);
         const userId = m.sender;
 
         await client.sendMessage(m.chat, { react: { text: '🤖', key: m.key } });
@@ -60,7 +62,7 @@ export default {
         const quoted = locationQuoted(m.pushName);
 
         const sentMessage = await client.sendMessage(m.chat, {
-            image: pict,
+            image: botImage,
             caption: menuText,
             mentions: [m.sender],
             contextInfo: {
@@ -116,7 +118,7 @@ export default {
                 if (userInput === '0') {
                     const quotedMsg = locationQuoted(m.pushName);
                     await client.sendMessage(m.chat, {
-                        image: pict,
+                        image: botImage,
                         caption: menuText,
                         mentions: [m.sender],
                         contextInfo: {
@@ -143,7 +145,7 @@ export default {
 
                 const quotedMsg = locationQuoted(m.pushName);
                 const categoryMessage = await client.sendMessage(m.chat, {
-                    image: pict,
+                    image: botImage,
                     caption: commandsText,
                     mentions: [m.sender],
                     contextInfo: {
