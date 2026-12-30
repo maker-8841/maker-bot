@@ -97,7 +97,7 @@ import { groqChat } from './lib/groqChat.js';
 import { notifyOwnerOfUpdate, maybeSendTestUpdateAlert } from './lib/updateChecker.js';
 import { recordAntighostActivity } from './lib/antighostStore.js';
 import { startAntighostSweeper } from './lib/antighost.js';
-import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid, addNotifyUser } from './database/config.js';
+import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid, addNotifyUser, getSettings, updateSetting } from './database/config.js';
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { botname } from './config/settings.js';
@@ -1269,6 +1269,35 @@ function writeJsonFileAtomically(filePath, value) {
   fs.renameSync(temporaryPath, filePath);
 }
 
+async function readChannelAutoPostState() {
+  const settings = await getSettings();
+  const saved = settings?.channel_auto_post_state;
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+
+  const legacy = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, {
+    version: 4, deliveries: {}, lastPostedDate: null, lastAttemptAt: null, lastPostedAt: null
+  });
+  if (!legacy.deliveries || typeof legacy.deliveries !== 'object' || Array.isArray(legacy.deliveries)) {
+    legacy.deliveries = {};
+  }
+  // Migrate the old Session-local state into the persistent settings database once.
+  await updateSetting('channel_auto_post_state', legacy);
+  return legacy;
+}
+
+async function writeChannelAutoPostState(state) {
+  const deliveries = Object.entries(state.deliveries || {}).slice(-80);
+  const durableState = {
+    ...state,
+    version: 4,
+    deliveries: Object.fromEntries(deliveries)
+  };
+  // Write durable state before sending so a dyno restart cannot replay the same post.
+  await updateSetting('channel_auto_post_state', durableState);
+  writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, durableState);
+  return durableState;
+}
+
 const githubDeliveryState = readJsonFile(GITHUB_DELIVERIES_FILE, {});
 const processedGitHubDeliveries = new Set(
   Object.entries(githubDeliveryState)
@@ -1300,13 +1329,13 @@ async function publishNextGitHubMessage(sock) {
   if (!settings.enabled) return;
 
   const now = DateTime.now().setZone('Africa/Dar_es_Salaam');
-  const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 3, deliveries: {}, lastPostedDate: null, lastAttemptAt: null, lastPostedAt: null });
+  const state = await readChannelAutoPostState();
   if (!state.deliveries || typeof state.deliveries !== 'object' || Array.isArray(state.deliveries)) state.deliveries = {};
   const lastAttempt = Date.parse(state.lastAttemptAt || state.lastPostedAt || '');
   // Publish the first post immediately when automation is enabled; later posts follow the configured interval.
   if (!Number.isFinite(lastAttempt)) {
     state.lastAttemptAt = now.minus({ minutes: settings.intervalMinutes }).toISO();
-    writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+    await writeChannelAutoPostState(state);
     console.log('[CHANNEL AUTO-POST] First-run: sending the first scheduled post now.');
   }
   if (now.toMillis() - lastAttempt < settings.intervalMinutes * 60 * 1000) return;
@@ -1394,7 +1423,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
   } catch (error) {
     if (reservedId) {
       try {
-        const latest = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, { version: 2, deliveries: {}, lastPostedDate: today });
+        const latest = await readChannelAutoPostState();
         latest.deliveries ||= {};
         latest.deliveries[reservedId] = {
           ...(latest.deliveries[reservedId] || {}),
@@ -1471,14 +1500,14 @@ const CHANNEL_API_KEY = process.env.CHANNEL_API_KEY || '';
 const channelApiDeliveries = new Map();
 const channelApiInFlight = new Set();
 
-app.get('/api/automation/autopost-settings', (req, res) => {
+app.get('/api/automation/autopost-settings', async (req, res) => {
   const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
   const expectedKey = Buffer.from(String(CHANNEL_API_KEY));
   if (!CHANNEL_API_KEY || suppliedKey.length !== expectedKey.length || !crypto.timingSafeEqual(suppliedKey, expectedKey)) {
     return res.status(401).json({ success: false, error: 'Unauthorized' });
   }
   const settings = readChannelAutoPostSettings();
-  const state = readJsonFile(CHANNEL_AUTO_POST_STATE_FILE, {});
+  const state = await readChannelAutoPostState();
   const recentPosts = Object.values(state.deliveries || {})
     .filter(item => item && typeof item === 'object')
     .slice(-20).reverse()
