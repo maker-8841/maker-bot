@@ -883,14 +883,15 @@ if (
           const settings = await getCachedSettings().catch(() => ({})) || {};
           const presence = settings.presence || 'off';
           const senderJid = mek.key.participantAlt || mek.key.participant || remoteJid;
-          const senderPhone = String(resolveLidToJid(senderJid) || senderJid).split('@')[0].split(':')[0].replace(/\D/g, '');
+          const resolvedSenderJid = resolveLidToJid(senderJid) || senderJid;
+          const senderPhone = String(resolvedSenderJid).split('@')[0].split(':')[0].replace(/\D/g, '');
           const remotePhone = String(remoteJid).split('@')[0].split(':')[0].replace(/\D/g, '');
           
           // Register users only when they actively issue a MAKER-BOT command.
           try {
             const incomingText = String(m?.text || m?.body || '').trim();
             const activePrefix = String(settings.prefix || '.');
-            if (!mek.key.fromMe && senderPhone.length >= 7 && senderPhone.length <= 15 &&
+            if (!mek.key.fromMe && (resolvedSenderJid.endsWith('@s.whatsapp.net') || resolvedSenderJid.endsWith('@c.us')) && senderPhone.length >= 7 && senderPhone.length <= 15 &&
                 incomingText.startsWith(activePrefix) &&
                 !remoteJid.endsWith('@newsletter') && !remoteJid.endsWith('@broadcast')) {
               await addNotifyUser(senderPhone);
