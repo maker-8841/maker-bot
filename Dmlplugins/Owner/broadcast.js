@@ -51,7 +51,7 @@ export default async (context) => {
                 const botNumber = String(client?.user?.id || '').split('@')[0].split(':')[0].replace(/\D/g, '');
                 const recipients = [...new Set((users || []).map(value => String(value || '').replace(/\D/g, '')))].filter(number => number && number !== botNumber && number.length >= 7 && number.length <= 15);
                 if (!recipients.length) return await client.sendMessage(m.chat, { text: 'Bado hakuna watumiaji waliosajiliwa. Hakuna ujumbe uliotumwa.' });
-                const announcement = message;
+                const announcement = '📢 *TAARIFA RASMI — MAKER-BOT*\n\n' + message + '\n\n🤖 MAKER-BOT | MAKER TECH';
                 pendingNotifyDraft = { announcement, recipients, createdAt: Date.now(), creator: m.sender, chat: m.chat };
                 const masked = recipients.slice(0, 5).map(number => number.slice(0, 3) + '••••' + number.slice(-2)).join(', ');
                 return await client.sendMessage(m.chat, { text: '🔎 *NOTIFY PREVIEW — HAKUNA UJUMBE ULIOWAFIKIA USERS*\n\nWalengwa: ' + recipients.length + ' inbox za WhatsApp (DM pekee)\nNamba za mfano: ' + masked + (recipients.length > 5 ? ', ...' : '') + '\n\n*Ujumbe:*\n' + announcement + '\n\nDraft itaisha baada ya dakika 15.\nKutuma: *.notify confirm*\nKufuta: *.notify cancel*' });
