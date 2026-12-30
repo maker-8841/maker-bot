@@ -1369,9 +1369,11 @@ async function publishNextGitHubMessage(sock) {
       'Feature spotlight: automation, productivity na matumizi salama ya bot',
       'Elimu ya teknolojia, AI, cybersecurity na biashara za kidijitali'
     ];
+    // Compare against the full retained history, not only the last 35 posts.
+    // This prevents older topics/content from resurfacing after a few scheduler cycles.
     const previousDeliveries = Object.values(state.deliveries)
       .filter(item => item && ['sent', 'sending', 'unknown'].includes(item.status))
-      .slice(-35);
+      .slice(-80);
     const recent = previousDeliveries
       .map(item => String(item.content || '').slice(0, 900))
       .filter(Boolean);
