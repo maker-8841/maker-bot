@@ -70,6 +70,7 @@ ${body}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞�
             erasertext: { usage: `${effectivePrefix}erasertext <text>`, desc: 'Generate eraser deleting text effect.' },
             cartoonstyle: { usage: `${effectivePrefix}cartoonstyle <text>`, desc: 'Generate cartoon graffiti text.' },
             sora: { usage: `${effectivePrefix}sora <description>`, desc: 'Generate a cinematic AI image scene. Aliases: soraai, aifilm' },
+            aivideo: { usage: `${effectivePrefix}aivideo <prompt> [--duration=5|10|15] [--resolution=720p|1080p] [--ratio=16:9|9:16|1:1|4:3|3:4]`, desc: 'Generate a real AI video with Wan 2.6 (owner-only pilot).' },
             menu: { usage: `${effectivePrefix}menu`, desc: 'Shows the main interactive menu with all categories.' },
             fullmenu: { usage: `${effectivePrefix}fullmenu`, desc: 'Shows all commands listed by category.' },
             help: { usage: `${effectivePrefix}help [command]`, desc: 'Shows help/usage for all or a specific command.' },
