@@ -55,7 +55,6 @@ export default [
             const existing = rows.findIndex(item => String(item.question).toLowerCase() === question.toLowerCase());
             if (existing >= 0) rows[existing] = { question, answer, updatedAt: new Date().toISOString() };
             else {
-                if (rows.length >= 40) return client.sendMessage(m.chat, { text: box(['You have reached the 40-question limit. Delete some entries before adding more.']) });
                 rows.push({ question, answer, createdAt: new Date().toISOString() });
             }
             await saveTraining(number, rows);
