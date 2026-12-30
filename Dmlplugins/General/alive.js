@@ -7,15 +7,10 @@ const __dirname = dirname(__filename);
 import { botname } from '../../config/settings.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { getGreeting } from '../../lib/language.js';
+import { getTanzaniaGreeting } from '../../lib/timeGreeting.js';
 
 const getTimeGreeting = () => {
-    try { return getGreeting(); } catch {
-        const hour = new Date().getHours();
-        if (hour >= 5 && hour < 12) return 'Good morning';
-        if (hour >= 12 && hour < 17) return 'Good afternoon';
-        if (hour >= 17 && hour < 21) return 'Good evening';
-        return 'Good night';
-    }
+    try { return getTanzaniaGreeting(); } catch { return getGreeting(); }
 };
 
 export default {
