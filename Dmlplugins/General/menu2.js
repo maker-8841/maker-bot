@@ -2,6 +2,7 @@ import { prepareWAMessageMedia } from '@whiskeysockets/baileys';
 import sharp from 'sharp';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 import { getTanzaniaGreeting, getTanzaniaTime } from '../../lib/timeGreeting.js';
+import { getBotBrandImage } from '../../lib/botBranding.js';
 
 const toFancyFont = (text) => {
     const fonts = {
@@ -19,6 +20,7 @@ export default {
     description: 'Show all commands grouped by category (link preview style)',
     run: async (context) => {
         const { client, m, pict, botname, prefix, mode } = context;
+        const botImage = await getBotBrandImage(pict);
 
         await client.sendMessage(m.chat, { react: { text: '🤖', key: m.key } });
 
@@ -48,8 +50,8 @@ export default {
         menuText += `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
         try {
-            if (!pict?.length) throw new Error('no menu image');
-            const resized = await sharp(pict)
+            if (!botImage?.length) throw new Error('no menu image');
+            const resized = await sharp(botImage)
                 .resize(736, 1308, { fit: 'cover', position: 'center' })
                 .jpeg({ quality: 90 })
                 .toBuffer();
