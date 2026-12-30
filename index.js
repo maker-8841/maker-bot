@@ -1437,6 +1437,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
       status: 'sent',
       title,
       content: clean,
+      topic,
       sentAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
       whatsappMessageId: result?.key?.id || null
     };
