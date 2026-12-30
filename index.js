@@ -1402,7 +1402,7 @@ async function publishNextGitHubMessage(sock) {
 Language: ${languageName} ONLY.
 Topic: ${topic}.
 Write the question and choices originally in that language, not as a translation. This must be a real multiple-choice quiz, not a normal text post. Do not reveal the answer. Keep the question under 180 characters and each of the four options concise. Avoid repeating previous questions or choices:
-${recent.join('\\n---\\n') || 'No previous polls recorded.'}`
+${recent.join('\n---\n') || 'No previous polls recorded.'}`
           }
         ],
         temperature: 0.9,
@@ -1434,10 +1434,14 @@ ${recent.join('\\n---\\n') || 'No previous polls recorded.'}`
     if (!pollQuestion || pollOptions.length !== 4) throw new Error('AI could not generate a fresh valid poll after three attempts.');
     const clean = [pollQuestion, ...pollOptions].join(' | ');
     const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
-    if (state.deliveries[contentHash]) throw new Error('AI imerudisha maudhui yaliyokwisha tumwa; post imezuiwa.');
+    if (state.deliveries[contentHash]) throw new Error('AI returned content that was already published; the poll was blocked.');
 
-    const title = 'MAKER-BOT | DAILY FEATURES & TECH';
-    const message = `🤖 *${title}*\n\n${clean}`;
+    const title = 'MAKER-BOT | DAILY QUIZ';
+    const poll = {
+      name: `🤖 MAKER-BOT QUIZ\n${pollQuestion}`,
+      values: pollOptions,
+      selectableCount: 1
+    };
     reservedId = contentHash;
 
     // Persist the reservation and date before sending: never risk duplicate delivery on restart.
