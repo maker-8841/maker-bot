@@ -1298,6 +1298,31 @@ async function writeChannelAutoPostState(state) {
   return durableState;
 }
 
+function channelPostSimilarity(left, right) {
+  const stopWords = new Set([
+    'maker', 'makerbot', 'whatsapp', 'bot', 'features', 'feature', 'technology',
+    'technology', 'kiswahili', 'english', 'hii', 'hiyo', 'hizi', 'kuwa', 'kwamba',
+    'katika', 'kwa', 'kama', 'zaidi', 'yako', 'yetu', 'sana', 'bila', 'when',
+    'with', 'from', 'your', 'this', 'that', 'have', 'will', 'into', 'about',
+    'their', 'there', 'these', 'those', 'then', 'than', 'also', 'more', 'using'
+  ]);
+  const tokenize = value => String(value || '').toLowerCase()
+    .normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+    .split(/\\s+/).filter(word => word.length > 3 && !stopWords.has(word));
+  const shingles = words => {
+    const result = new Set();
+    for (let i = 0; i < words.length - 3; i++) result.add(words.slice(i, i + 4).join(' '));
+    return result;
+  };
+  const a = shingles(tokenize(left));
+  const b = shingles(tokenize(right));
+  if (!a.size || !b.size) return 0;
+  let common = 0;
+  for (const item of a) if (b.has(item)) common++;
+  return (2 * common) / (a.size + b.size);
+}
+
 const githubDeliveryState = readJsonFile(GITHUB_DELIVERIES_FILE, {});
 const processedGitHubDeliveries = new Set(
   Object.entries(githubDeliveryState)
@@ -1343,7 +1368,7 @@ async function publishNextGitHubMessage(sock) {
 
   // Reserve the interval before calling AI so provider errors cannot trigger a request every minute.
   state.lastAttemptAt = now.toISO();
-  writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+  await writeChannelAutoPostState(state);
   channelAutoPostInFlight = true;
   let reservedId = null;
 
@@ -1359,36 +1384,52 @@ async function publishNextGitHubMessage(sock) {
       'Feature spotlight: automation, productivity na matumizi salama ya bot',
       'Elimu ya teknolojia, AI, cybersecurity na biashara za kidijitali'
     ];
-    const recent = Object.values(state.deliveries)
-      .filter(item => item && item.status === 'sent')
-      .slice(-25)
-      .map(item => String(item.content || '').slice(0, 900));
-    const topic = topics[Math.floor(Math.random() * topics.length)];
+    const previousDeliveries = Object.values(state.deliveries)
+      .filter(item => item && ['sent', 'sending', 'unknown'].includes(item.status))
+      .slice(-35);
+    const recent = previousDeliveries
+      .map(item => String(item.content || '').slice(0, 900))
+      .filter(Boolean);
+    const recentTopics = previousDeliveries.slice(-5).map(item => item.topic).filter(Boolean);
+    let topic = '';
+    let clean = '';
 
-    const { reply } = await groqChat({
-      messages: [
-        {
-          role: 'system',
-          content: 'You are the official MAKER-BOT and MAKER TECH channel writer. Every post MUST be bilingual in one message: write a complete, natural Swahili section first, then a faithful English version below it. Use clear headings “🇹🇿 KISWAHILI” and “🇬🇧 ENGLISH”. Both versions must convey the same facts and advice. Write naturally, not word-for-word. Keep the content useful, engaging and accurate. Lengo ni kutangaza FEATURES HALISI za MAKER-BOT pamoja na kutoa elimu ya teknolojia. Tumia mada za feature spotlight, matumizi ya command, mifano ya matumizi na faida kwa mtumiaji. Makundi ya features yanayoweza kutajwa ni AI assistants/chat na AI tools, media downloaders za majukwaa yanayoungwa mkono, sticker/image/video tools, group management/moderation, polls na interactive tools, developer/coding utilities, na bot menu/commands. Usidai feature au command maalum inafanya kazi ikiwa huna uhakika; usibuni command syntax, bei, link, huduma au matokeo. Eleza feature kwa ujumla pale command halisi haijathibitishwa. Kila post iwe na angle na muundo tofauti, usirudie post za nyuma. Changanya matangazo ya features na elimu fupi ya usalama/teknolojia; usiwe elimu ya jumla pekee. Usibuni breaking news, takwimu au vyanzo.'
-        },
-        {
-          role: 'user',
-          content: `Tengeneza post mpya ya WhatsApp Channel kuhusu mada hii: ${topic}.
-Lengo kuu ni kumfahamisha msomaji feature ya MAKER-BOT, inavyomsaidia na namna ya kuanza kuitumia. Weka kichwa chenye mvuto, maelezo ya feature, matumizi au mfano wa kawaida, na mwito mfupi wa kujaribu bot.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const availableTopics = topics.filter(item => !recentTopics.includes(item));
+      const topicPool = availableTopics.length ? availableTopics : topics;
+      topic = topicPool[Math.floor(Math.random() * topicPool.length)];
+
+      const { reply } = await groqChat({
+        messages: [
+          {
+            role: 'system',
+            content: 'You are the official MAKER-BOT and MAKER TECH channel writer. Every post MUST be bilingual in one message: write a complete, natural Swahili section first, then a faithful English version below it. Use clear headings “🇹🇿 KISWAHILI” and “🇬🇧 ENGLISH”. Both versions must convey the same facts and advice. Write naturally, not word-for-word. Keep the content useful, engaging and accurate. Lengo ni kutangaza FEATURES HALISI za MAKER-BOT pamoja na kutoa elimu ya teknolojia. Tumia mada za feature spotlight, matumizi ya command, mifano ya matumizi na faida kwa mtumiaji. Makundi ya features yanayoweza kutajwa ni AI assistants/chat na AI tools, media downloaders za majukwaa yanayoungwa mkono, sticker/image/video tools, group management/moderation, polls na interactive tools, developer/coding utilities, na bot menu/commands. Usidai feature au command maalum inafanya kazi ikiwa huna uhakika; usibuni command syntax, bei, link, huduma au matokeo. Eleza feature kwa ujumla pale command halisi haijathibitishwa. Kila post iwe na angle, mifano na muundo tofauti kabisa. Usirudie mada au maelezo ya post za nyuma; badili mtazamo, mfano na manufaa. Changanya matangazo ya features na elimu fupi ya usalama/teknolojia; usiwe elimu ya jumla pekee. Usibuni breaking news, takwimu au vyanzo.'
+          },
+          {
+            role: 'user',
+            content: `Tengeneza post mpya ya WhatsApp Channel kuhusu mada hii: ${topic}.
+Lengo kuu ni kumfahamisha msomaji feature ya MAKER-BOT, inavyomsaidia na namna ya kuanza kuitumia. Weka kichwa chenye mvuto, maelezo ya feature, matumizi au mfano mpya wa kawaida, na mwito mfupi wa kujaribu bot.
 Tumia jina MAKER-BOT kwa usahihi. Usibuni command syntax; unaweza kumwelekeza msomaji aandike menu au help kuona commands zinazopatikana. Usiahidi kwamba feature zote zinapatikana kwa kila mtumiaji au kwamba huduma ya nje itafanya kazi bila masharti.
-Kila baada ya post 2 au 3 za feature, unaweza kutoa post moja ya elimu ya teknolojia inayohusiana na bot.
 Jumla ya post iwe takribani maneno 120 hadi 180 kwa lugha zote mbili. Tumia emoji chache. Malizia na “🤖 MAKER-BOT | ⚡ MAKER TECH”. Hakikisha sehemu ya Kiswahili na Kiingereza zote zipo.
-Usinakili wala kufanana na post hizi zilizopita:
-${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
-        }
-      ],
-      temperature: 0.9,
-      max_tokens: 450
-    });
+Usinakili, usibadilishe maneno tu, wala usitumie tena muundo wa post hizi:
+${recent.join('\\n---\\n') || 'Hakuna post za awali zilizorekodiwa.'}`
+          }
+        ],
+        temperature: 0.95,
+        max_tokens: 500
+      });
 
-    const clean = String(reply || '').trim();
-    if (clean.length < 80) throw new Error('AI imerudisha ujumbe mfupi au batili.');
-    if (!/KISWAHILI/i.test(clean) || !/ENGLISH/i.test(clean)) throw new Error('AI post haijajumuisha sehemu zote mbili za lugha.');
+      clean = String(reply || '').trim();
+      if (clean.length < 80) throw new Error('AI imerudisha ujumbe mfupi au batili.');
+      if (!/KISWAHILI/i.test(clean) || !/ENGLISH/i.test(clean)) throw new Error('AI post haijajumuisha sehemu zote mbili za lugha.');
+      const similarity = recent.reduce((maximum, previous) =>
+        Math.max(maximum, channelPostSimilarity(clean, previous)), 0);
+      if (similarity < 0.24) break;
+      console.warn(`[CHANNEL AUTO-POST] Similar draft blocked (similarity=${similarity.toFixed(2)}); generating a fresh angle.`);
+      clean = '';
+    }
+
+    if (!clean) throw new Error('AI imerudia maudhui ya zamani mara tatu; post imezuiwa ili isirudie Channel.');
     const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
     if (state.deliveries[contentHash]) throw new Error('AI imerudisha maudhui yaliyokwisha tumwa; post imezuiwa.');
 
@@ -1403,11 +1444,12 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
       status: 'sending',
       title,
       content: clean,
+      topic,
       reservedAt: now.toISO()
     };
     const entries = Object.entries(state.deliveries).slice(-500);
     state.deliveries = Object.fromEntries(entries);
-    writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+    await writeChannelAutoPostState(state);
 
     const result = await sock.sendMessage(CHANNEL_JID, { text: message });
     state.deliveries[reservedId] = {
@@ -1418,7 +1460,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
       whatsappMessageId: result?.key?.id || null
     };
     state.lastPostedAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
-    writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, state);
+    await writeChannelAutoPostState(state);
     console.log(`[CHANNEL AUTO-POST] SUCCESS interval=${settings.intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
   } catch (error) {
     if (reservedId) {
@@ -1431,7 +1473,7 @@ ${recent.join('\n---\n') || 'Hakuna post za awali zilizorekodiwa.'}`
           failedAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
           error: String(error?.message || error).slice(0, 500)
         };
-        writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, latest);
+        await writeChannelAutoPostState(latest);
       } catch (stateError) {
         console.error('[CHANNEL AUTO-POST] State save failed:', stateError?.message || stateError);
       }
