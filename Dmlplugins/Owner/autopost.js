@@ -45,12 +45,12 @@ export default {
           return await client.sendMessage(m.chat, {
             text: [
               '╭─❏ 「 CHANNEL AUTO-POST 」',
-              '│ Hali: ' + (current.enabled ? 'IMEWASHWA ✅' : 'IMEZIMWA ⛔'),
-              '│ Muda: kila dakika ' + current.intervalMinutes,
+              '│ Status: ' + (current.enabled ? 'ENABLED ✅' : 'DISABLED ⛔'),
+              '│ Interval: every ' + current.intervalMinutes + ' minutes',
               '│',
-              '│ Kuwasha: ' + prefix + 'autopost on',
-              '│ Kuzima: ' + prefix + 'autopost off',
-              '│ Kuangalia: ' + prefix + 'autopost status',
+              '│ Enable: ' + prefix + 'autopost on',
+              '│ Disable: ' + prefix + 'autopost off',
+              '│ Check status: ' + prefix + 'autopost status',
               '╰───────────────'
             ].join('\n')
           });
@@ -61,7 +61,7 @@ export default {
           writeSettings(next);
           console.log('[CHANNEL AUTO-POST] Enabled by owner command.');
           return await client.sendMessage(m.chat, {
-            text: '✅ Channel Auto-Post IMEWASHWA. Itaendelea kutumia ratiba iliyohifadhiwa ya kila dakika ' + next.intervalMinutes + '.'
+            text: '✅ Channel Auto-Post is now ENABLED. It will use the saved schedule of every ' + next.intervalMinutes + ' minutes.'
           });
         }
 
@@ -70,7 +70,7 @@ export default {
           writeSettings(next);
           console.log('[CHANNEL AUTO-POST] Disabled by owner command.');
           return await client.sendMessage(m.chat, {
-            text: '⛔ Channel Auto-Post IMEZIMWA. Hakuna post za ratiba zitakazotumwa mpaka uiwashe tena.'
+            text: '⛔ Channel Auto-Post is now DISABLED. Scheduled posts will stop until you enable it again.'
           });
         }
 
@@ -80,7 +80,7 @@ export default {
       } catch (error) {
         console.error('[CHANNEL AUTO-POST COMMAND] Failed:', error?.stack || error);
         return await client.sendMessage(m.chat, {
-          text: '❌ Imeshindikana kubadilisha Auto-Post settings: ' + String(error?.message || error).slice(0, 250)
+          text: '❌ Could not update Auto-Post settings: ' + String(error?.message || error).slice(0, 250)
         });
       }
     });
