@@ -28,7 +28,7 @@ export default {
         const greeting = hour >= 5 && hour < 12 ? 'Good Morning' : hour >= 12 && hour < 18 ? 'Good Afternoon' : hour >= 18 && hour < 22 ? 'Good Evening' : 'Good Night';
         const time = DateTime.now().setZone('Africa/Nairobi').toLocaleString(DateTime.TIME_SIMPLE);
 
-        let menuText = `${HOSTING_URL}\n\n` +
+        let menuText =
             `╭─❏ 「 Fᴜʟʟ Mᴇɴᴜ」\n` +
             `│ ${greeting}, @${m.sender.split('@')[0].split(':')[0]}\n` +
             `│ \n` +
