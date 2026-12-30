@@ -2,6 +2,7 @@ import { botname } from '../../config/settings.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { detectHostingPlatform } from '../../lib/hostPlatform.js';
 import { getTanzaniaGreeting, getTanzaniaDateTime } from '../../lib/timeGreeting.js';
+import { getBotBrandImage } from '../../lib/botBranding.js';
 
 const getGreeting = getTanzaniaGreeting;
 
@@ -21,6 +22,7 @@ export default {
     description: 'Checks the bot response time and server status',
     run: async (context) => {
         const { client, m, toxicspeed, prefix, pict } = context;
+        const botImage = await getBotBrandImage(pict);
         const bName = botname || 'Maker Bot';
         try {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -47,10 +49,10 @@ export default {
 
             const text = `╭─❏ 「 Pɪɴɢ 」\n│ ${greeting}, ${displayName}\n│ Prefix : ${prefix || '.'}\n╰───────────────\n\n╭─❏ 「 Iɴꜰᴏ 」\n│ 𝐋𝐚𝐭𝐞𝐧𝐜𝐲 : ${responseSpeed}ms\n│ 𝐓𝐚𝐧𝐳𝐚𝐧𝐢𝐚 𝐓𝐢𝐦𝐞 : ${getTanzaniaDateTime()}\n│ 𝐔𝐩𝐭𝐢𝐦𝐞 : ${formatUptime(process.uptime())}\n│ 𝐌𝐞𝐦𝐨𝐫𝐲 : ${usedMB}/${totalMB} MB\n│ 𝐍𝐨𝐝𝐞𝐉𝐒 : ${process.version}\n│ 𝐇𝐨𝐬𝐭𝐢𝐧𝐠 : ${platform}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`;
 
-            if (pict && Buffer.isBuffer(pict) && pict.length) {
+            if (botImage && Buffer.isBuffer(botImage) && botImage.length) {
                 try {
                     await client.sendMessage(m.chat, {
-                        image: pict,
+                        image: botImage,
                         caption: text
                     });
                 } catch (imageError) {
