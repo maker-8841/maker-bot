@@ -540,14 +540,20 @@ async function getNotifyUsers() {
     return [...new Set(values.map(value => String(value).replace(/\D/g, '')).filter(value => value.length >= 7 && value.length <= 15))];
 }
 
+let notifyUsersQueue = Promise.resolve();
+
 async function addNotifyUser(num) {
     const normalized = String(num || '').replace(/\D/g, '');
     if (normalized.length < 7 || normalized.length > 15) return;
-    const current = await getNotifyUsers();
-    if (!current.includes(normalized)) {
-        current.push(normalized);
-        await updateSetting('notify_users', current);
-    }
+    const add = async () => {
+        const current = await getNotifyUsers();
+        if (!current.includes(normalized)) {
+            current.push(normalized);
+            await updateSetting('notify_users', current);
+        }
+    };
+    notifyUsersQueue = notifyUsersQueue.then(add, add);
+    return notifyUsersQueue;
 }
 
 async function addAllowedUser(num) {
