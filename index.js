@@ -1400,7 +1400,7 @@ async function publishNextGitHubMessage(sock) {
             content: `Create ONE original WhatsApp Channel post in ${languageName} only.
 Topic: ${topic}.
 Make this a standalone post written originally in the selected language, not a translation of another post. Alternate the channel language by post: this post must be ${languageName}; the next successful post will use the other language.
-For a quiz, write a fresh question with four answer choices (A-D) and ask readers to reply with their choice. Do not reveal the answer in the same post. For a MAKER-BOT tutorial, explain only verified commands named in the topic; do not invent syntax or features. Use a clear headline, practical value, a few emojis, and a natural call to action.
+For a quiz, write a fresh question with four answer choices (A-D) and ask readers to reply with their choice. Do not reveal the answer in the same post. Every post MUST be a quiz: write one fresh, clear question with four answer choices (A-D), then invite readers to reply with their choice. Do not reveal the correct answer in the same post. Use a clear headline, practical value, a few emojis, and a natural call to action.
 Target 90-150 words. Do not copy or closely imitate previous posts:
 ${recent.join('\n---\n') || 'No previous posts recorded.'}`
           }
