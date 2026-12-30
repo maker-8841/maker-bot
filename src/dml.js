@@ -844,8 +844,12 @@ if (xvideoReplyHandled) return;
             return;
         }
 
-        if (cmd && !itsMe && !isDev && !Owner) {
+        // Separate bot-owner authority from sudo authority. PRIVATE is owner-only;
+        // SUDO permits only the bot owner and explicitly approved sudo users.
+        const isBotOwner = !!(itsMe || isDev || isEnvOwner || _fromMe);
+        if (cmd && !isBotOwner) {
             if (mode === 'private') return;
+            if (mode === 'sudo' && !isSudo) return;
             if (mode === 'group' && !m.isGroup) return;
             if (mode === 'inbox' && m.isGroup) return;
         }
