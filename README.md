@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="maker-bot-readme.jpg" width="100%" alt="MAKER-BOT banner">
+<img src="public/maker-bot-logo.svg" width="420" alt="MAKER-BOT logo">
 
 # MAKER-BOT
 
