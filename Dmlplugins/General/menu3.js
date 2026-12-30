@@ -1,4 +1,5 @@
 import { getCommandCategories } from '../../lib/menuCommands.js';
+import { getTanzaniaGreeting } from '../../lib/timeGreeting.js';
 
 const activeMenus = new Map();
 
@@ -39,8 +40,7 @@ export default {
 
         const { categories, total } = await getCommandCategories();
 
-        const hour = new Date().getHours();
-        const greeting = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 17 ? 'Good afternoon' : hour >= 17 && hour < 21 ? 'Good evening' : 'Good night';
+        const greeting = getTanzaniaGreeting();
 
         const menuText =
             `╭─❏ 「 Mᴇɴᴜ」\n` +

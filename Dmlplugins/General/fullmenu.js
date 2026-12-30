@@ -1,8 +1,8 @@
-import { DateTime } from 'luxon';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 import { getSettings } from '../../lib/fastSettings.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { ButtonV2 } from '@whiskeysockets/baileys';
+import { getTanzaniaGreeting, getTanzaniaTime } from '../../lib/timeGreeting.js';
 
 export default {
   name: 'fullmenu',
@@ -39,17 +39,8 @@ export default {
       { name: 'Dev', display: 'DEVMENU', emoji: '🧑‍💻' }
     ];
 
-    const getGreeting = () => {
-      const currentHour = DateTime.now().setZone('Africa/Nairobi').hour;
-      if (currentHour >= 5 && currentHour < 12) return 'Good Morning';
-      if (currentHour >= 12 && currentHour < 18) return 'Good Afternoon';
-      if (currentHour >= 18 && currentHour < 22) return 'Good Evening';
-      return 'Good Night';
-    };
-
-    const getCurrentTimeInNairobi = () => {
-      return DateTime.now().setZone('Africa/Nairobi').toLocaleString(DateTime.TIME_SIMPLE);
-    };
+    const getGreeting = getTanzaniaGreeting;
+    const getCurrentTimeInNairobi = getTanzaniaTime;
 
     const toFancyFont = (text, isUpperCase = false) => {
       const fonts = {
@@ -64,7 +55,7 @@ export default {
         .join('');
     };
 
-    let menuText = `╭─❏ 「 Fᴜʟʟ Mᴇɴᴜ」\n│ Greetings, @${m.sender.split('@')[0].split(':')[0]}\n│ \n│ Bot: ${botname}\n│ Total Commands: ${totalCommands}\n│ Time: ${getCurrentTimeInNairobi()}\n│ Prefix: ${effectivePrefix || 'None'}\n│ Mode: ${mode}\n│ Library: Baileys\n╰───────────────\n\n`;
+    let menuText = `╭─❏ 「 Fᴜʟʟ Mᴇɴᴜ」\n│ ${getGreeting()}, @${m.sender.split('@')[0].split(':')[0]}\n│ \n│ Bot: ${botname}\n│ Total Commands: ${totalCommands}\n│ Time: ${getCurrentTimeInNairobi()}\n│ Prefix: ${effectivePrefix || 'None'}\n│ Mode: ${mode}\n│ Library: Baileys\n╰───────────────\n\n`;
 
     const registered = await getCommandCategories();
     const registeredByCategory = new Map((registered.categories || []).map(item => [item.name, item.commands || []]));

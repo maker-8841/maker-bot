@@ -1,7 +1,7 @@
 import { prepareWAMessageMedia } from '@whiskeysockets/baileys';
 import sharp from 'sharp';
-import { DateTime } from 'luxon';
 import { getCommandCategories } from '../../lib/menuCommands.js';
+import { getTanzaniaGreeting, getTanzaniaTime } from '../../lib/timeGreeting.js';
 
 const toFancyFont = (text) => {
     const fonts = {
@@ -24,9 +24,8 @@ export default {
 
         const { categories, total } = await getCommandCategories();
 
-        const hour = DateTime.now().setZone('Africa/Nairobi').hour;
-        const greeting = hour >= 5 && hour < 12 ? 'Good Morning' : hour >= 12 && hour < 18 ? 'Good Afternoon' : hour >= 18 && hour < 22 ? 'Good Evening' : 'Good Night';
-        const time = DateTime.now().setZone('Africa/Nairobi').toLocaleString(DateTime.TIME_SIMPLE);
+        const greeting = getTanzaniaGreeting();
+        const time = getTanzaniaTime();
 
         let menuText =
             `╭─❏ 「 Fᴜʟʟ Mᴇɴᴜ」\n` +

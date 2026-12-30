@@ -5,6 +5,7 @@ import { addSudoUser, getSudoUsers } from '../database/config.js';
 import { getCachedSettings } from '../lib/settingsCache.js';
 import { totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
+import { getTanzaniaGreeting, getTanzaniaTime } from '../lib/timeGreeting.js';
 
 const botName = process.env.BOTNAME || 'MAKER-BOT';
 
@@ -12,20 +13,11 @@ let hasSentStartMessage = false;
 let startMessagePromise = null;
 
 function getGreeting() {
-    const hour = DateTime.now().setZone('Africa/Dar_es_Salaam').hour;
-
-    if (hour >= 5 && hour < 12) return 'Good morning!';
-    if (hour >= 12 && hour < 16) return 'Good afternoon!';
-    if (hour >= 16 && hour < 19) return 'Good evening!';
-    if (hour >= 19 && hour < 23) return 'Good night!';
-
-    return 'Hello!';
+    return getTanzaniaGreeting() + '!';
 }
 
 function getCurrentTime() {
-    return DateTime.now()
-        .setZone('Africa/Dar_es_Salaam')
-        .toLocaleString(DateTime.TIME_SIMPLE);
+    return getTanzaniaTime();
 }
 
 function getBotJid(socket) {
