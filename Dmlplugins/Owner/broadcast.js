@@ -11,15 +11,15 @@ export default async (context) => {
         try {
             if (!text || !text.trim()) {
                 return await client.sendMessage(m.chat, {
-                    text: command === 'notifyall'
-                      ? 'Tumia: .notifyall ujumbe wako'
+                    text: ['notify', 'notifyall'].includes(String(command || '').toLowerCase())
+                      ? 'Tumia: .notify ujumbe wako'
                       : 'Please enter a broadcast message.'
                 });
             }
 
-            // Keep the existing .notifyall alias, but deliver privately to active MAKER-BOT users.
+            // .notify and the legacy .notifyall alias deliver privately to active MAKER-BOT users.
             // The regular .broadcast/.bc/.announce behavior remains group-only.
-            if (String(command || '').toLowerCase() === 'notifyall') {
+            if (['notify', 'notifyall'].includes(String(command || '').toLowerCase())) {
                 const users = await getNotifyUsers();
                 const botNumber = String(client?.user?.id || '').split('@')[0].split(':')[0].replace(/\D/g, '');
                 const recipients = [...new Set(users)].filter(number =>
