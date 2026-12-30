@@ -1,14 +1,9 @@
 import { botname } from '../../config/settings.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { detectHostingPlatform } from '../../lib/hostPlatform.js';
+import { getTanzaniaGreeting } from '../../lib/timeGreeting.js';
 
-const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour >= 1 && hour < 12) return 'Good morning';
-    if (hour >= 12 && hour < 16) return 'Good afternoon';
-    if (hour >= 16 && hour < 19) return 'Good evening';
-    if (hour >= 19 && hour < 23) return 'Good night';
-};
+const getGreeting = getTanzaniaGreeting;
 
 const getPlatform = () => {
     const plat = process.platform;
