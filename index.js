@@ -1236,7 +1236,7 @@ const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check saved interval setting
 const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json'); // Separate from WhatsApp credentials.
 const CHANNEL_AUTO_POST_SETTINGS_FILE = path.join(__dirname, 'channel-auto-post-settings.json');
 const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 20, developmentIntervalMinutes: 120 };
-const CHANNEL_AUTO_POST_SCHEDULE_VERSION = '2026-12-31-newyear-cadence-v1';
+const CHANNEL_AUTO_POST_SCHEDULE_VERSION = '2026-12-31-newyear-cadence-v2';
 const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
 let channelAutoPostTimer = null;
 let channelAutoPostInFlight = false;
@@ -1353,9 +1353,13 @@ async function publishNextGitHubMessage(sock) {
     await writeChannelAutoPostState(state);
     console.log('[CHANNEL AUTO-POST] New schedule activated; sending the first post immediately.');
   }
-  const lastAttempt = Date.parse(state.lastAttemptAt || state.lastPostedAt || '');
-  if (!Number.isFinite(lastAttempt) || now.toMillis() - lastAttempt < intervalMinutes * 60 * 1000) return;
   const today = now.toISODate();
+  // Midnight New Year greeting is a one-time priority post at 00:00 Tanzania time.
+  const midnightGreetingDue = today === '2027-01-01' && now.hour === 0 &&
+    !state.newYearMidnightPostedAt;
+  const lastAttempt = Date.parse(state.lastAttemptAt || state.lastPostedAt || '');
+  if (!midnightGreetingDue &&
+      (!Number.isFinite(lastAttempt) || now.toMillis() - lastAttempt < intervalMinutes * 60 * 1000)) return;
 
   // Reserve the interval before calling AI so provider errors cannot trigger a request every minute.
   state.lastAttemptAt = now.toISO();
@@ -1364,6 +1368,63 @@ async function publishNextGitHubMessage(sock) {
   let reservedId = null;
 
   try {
+    // New Year's campaign uses concise text announcements (not quiz polls).
+    // Keep alternating English and Kiswahili, and preserve the normal quiz
+    // auto-post flow after the campaign window.
+    const newYearCampaign = today === '2026-12-31' || midnightGreetingDue;
+    if (newYearCampaign) {
+      const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
+      const isMidnightGreeting = midnightGreetingDue;
+      const { reply } = await groqChat({
+        messages: [
+          {
+            role: 'system',
+            content: language === 'sw'
+              ? 'Andika tangazo moja zuri, la kuvutia na la heshima kwa WhatsApp Channel ya MAKER-BOT kwa Kiswahili sanifu na cha kawaida. Usitumie Kiingereza. Usiweke madai yasiyothibitishwa, bei, au ahadi. Rudisha maandishi ya tangazo pekee, bila maelezo ya ziada.'
+              : 'Write one polished, engaging and warm WhatsApp Channel announcement for MAKER-BOT in natural English only. Do not use Swahili. Do not make unverified claims, prices or promises. Return only the announcement text, no explanation.'
+          },
+          {
+            role: 'user',
+            content: isMidnightGreeting
+              ? (language === 'sw'
+                  ? 'Andika salamu maalum ya kuukaribisha mwaka mpya 2027 saa sita usiku. Watakie wafuasi na familia zao heri ya mwaka mpya, afya, amani, mafanikio na shukrani kwa kuunga mkono MAKER-BOT. Uwe ujumbe wa sherehe wenye mvuto, lakini usiwe mrefu sana.'
+                  : 'Write a special midnight welcome message for the arrival of 2027. Wish followers and their families a happy New Year, health, peace, success, and thank them for supporting MAKER-BOT. Make it celebratory and memorable, but not too long.')
+              : (language === 'sw'
+                  ? 'Andika ujumbe wa maandalizi ya kuukaribisha mwaka mpya 2027. Watie moyo wafuasi kushukuru kwa mwaka unaoisha, kuweka malengo mapya na kuendelea kufuatilia MAKER-BOT. Uwe tofauti na salamu za kawaida za mwaka mpya.'
+                  : 'Write a New Year 2027 preparation announcement. Encourage followers to reflect on the year ending, set fresh goals and keep following MAKER-BOT. Make it distinct from a generic New Year greeting.')
+          }
+        ],
+        temperature: 0.85,
+        max_tokens: 220
+      });
+      const content = String(reply || '').trim();
+      if (!content || content.length > 1800) throw new Error('AI returned an empty or oversized New Year announcement.');
+      const contentHash = crypto.createHash('sha256').update(content.toLowerCase().replace(/\\s+/g, ' ')).digest('hex');
+      if (state.deliveries[contentHash]) throw new Error('Duplicate New Year announcement blocked.');
+      const title = isMidnightGreeting ? 'MAKER-BOT | HAPPY NEW YEAR 2027' : 'MAKER-BOT | NEW YEAR COUNTDOWN';
+      reservedId = contentHash;
+      state.deliveries[reservedId] = {
+        status: 'sending', title, content, topic: isMidnightGreeting ? 'New Year 2027 midnight greeting' : 'New Year preparation',
+        language, reservedAt: now.toISO()
+      };
+      await writeChannelAutoPostState(state);
+      const result = await sock.sendMessage(CHANNEL_JID, { text: content });
+      const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
+      state.deliveries[reservedId] = {
+        status: 'sent', title, content, topic: isMidnightGreeting ? 'New Year 2027 midnight greeting' : 'New Year preparation',
+        language, sentAt, whatsappMessageId: result?.key?.id || null
+      };
+      state.lastPostedAt = sentAt;
+      state.lastSuccessfulLanguage = language;
+      state.nextLanguage = language === 'sw' ? 'en' : 'sw';
+      if (isMidnightGreeting) state.newYearMidnightPostedAt = sentAt;
+      state.lastError = null;
+      state.lastFailureAt = null;
+      await writeChannelAutoPostState(state);
+      console.log(`[CHANNEL AUTO-POST] NEW YEAR TEXT SUCCESS language=${language} midnight=${isMidnightGreeting} jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+      return;
+    }
+
     const botTrainingTopics = [
       'Beginner step-by-step lessons for using MAKER-BOT commands',
       'How to use MAKER-BOT private chat commands correctly',
