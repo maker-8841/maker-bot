@@ -1381,7 +1381,7 @@ async function publishNextGitHubMessage(sock) {
       .filter(Boolean);
     const recentTopics = previousDeliveries.slice(-8).map(item => item.topic).filter(Boolean);
     const lastDevelopmentAt = Date.parse(state.lastDevelopmentAt || '');
-    const developmentDue = !Number.isFinite(lastDevelopmentAt) ||
+    const developmentDue = Number.isFinite(lastDevelopmentAt) &&
       now.toMillis() - lastDevelopmentAt >= settings.developmentIntervalMinutes * 60 * 1000;
     const selectedTopicPool = developmentDue ? developmentTopics : botTrainingTopics;
     const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
@@ -1461,7 +1461,6 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
     // Persist the reservation and date before sending: never risk duplicate delivery on restart.
     state.lastPostedDate = today;
     state.lastAttemptAt = now.toISO();
-    if (developmentDue) state.lastDevelopmentAt = now.toISO();
     state.deliveries[reservedId] = {
       status: 'sending',
       title,
@@ -1485,6 +1484,7 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
       whatsappMessageId: result?.key?.id || null
     };
     state.lastPostedAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
+    if (developmentDue || !Number.isFinite(lastDevelopmentAt)) state.lastDevelopmentAt = state.lastPostedAt;
     state.lastSuccessfulLanguage = language;
     state.nextLanguage = language === 'sw' ? 'en' : 'sw';
     state.lastError = null;
