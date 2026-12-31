@@ -79,23 +79,32 @@ export default {
                     if (current === input) {
                         await client.sendMessage(m.chat, {
                             text: fmt('BOT MODE', [
-                                `${MODES[input].emoji} Already in ${MODES[input].label} mode.`,
-                                `Nothing changed. Still the same.`,
-                                `Pick a different one if you actually want to do something.`
+                                `✅ Mode is already active: ${MODES[input].emoji} ${MODES[input].label}`,
+                                `No change was needed. Current mode is saved.`,
+                                MODES[input].desc
                             ])
                         });
-                        return sendModeButtons(current);
+                        await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+                        return;
                     }
+
                     await updateSetting('mode', input);
+                    const savedSettings = await getSettings();
+                    const savedMode = String(savedSettings?.mode || '').toLowerCase();
+                    if (savedMode !== input) {
+                        throw new Error(`Mode save verification failed (expected ${input}, got ${savedMode || 'empty'})`);
+                    }
+
                     await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                     await client.sendMessage(m.chat, {
-                        text: fmt('BOT MODE', [
-                            `Switched to ${MODES[input].emoji} ${MODES[input].label}`,
-                            ``,
-                            CRANKY[input]
+                        text: fmt('MODE UPDATED SUCCESSFULLY', [
+                            `✅ New mode: ${MODES[input].emoji} *${MODES[input].label}*`,
+                            `💾 Status: Saved successfully`,
+                            MODES[input].desc,
+                            `To change it again, use: *${prefix}mode public/private/sudo/group/inbox*`
                         ])
                     });
-                    return sendModeButtons(input);
+                    return;
                 }
 
                 const modeInfo = MODES[current] || MODES.public;
