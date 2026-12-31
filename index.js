@@ -1873,12 +1873,20 @@ app.get("/health", async (req, res) => {
   const activeClient = global._dmlCurrentClient;
   const whatsappConnected = Boolean(activeClient?.user?.id && activeClient?.ws && (activeClient.ws.isOpen === true || activeClient.ws.readyState === 1));
   const failedPlugins = Array.isArray(pluginLoadReport?.failed) ? pluginLoadReport.failed.length : 0;
+  const savedSettings = await getSettings();
+  const channelAutoPostState = savedSettings?.channel_auto_post_state || {};
+  const channelAutoPostSettings = readChannelAutoPostSettings();
   res.json({
     status: whatsappConnected && failedPlugins === 0 ? "ok" : "degraded",
     service: "MAKER-BOT",
     uptimeSeconds: Math.floor(process.uptime()),
     node: process.version,
     whatsappConnected,
+    channelAutoPostEnabled: channelAutoPostSettings.enabled,
+    channelAutoPostSchedulerRunning: Boolean(channelAutoPostTimer),
+    channelLastPostedAt: channelAutoPostState.lastPostedAt || null,
+    channelLastAttemptAt: channelAutoPostState.lastAttemptAt || null,
+    channelAutoPostHasRecentError: Boolean(channelAutoPostState.lastError),
     commandsLoaded: totalCommands,
     pluginsDiscovered: pluginLoadReport?.discovered || 0,
     pluginsLoaded: pluginLoadReport?.loaded || 0,
