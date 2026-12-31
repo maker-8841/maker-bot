@@ -860,16 +860,10 @@ if (xvideoReplyHandled) return;
             if (activeMode === 'sudo' && !isSudo) return;
             if (activeMode === 'group' && !m.isGroup) return;
             if (activeMode === 'inbox' && m.isGroup) return;
-        }             if (client._stealthOn && !(content && content.delete)) {
-                    return { key: { remoteJid: jid, fromMe: true, id: 'STEALTH' }, message: content };
-                }
-                return _realSend(jid, content, options);
-                                return _realRelay(jid, message, options);
-            };
         }
-        client._stealthOn = isStealthOn;
-        if (isStealthOn) {
-            if (commandName === 'stealth' && cmd) {
+
+        // Run the stealth command through its dedicated temporary send wrapper.
+        if (commandName === 'stealth' && cmd) {
                 const stCtx = {
                     client, m, args, text, Owner, chatUpdate, store, isBotAdmin, isAdmin, IsGroup: m.isGroup,
                     participants: m.metadata?.participants || [], pushname, body, budy, totalCommands, mime, qmsg,
@@ -900,7 +894,6 @@ if (xvideoReplyHandled) return;
                     client.sendMessage = _origSendSt;
                 }
                 return;
-            }
         }
 
         const _rT = new Set(['w', 'wow', 'xd', 'p', 'uhm']);
