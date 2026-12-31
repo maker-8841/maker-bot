@@ -1375,7 +1375,9 @@ async function publishNextGitHubMessage(sock) {
     if (newYearCampaign) {
       const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
       const isMidnightGreeting = midnightGreetingDue;
-      const { reply } = await groqChat({
+      let reply = '';
+      try {
+        const generated = await groqChat({
         messages: [
           {
             role: 'system',
@@ -1396,8 +1398,16 @@ async function publishNextGitHubMessage(sock) {
         ],
         temperature: 0.85,
         max_tokens: 220
-      });
-      const content = String(reply || '').trim();
+        });
+        reply = generated?.reply || '';
+      } catch (generationError) {
+        if (!isMidnightGreeting) throw generationError;
+        console.error('[CHANNEL AUTO-POST] Midnight AI generation failed; using verified fallback greeting:', generationError?.message || generationError);
+      }
+      const midnightFallback = language === 'sw'
+        ? '🎉 HERI YA MWAKA MPYA 2027! 🎉\n\nTunawatakia wewe, familia yako na wote mnaotufuatilia mwaka mpya wenye afya njema, amani, furaha na mafanikio tele. Asanteni kwa kuwa sehemu ya safari ya MAKER-BOT na kwa kuendelea kutuunga mkono. Tuukaribishe mwaka 2027 kwa matumaini mapya na malengo makubwa! ❤️'
+        : '🎉 HAPPY NEW YEAR 2027! 🎉\n\nWishing you, your family and everyone following us a year filled with good health, peace, happiness and success. Thank you for being part of the MAKER-BOT journey and for your continued support. Here is to fresh hope, new goals and brighter opportunities in 2027! ❤️';
+      const content = String(reply || (isMidnightGreeting ? midnightFallback : '')).trim();
       if (!content || content.length > 1800) throw new Error('AI returned an empty or oversized New Year announcement.');
       const contentHash = crypto.createHash('sha256').update(content.toLowerCase().replace(/\\s+/g, ' ')).digest('hex');
       if (state.deliveries[contentHash]) throw new Error('Duplicate New Year announcement blocked.');
