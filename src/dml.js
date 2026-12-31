@@ -850,20 +850,17 @@ if (xvideoReplyHandled) return;
 
         // Separate bot-owner authority from sudo authority. PRIVATE is owner-only;
         // SUDO permits only the bot owner and explicitly approved sudo users.
+        // Normalize saved mode values so older/capitalized settings cannot bypass the gate.
+        const activeMode = String(mode || 'public').trim().toLowerCase();
         const isBotOwner = !!(itsMe || isDev || isEnvOwner || _fromMe);
-        if (cmd && !isBotOwner) {
-            if (mode === 'private') return;
-            if (mode === 'sudo' && !isSudo) return;
-            if (mode === 'group' && !m.isGroup) return;
-            if (mode === 'inbox' && m.isGroup) return;
-        }
-
-        const isStealthOn = stealth === 'true' || stealth === true;
-        if (!client._stealthGate) {
-            client._stealthGate = true;
-            const _realSend = client.sendMessage.bind(client);
-            client.sendMessage = async function (jid, content, options) {
-                if (client._stealthOn && !(content && content.delete)) {
+        // Apply access control to every prefixed command, even if its plugin is missing
+        // or failed to load. Otherwise an unknown command can bypass PRIVATE mode.
+        if (commandName && !isBotOwner) {
+            if (activeMode === 'private') return;
+            if (activeMode === 'sudo' && !isSudo) return;
+            if (activeMode === 'group' && !m.isGroup) return;
+            if (activeMode === 'inbox' && m.isGroup) return;
+        }             if (client._stealthOn && !(content && content.delete)) {
                     return { key: { remoteJid: jid, fromMe: true, id: 'STEALTH' }, message: content };
                 }
                 return _realSend(jid, content, options);
