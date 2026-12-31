@@ -1325,6 +1325,13 @@ function saveGitHubDelivery(delivery, status) {
   writeJsonFileAtomically(GITHUB_DELIVERIES_FILE, githubDeliveryState);
 }
 
+function isChannelSocketReady(sock) {
+  return Boolean(sock?.user?.id && (
+    sock?.ws?.isOpen === true ||
+    sock?.ws?.readyState === 1
+  ));
+}
+
 function stopChannelAutoPoster() {
   if (channelAutoPostTimer) {
     clearInterval(channelAutoPostTimer);
@@ -1335,7 +1342,7 @@ function stopChannelAutoPoster() {
 
 async function publishNextGitHubMessage(sock) {
   if (channelAutoPostInFlight) return;
-  if (!sock?.ws?.isOpen || !sock?.user?.id) return;
+  if (!isChannelSocketReady(sock)) return;
   const settings = readChannelAutoPostSettings();
   if (!settings.enabled) return;
 
@@ -1627,7 +1634,7 @@ function writeChannelAutoPostSettings(value = {}) {
 
 function startChannelAutoPoster(sock) {
   stopChannelAutoPoster();
-  if (!sock?.ws?.isOpen || !sock?.user?.id) {
+  if (!isChannelSocketReady(sock)) {
     console.warn('[CHANNEL AUTO-POST] Haijaanza: WhatsApp connection haipo.');
     return;
   }
@@ -1719,7 +1726,7 @@ app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async
   }
 
   const sock = currentSock;
-  if (!sock?.ws?.isOpen || !sock?.user?.id) {
+  if (!isChannelSocketReady(sock)) {
     return res.status(503).json({
       success: false,
       status: 'failed',
@@ -1788,7 +1795,7 @@ app.post('/github-webhook', express.raw({ type: 'application/json' }), async (re
     ]))].slice(0, 10);
     const post = `🚀 *MAKER BOT — UPDATE MPYA!*\n\nMaboresho mapya yamewekwa kwenye MAKER BOT:\n\n${details.join('\n')}\n\n${changedFiles.length ? '📂 Mafaili: \n' + changedFiles.join(', ') : ''}\n\n🤖 Endelea kutumia MAKER BOT.\n— MAKER-TECH`;
     const sock = currentSock;
-    if (!sock?.ws?.isOpen || !sock?.user?.id) return res.status(503).send('WhatsApp bot haijaunganishwa. GitHub itahitaji kutuma webhook tena.');
+    if (!isChannelSocketReady(sock)) return res.status(503).send('WhatsApp bot haijaunganishwa. GitHub itahitaji kutuma webhook tena.');
 
     processingGitHubDeliveries.add(delivery);
     try {
@@ -1811,7 +1818,7 @@ app.post('/github-webhook', express.raw({ type: 'application/json' }), async (re
 });
 
 app.get('/api/channel-draft', requireChannelPanel, (req, res) => {
-  res.json({ draft: pendingChannelDraft, connected: !!(currentSock?.ws?.isOpen && currentSock?.user?.id) });
+  res.json({ draft: pendingChannelDraft, connected: isChannelSocketReady(currentSock) });
 });
 app.post('/api/channel-draft', express.json({ limit: '100kb' }), requireChannelPanel, (req, res) => {
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
@@ -1825,7 +1832,7 @@ app.post('/api/channel-send', express.json({ limit: '100kb' }), requireChannelPa
     const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
     if (!text) return res.status(400).json({ error: 'Hakuna ujumbe wa kutuma.' });
     const sock = currentSock;
-    if (!sock?.ws?.isOpen || !sock?.user?.id) return res.status(503).json({ error: 'Bot haijaunganishwa WhatsApp kwa sasa.' });
+    if (!isChannelSocketReady(sock)) return res.status(503).json({ error: 'Bot haijaunganishwa WhatsApp kwa sasa.' });
     await sock.sendMessage(CHANNEL_JID, { text });
     pendingChannelDraft = { text: '', source: 'Sent', createdAt: new Date().toISOString(), deliveryId: null };
     console.log('✅ [CHANNEL EDITOR] Ujumbe umetumwa kwenye WhatsApp Channel kwa idhini ya admin.');
