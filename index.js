@@ -1235,7 +1235,7 @@ const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || '';
 const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check saved interval settings once per minute.
 const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json'); // Separate from WhatsApp credentials.
 const CHANNEL_AUTO_POST_SETTINGS_FILE = path.join(__dirname, 'channel-auto-post-settings.json');
-const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 240 };
+const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 20, developmentIntervalMinutes: 120 };
 const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
 let channelAutoPostTimer = null;
 let channelAutoPostInFlight = false;
@@ -1358,17 +1358,20 @@ async function publishNextGitHubMessage(sock) {
   let reservedId = null;
 
   try {
-    const topics = [
-      'WhatsApp account security and scam awareness',
-      'Internet safety, privacy, and phishing prevention',
-      'Smartphone knowledge and useful digital habits',
-      'Technology basics and online safety',
-      'MAKER-BOT commands and WhatsApp features',
-      'Safe WhatsApp group and Channel administration',
-      'Passwords, two-step verification, and account protection',
-      'Websites, links, and identifying trustworthy services',
-      'AI tools and responsible technology use',
-      'Everyday digital skills and practical tech knowledge'
+    const botTrainingTopics = [
+      'Beginner step-by-step lessons for using MAKER-BOT commands',
+      'How to use MAKER-BOT private chat commands correctly',
+      'How to use MAKER-BOT group tools and group information commands',
+      'How to use MAKER-BOT owner, sudo, public and private command modes',
+      'How to use MAKER-BOT WhatsApp Channel features and polls',
+      'How to troubleshoot common MAKER-BOT command problems',
+      'How to use MAKER-BOT help, menu, ping, jid and groupinfo commands'
+    ];
+    const developmentTopics = [
+      'Software development, coding concepts and programming best practices',
+      'Web development, APIs, databases and secure application design',
+      'Bot development, automation architecture and responsible AI tools',
+      'Cloud hosting, deployment, GitHub workflows and debugging'
     ];
     const previousDeliveries = Object.values(state.deliveries)
       .filter(item => item && ['sent', 'sending', 'unknown'].includes(item.status))
@@ -1377,6 +1380,10 @@ async function publishNextGitHubMessage(sock) {
       .map(item => String(item.content || '').slice(0, 900))
       .filter(Boolean);
     const recentTopics = previousDeliveries.slice(-8).map(item => item.topic).filter(Boolean);
+    const lastDevelopmentAt = Date.parse(state.lastDevelopmentAt || '');
+    const developmentDue = !Number.isFinite(lastDevelopmentAt) ||
+      now.toMillis() - lastDevelopmentAt >= settings.developmentIntervalMinutes * 60 * 1000;
+    const selectedTopicPool = developmentDue ? developmentTopics : botTrainingTopics;
     const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
     const languageName = language === 'sw' ? 'Kiswahili' : 'English';
     let topic = '';
@@ -1385,8 +1392,8 @@ async function publishNextGitHubMessage(sock) {
     let pollCorrectAnswer = '';
 
     for (let attempt = 0; attempt < 3; attempt++) {
-      const availableTopics = topics.filter(item => !recentTopics.includes(item));
-      const topicPool = availableTopics.length ? availableTopics : topics;
+      const availableTopics = selectedTopicPool.filter(item => !recentTopics.includes(item));
+      const topicPool = availableTopics.length ? availableTopics : selectedTopicPool;
       topic = topicPool[Math.floor(Math.random() * topicPool.length)];
 
       const { reply } = await groqChat({
@@ -1454,6 +1461,7 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
     // Persist the reservation and date before sending: never risk duplicate delivery on restart.
     state.lastPostedDate = today;
     state.lastAttemptAt = now.toISO();
+    if (developmentDue) state.lastDevelopmentAt = now.toISO();
     state.deliveries[reservedId] = {
       status: 'sending',
       title,
@@ -1514,20 +1522,28 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
 function readChannelAutoPostSettings() {
   const saved = readJsonFile(CHANNEL_AUTO_POST_SETTINGS_FILE, {});
   const intervalMinutes = Number(saved.intervalMinutes);
+  const developmentIntervalMinutes = Number(saved.developmentIntervalMinutes);
   return {
     enabled: saved.enabled === undefined ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.enabled : saved.enabled === true,
-    intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 15 && intervalMinutes <= 10080
+    intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 20 && intervalMinutes <= 10080
       ? intervalMinutes
-      : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes
+      : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes,
+    developmentIntervalMinutes: Number.isInteger(developmentIntervalMinutes) && developmentIntervalMinutes >= 60 && developmentIntervalMinutes <= 10080
+      ? developmentIntervalMinutes
+      : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.developmentIntervalMinutes
   };
 }
 
 function writeChannelAutoPostSettings(value = {}) {
   const intervalMinutes = Number(value.intervalMinutes);
-  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 15 || intervalMinutes > 10080) {
-    throw new Error('Muda lazima uwe kati ya dakika 15 na siku 7.');
+  const developmentIntervalMinutes = Number(value.developmentIntervalMinutes ?? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.developmentIntervalMinutes);
+  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 20 || intervalMinutes > 10080) {
+    throw new Error('Muda wa post za kawaida lazima uwe kati ya dakika 20 na siku 7.');
   }
-  const settings = { enabled: value.enabled === true, intervalMinutes };
+  if (!Number.isInteger(developmentIntervalMinutes) || developmentIntervalMinutes < 60 || developmentIntervalMinutes > 10080) {
+    throw new Error('Muda wa mada za development lazima uwe kati ya dakika 60 na siku 7.');
+  }
+  const settings = { enabled: value.enabled === true, intervalMinutes, developmentIntervalMinutes };
   writeJsonFileAtomically(CHANNEL_AUTO_POST_SETTINGS_FILE, settings);
   return settings;
 }
