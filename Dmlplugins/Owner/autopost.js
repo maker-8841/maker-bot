@@ -5,7 +5,8 @@ import { getSettings } from '../../database/config.js';
 
 // Keep this file path identical to index.js CHANNEL_AUTO_POST_SETTINGS_FILE.
 const SETTINGS_FILE = path.join(process.cwd(), 'channel-auto-post-settings.json');
-const DEFAULT_INTERVAL_MINUTES = 240;
+const DEFAULT_INTERVAL_MINUTES = 20;
+const DEFAULT_DEVELOPMENT_INTERVAL_MINUTES = 120;
 
 function readSettings() {
   try {
@@ -13,15 +14,18 @@ function readSettings() {
     const interval = Number(saved?.intervalMinutes);
     return {
       enabled: saved?.enabled === undefined ? true : saved.enabled === true,
-      intervalMinutes: Number.isInteger(interval) && interval >= 15 && interval <= 10080
+      intervalMinutes: Number.isInteger(interval) && interval >= 20 && interval <= 10080
         ? interval
-        : DEFAULT_INTERVAL_MINUTES
+        : DEFAULT_INTERVAL_MINUTES,
+      developmentIntervalMinutes: Number.isInteger(Number(saved?.developmentIntervalMinutes)) && Number(saved.developmentIntervalMinutes) >= 60 && Number(saved.developmentIntervalMinutes) <= 10080
+        ? Number(saved.developmentIntervalMinutes)
+        : DEFAULT_DEVELOPMENT_INTERVAL_MINUTES
     };
   } catch (error) {
     if (error?.code !== 'ENOENT') {
       console.error('[CHANNEL AUTO-POST COMMAND] Settings read failed:', error?.message || error);
     }
-    return { enabled: true, intervalMinutes: DEFAULT_INTERVAL_MINUTES };
+    return { enabled: true, intervalMinutes: DEFAULT_INTERVAL_MINUTES, developmentIntervalMinutes: DEFAULT_DEVELOPMENT_INTERVAL_MINUTES };
   }
 }
 
@@ -52,7 +56,8 @@ export default {
             text: [
               '╭─❏ 「 CHANNEL AUTO-POST 」',
               '│ Status: ' + (current.enabled ? 'ENABLED ✅' : 'DISABLED ⛔'),
-              '│ Interval: every ' + current.intervalMinutes + ' minutes',
+              '│ Bot training quiz: every ' + current.intervalMinutes + ' minutes',
+              '│ Development topics: every ' + current.developmentIntervalMinutes + ' minutes',
               '│ Next language: ' + (state.nextLanguage === 'sw' ? 'Kiswahili' : 'English'),
               '│ Last attempt: ' + (state.lastAttemptAt || 'No attempt recorded'),
               '│ Last successful post: ' + (state.lastPostedAt || 'No successful post recorded'),
@@ -74,6 +79,28 @@ export default {
           return await client.sendMessage(m.chat, {
             text: '✅ Channel Auto-Post is now ENABLED. It will use the saved schedule of every ' + next.intervalMinutes + ' minutes.'
           });
+        }
+
+        const intervalMatch = action.match(/^(?:interval|muda|time)\\s+(\\d+)$/);
+        if (intervalMatch) {
+          const minutes = Number(intervalMatch[1]);
+          if (!Number.isInteger(minutes) || minutes < 20 || minutes > 10080) {
+            return await client.sendMessage(m.chat, { text: 'Tumia dakika 20 hadi 10080. Mfano: ' + prefix + 'autopost interval 40' });
+          }
+          const next = { ...current, intervalMinutes: minutes };
+          writeSettings(next);
+          return await client.sendMessage(m.chat, { text: '✅ Muda wa mafunzo ya MAKER-BOT umewekwa kila dakika ' + minutes + '. Mada za development zitaendelea kila dakika ' + next.developmentIntervalMinutes + '.' });
+        }
+
+        const developmentMatch = action.match(/^(?:development|dev)\\s+(\\d+)$/);
+        if (developmentMatch) {
+          const minutes = Number(developmentMatch[1]);
+          if (!Number.isInteger(minutes) || minutes < 60 || minutes > 10080) {
+            return await client.sendMessage(m.chat, { text: 'Muda wa development uwe dakika 60 hadi 10080. Mfano: ' + prefix + 'autopost development 120' });
+          }
+          const next = { ...current, developmentIntervalMinutes: minutes };
+          writeSettings(next);
+          return await client.sendMessage(m.chat, { text: '✅ Mada za development sasa zitatumwa kila dakika ' + minutes + '.' });
         }
 
         if (action === 'off' || action === 'disable' || action === 'stop') {
