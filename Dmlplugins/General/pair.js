@@ -79,8 +79,10 @@ export default {
                 },
                 onConnected: async ({ sessionId, userJid }) => {
 
-                    if (sessionId && !String(sessionId).startsWith('DML-HOSTING~') && !String(sessionId).startsWith('DML–HOSTING~')) {
-                        sessionId = 'DML-HOSTING~' + sessionId;
+                    // Use the MAKER-HOSTING prefix for all newly generated sessions.
+                    // auth/auth.js accepts this prefix and keeps legacy DML sessions readable.
+                    if (sessionId && !String(sessionId).startsWith('MAKER-HOSTING~')) {
+                        sessionId = 'MAKER-HOSTING~' + sessionId;
                     }
                     let quotedMsg = null;
                     try {
