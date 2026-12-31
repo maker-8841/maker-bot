@@ -1236,6 +1236,7 @@ const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check saved interval setting
 const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json'); // Separate from WhatsApp credentials.
 const CHANNEL_AUTO_POST_SETTINGS_FILE = path.join(__dirname, 'channel-auto-post-settings.json');
 const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 20, developmentIntervalMinutes: 120 };
+const CHANNEL_AUTO_POST_SCHEDULE_VERSION = '2026-12-31-newyear-cadence-v1';
 const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
 let channelAutoPostTimer = null;
 let channelAutoPostInFlight = false;
@@ -1339,16 +1340,21 @@ async function publishNextGitHubMessage(sock) {
   if (!settings.enabled) return;
 
   const now = DateTime.now().setZone('Africa/Dar_es_Salaam');
+  // Special New Year's Eve cadence: every 10 minutes today (Tanzania time),
+  // then return to the normal 20-minute cadence from 1 January 2027.
+  const intervalMinutes = now.toISODate() === '2026-12-31' ? 10 : 20;
   const state = await readChannelAutoPostState();
   if (!state.deliveries || typeof state.deliveries !== 'object' || Array.isArray(state.deliveries)) state.deliveries = {};
-  const lastAttempt = Date.parse(state.lastAttemptAt || state.lastPostedAt || '');
-  // Publish the first post immediately when automation is enabled; later posts follow the configured interval.
-  if (!Number.isFinite(lastAttempt)) {
-    state.lastAttemptAt = now.minus({ minutes: settings.intervalMinutes }).toISO();
+  // One immediate first post after this schedule version is deployed. The version
+  // is stored in the durable settings state so dyno restarts cannot repeat it.
+  if (state.autoPostScheduleVersion !== CHANNEL_AUTO_POST_SCHEDULE_VERSION) {
+    state.autoPostScheduleVersion = CHANNEL_AUTO_POST_SCHEDULE_VERSION;
+    state.lastAttemptAt = now.minus({ minutes: intervalMinutes }).toISO();
     await writeChannelAutoPostState(state);
-    console.log('[CHANNEL AUTO-POST] First-run: sending the first scheduled post now.');
+    console.log('[CHANNEL AUTO-POST] New schedule activated; sending the first post immediately.');
   }
-  if (now.toMillis() - lastAttempt < settings.intervalMinutes * 60 * 1000) return;
+  const lastAttempt = Date.parse(state.lastAttemptAt || state.lastPostedAt || '');
+  if (!Number.isFinite(lastAttempt) || now.toMillis() - lastAttempt < intervalMinutes * 60 * 1000) return;
   const today = now.toISODate();
 
   // Reserve the interval before calling AI so provider errors cannot trigger a request every minute.
@@ -1490,7 +1496,7 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
     state.lastError = null;
     state.lastFailureAt = null;
     await writeChannelAutoPostState(state);
-    console.log(`[CHANNEL AUTO-POST] POLL SUCCESS language=${language} interval=${settings.intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+    console.log(`[CHANNEL AUTO-POST] POLL SUCCESS language=${language} interval=${intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
   } catch (error) {
     try {
       const latest = await readChannelAutoPostState();
@@ -1508,7 +1514,7 @@ ${recent.join('\n---\n') || 'No previous polls recorded.'}`
       latest.lastFailureAt = failedAt.toISO();
       latest.lastError = errorText;
       // Retry after 15 minutes instead of silently waiting the full posting interval.
-      latest.lastAttemptAt = failedAt.minus({ minutes: Math.max(settings.intervalMinutes - 15, 0) }).toISO();
+      latest.lastAttemptAt = failedAt.minus({ minutes: Math.max(intervalMinutes - 15, 0) }).toISO();
       await writeChannelAutoPostState(latest);
     } catch (stateError) {
       console.error('[CHANNEL AUTO-POST] State save failed:', stateError?.message || stateError);
@@ -1525,7 +1531,7 @@ function readChannelAutoPostSettings() {
   const developmentIntervalMinutes = Number(saved.developmentIntervalMinutes);
   return {
     enabled: saved.enabled === undefined ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.enabled : saved.enabled === true,
-    intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 20 && intervalMinutes <= 10080
+    intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 10 && intervalMinutes <= 10080
       ? (intervalMinutes === 240 ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes : intervalMinutes)
       : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes,
     developmentIntervalMinutes: Number.isInteger(developmentIntervalMinutes) && developmentIntervalMinutes >= 60 && developmentIntervalMinutes <= 10080
@@ -1537,8 +1543,8 @@ function readChannelAutoPostSettings() {
 function writeChannelAutoPostSettings(value = {}) {
   const intervalMinutes = Number(value.intervalMinutes);
   const developmentIntervalMinutes = Number(value.developmentIntervalMinutes ?? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.developmentIntervalMinutes);
-  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 20 || intervalMinutes > 10080) {
-    throw new Error('Muda wa post za kawaida lazima uwe kati ya dakika 20 na siku 7.');
+  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 10 || intervalMinutes > 10080) {
+    throw new Error('Muda wa post za kawaida lazima uwe kati ya dakika 10 na siku 7.');
   }
   if (!Number.isInteger(developmentIntervalMinutes) || developmentIntervalMinutes < 60 || developmentIntervalMinutes > 10080) {
     throw new Error('Muda wa mada za development lazima uwe kati ya dakika 60 na siku 7.');
