@@ -1526,7 +1526,7 @@ function readChannelAutoPostSettings() {
   return {
     enabled: saved.enabled === undefined ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.enabled : saved.enabled === true,
     intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 20 && intervalMinutes <= 10080
-      ? intervalMinutes
+      ? (intervalMinutes === 240 ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes : intervalMinutes)
       : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes,
     developmentIntervalMinutes: Number.isInteger(developmentIntervalMinutes) && developmentIntervalMinutes >= 60 && developmentIntervalMinutes <= 10080
       ? developmentIntervalMinutes
