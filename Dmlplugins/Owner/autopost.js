@@ -15,7 +15,7 @@ function readSettings() {
     return {
       enabled: saved?.enabled === undefined ? true : saved.enabled === true,
       intervalMinutes: Number.isInteger(interval) && interval >= 20 && interval <= 10080
-        ? interval
+        ? (interval === 240 ? DEFAULT_INTERVAL_MINUTES : interval)
         : DEFAULT_INTERVAL_MINUTES,
       developmentIntervalMinutes: Number.isInteger(Number(saved?.developmentIntervalMinutes)) && Number(saved.developmentIntervalMinutes) >= 60 && Number(saved.developmentIntervalMinutes) <= 10080
         ? Number(saved.developmentIntervalMinutes)
@@ -81,7 +81,7 @@ export default {
           });
         }
 
-        const intervalMatch = action.match(/^(?:interval|muda|time)\\s+(\\d+)$/);
+        const intervalMatch = action.match(/^(?:interval|muda|time)\s+(\d+)$/);
         if (intervalMatch) {
           const minutes = Number(intervalMatch[1]);
           if (!Number.isInteger(minutes) || minutes < 20 || minutes > 10080) {
@@ -92,7 +92,7 @@ export default {
           return await client.sendMessage(m.chat, { text: '✅ Muda wa mafunzo ya MAKER-BOT umewekwa kila dakika ' + minutes + '. Mada za development zitaendelea kila dakika ' + next.developmentIntervalMinutes + '.' });
         }
 
-        const developmentMatch = action.match(/^(?:development|dev)\\s+(\\d+)$/);
+        const developmentMatch = action.match(/^(?:development|dev)\s+(\d+)$/);
         if (developmentMatch) {
           const minutes = Number(developmentMatch[1]);
           if (!Number.isInteger(minutes) || minutes < 60 || minutes > 10080) {
@@ -113,7 +113,7 @@ export default {
         }
 
         return await client.sendMessage(m.chat, {
-          text: 'Usage:\n' + prefix + 'autopost status\n' + prefix + 'autopost on\n' + prefix + 'autopost off'
+          text: 'MATUMIZI YA AUTO-POST:\n' + prefix + 'autopost status\n' + prefix + 'autopost on\n' + prefix + 'autopost off\n' + prefix + 'autopost interval 20 (au 40)\n' + prefix + 'autopost development 120'
         });
       } catch (error) {
         console.error('[CHANNEL AUTO-POST COMMAND] Failed:', error?.stack || error);
