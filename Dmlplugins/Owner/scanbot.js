@@ -1,4 +1,4 @@
-import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import { requireOwnerOrDeveloper } from '../../utils/botUtil/OwnerDeveloperDiagnostics.js';
 
 function formatReport(report, mode) {
   if (!report) return '❌ Ukaguzi haujakamilika. Angalia Heroku logs.';
@@ -48,7 +48,7 @@ export default {
   aliases: ['fixbot', 'botstatus', 'botcheck'],
   description: 'Owner-only MAKER-BOT diagnostics and safe recovery. Use .scanbot or .fixbot',
   run: async (context) => {
-    await ownerMiddleware(context, async () => {
+    if (!(await requireOwnerOrDeveloper(context))) return;
       const { client, m } = context;
       const privateChat = m.sender || m.chat;
       const command = String(context.command || context.cmd || '').toLowerCase();
@@ -66,6 +66,5 @@ export default {
           text: '❌ Ukaguzi umeshindwa: ' + String(error?.message || error).slice(0, 300)
         });
       }
-    });
   }
 };
