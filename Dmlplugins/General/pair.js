@@ -79,11 +79,26 @@ export default {
                 },
                 onConnected: async ({ sessionId, userJid }) => {
 
-                    // Use the MAKER-HOSTING prefix for all newly generated sessions.
-                    // auth/auth.js accepts this prefix and keeps legacy DML sessions readable.
-                    if (sessionId && !String(sessionId).startsWith('MAKER-HOSTING~')) {
-                        sessionId = 'MAKER-HOSTING~' + sessionId;
+                    // Normalize provider/legacy branding so every newly issued ID is
+                    // displayed with MAKER-HOSTING, never DML/DMUL-HOSTING.
+                    const legacyPrefixes = [
+                        'MAKER-HOSTING~', 'DML-HOSTING~', 'DML–HOSTING~',
+                        'DMUL-HOSTING~', 'DMUL–HOSTING~', 'DMUL HOSTING~',
+                        'DML-HOSTING', 'DML–HOSTING', 'DMUL-HOSTING', 'DMUL–HOSTING'
+                    ];
+                    let cleanSessionId = String(sessionId || '').trim();
+                    let removedPrefix = true;
+                    while (removedPrefix) {
+                        removedPrefix = false;
+                        for (const legacyPrefix of legacyPrefixes) {
+                            if (cleanSessionId.toUpperCase().startsWith(legacyPrefix.toUpperCase())) {
+                                cleanSessionId = cleanSessionId.slice(legacyPrefix.length).trim();
+                                removedPrefix = true;
+                                break;
+                            }
+                        }
                     }
+                    if (cleanSessionId) sessionId = 'MAKER-HOSTING~' + cleanSessionId;
                     let quotedMsg = null;
                     try {
                         const sessionMsg = generateWAMessageFromContent(userJid, proto.Message.fromObject({
