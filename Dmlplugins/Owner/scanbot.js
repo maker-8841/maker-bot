@@ -50,7 +50,7 @@ export default {
   run: async (context) => {
     if (!(await requireOwnerOrDeveloper(context))) return;
       const { client, m } = context;
-      const privateChat = m.sender || m.chat;
+      const privateChat = m.isGroup ? m.sender : m.chat;
       const command = String(context.command || context.cmd || '').toLowerCase();
       const mode = command.includes('fixbot') ? 'fix' : 'scan';
       const scan = globalThis.runMakerBotScan;
