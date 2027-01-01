@@ -60,6 +60,7 @@ export default {
       const { client, m } = context;
       const status = getOscarSportsStatus();
       await client.sendMessage(m.chat, { react: { text: '🔎', key: m.reactKey } }).catch(() => {});
-      await client.sendMessage(m.sender || m.chat, { text: makeReport(status) });
+      const privateChat = m.isGroup ? m.sender : m.chat;
+      await client.sendMessage(privateChat, { text: makeReport(status) });
   }
 };
