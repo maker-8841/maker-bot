@@ -29,7 +29,7 @@ function makeReport(status) {
   for (const sport of ['football', 'basketball', 'cricket', 'tennis']) {
     const item = status.apiBySport?.[sport];
     const label = sport.charAt(0).toUpperCase() + sport.slice(1);
-    lines.push(label + ': ' + (item ? (item.ok ? '✅ API imejibu; rekodi ' + Number(item.rowsReceived || 0) : '❌ API imekataa') : '⏳ Bado haijakaguliwa'));
+    lines.push(label + ': ' + (item ? (item.ok ? '✅ API imejibu; rekodi ' + Number(item.rowsReceived || 0) : '❌ ' + String(item.error || 'API imekataa').slice(0, 110)) : '⏳ Bado haijakaguliwa'));
   }
 
   lines.push(
