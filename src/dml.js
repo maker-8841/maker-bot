@@ -1190,10 +1190,21 @@ if (xvideoReplyHandled) return;
                     client.sendMessage = _origSend;
                 }
             } catch (cmdErr) {
-                console.log('Command error:', cmdErr.message);
+                const commandError = cmdErr?.message || String(cmdErr);
+                console.error('[COMMAND EXECUTION FAILED]', {
+                    command: resolvedCommandName || commandName || 'unknown',
+                    chat: m?.chat || 'unknown',
+                    error: commandError,
+                    stack: cmdErr?.stack
+                });
                 try {
+                    await client.sendMessage(m.chat, {
+                        text: `╭─❏ 「 MAKER-BOT COMMAND ERROR 」\n│ Command: ${usedPrefix || '.'}${commandName || 'unknown'}\n│ Error: ${String(commandError).slice(0, 700)}\n│ Jaribu tena baada ya muda mfupi.\n╰───────────────`
+                    });
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-                } catch {}
+                } catch (replyError) {
+                    console.error('[COMMAND ERROR REPLY FAILED]', replyError?.message || replyError);
+                }
             }
         }
 
