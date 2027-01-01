@@ -262,10 +262,9 @@ async function authenticationn() {
         const activeAuthPaths = ['auth.db', 'auth.db-wal', 'auth.db-shm', 'auth.db-journal']
             .map(name => path.join(sessionDir, name));
         const hasActiveSqlite = activeAuthPaths.some(filePath =>
-            fs.existsSync(filePath) && fs.statSync(filePath).size > 0
+            fs.existsSync(filePath)
         );
-        const hasExistingCreds = fs.existsSync(credsPath) &&
-            fs.statSync(credsPath).size > 0;
+        const hasExistingCreds = fs.existsSync(credsPath);
         if (hasActiveSqlite || hasExistingCreds) {
             console.log('[SESSION] Existing WhatsApp auth detected; external SESSION import skipped. Existing files left untouched.');
             return;
