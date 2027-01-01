@@ -4,6 +4,7 @@ import { dirname } from 'path';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
+import { loadHostingSessionBundle } from '../lib/hostingSessionVault.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -276,6 +277,18 @@ async function authenticationn() {
                 '❌ Wrong session! Replace the placeholder with a real session.'
             );
             return;
+        }
+
+        // Resolve opaque MAKER-HOSTING IDs through the encrypted Supabase vault.
+        const hostingSessionMatch = String(sessionData).trim().match(/^MAKER-HOSTING~([0-9a-f]{24})$/i);
+        if (hostingSessionMatch) {
+            try {
+                sessionData = await loadHostingSessionBundle(hostingSessionMatch[1]);
+                console.log('✅ MAKER-HOSTING Session ID retrieved from the encrypted vault.');
+            } catch (error) {
+                console.log('❌ MAKER-HOSTING Session retrieval failed: ' + error.message);
+                return;
+            }
         }
 
         // Support hosted session retrieval links.

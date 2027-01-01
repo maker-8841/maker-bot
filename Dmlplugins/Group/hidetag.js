@@ -47,7 +47,9 @@ export default async (context) => {
         });
 
         try {
-            const participants = groupMetadata?.participants || contextParticipants || [];
+            const participants = (Array.isArray(groupMetadata?.participants) && groupMetadata.participants.length > 0)
+                ? groupMetadata.participants
+                : (Array.isArray(contextParticipants) ? contextParticipants : []);
             if (!participants.length) {
                 throw new Error('Group participant list is empty');
             }

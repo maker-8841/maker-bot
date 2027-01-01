@@ -98,4 +98,56 @@ if (fs.existsSync(messagesRecvPath)) {
     );
 }
 
+
+/* ========================================
+ * PATCH 3: FULL MAKER-HOSTING SESSION BUNDLE
+ * creds.json alone cannot restore a Baileys multi-file auth session.
+ * ======================================== */
+const pairingPath = path.join(baileysPath, 'Utils', 'pairing.js');
+if (fs.existsSync(pairingPath)) {
+    try {
+        let pairing = fs.readFileSync(pairingPath, 'utf8');
+        if (!pairing.includes('MAX_SESSION_BUNDLE_BYTES')) {
+            pairing = pairing.replace("import { existsSync, mkdirSync, readFileSync, rmSync } from 'fs';", "import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'fs';");
+            if (!pairing.includes("from 'zlib'")) pairing = pairing.replace("import { join } from 'path';", "import { join } from 'path';\nimport { gzipSync } from 'zlib';");
+            const fullBundleFunction = [
+                'export const buildSessionId = (authDir) => {',
+                '    try {',
+                '        if (!existsSync(authDir)) return null;',
+                '        const files = {};',
+                '        let totalBytes = 0;',
+                '        let validCreds = false;',
+                '        for (const name of readdirSync(authDir).sort()) {',
+                "            if (!name.endsWith('.json') || name.includes('/') || name.includes('\\\\') || name.includes('..')) continue;",
+                '            const filePath = join(authDir, name);',
+                '            const info = statSync(filePath);',
+                '            if (!info.isFile() || info.size <= 0 || info.size > 64 * 1024 * 1024) continue;',
+                "            const data = readFileSync(filePath); totalBytes += data.length; if (totalBytes > 64 * 1024 * 1024) return null;",
+                "            if (name === 'creds.json') { const parsed = JSON.parse(data.toString('utf8')); if (!parsed || !(parsed.me || parsed.signedIdentityKey || parsed.noiseKey || parsed.signedPreKey)) return null; validCreds = true; }",
+                "            files[name] = data.toString('base64');",
+                '        }',
+                '        if (!validCreds || Object.keys(files).length < 2) return null;',
+                "        const bundle = { format: 'maker-hosting-multifile-session', version: 1, files };",
+                "        const packed = gzipSync(Buffer.from(JSON.stringify(bundle), 'utf8'));",
+                '        if (!packed.length || packed.length > 64 * 1024 * 1024) return null;',
+                "        return packed.toString('base64');",
+                '    } catch { return null; }',
+                '};'
+            ].join('\n');
+            const functionPattern = /export const buildSessionId = \(authDir\) => \{[\s\S]*?\n\};/;
+            if (!functionPattern.test(pairing)) throw new Error('buildSessionId source pattern not found; installed Baileys was not modified.');
+            pairing = pairing.replace(functionPattern, fullBundleFunction);
+            fs.writeFileSync(pairingPath, pairing, 'utf8');
+            console.log('[MAKER-BOT] Full multi-file MAKER-HOSTING session bundle patch applied.');
+        } else {
+            console.log('[MAKER-BOT] Full multi-file MAKER-HOSTING session bundle patch already present.');
+        }
+    } catch (error) {
+        console.error('[MAKER-BOT] Pairing session patch error:', error.stack || error);
+        process.exitCode = 1;
+    }
+} else {
+    console.log('[MAKER-BOT] pairing.js not found. Full session bundle patch skipped.');
+}
+
 console.log('[MAKER-BOT] Baileys patch process completed.');
