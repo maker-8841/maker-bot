@@ -40,7 +40,6 @@ function decodeSessionData(input) {
     const PREFIXES = [
         'MAKER-HOSTING~',
         'LAMAKE-KIJIKA~',
-        'MAKER-HOSTING~',
         'DML-HOSTING~',
         'DML–HOSTING~',
         'DML-HOSTING',
