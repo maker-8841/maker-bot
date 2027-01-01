@@ -3,8 +3,8 @@ import { publishHolidayPostNow } from '../../lib/holidayCalendarAutoPost.js';
 const CHANNEL_JID = '120363405329519857@newsletter';
 
 function isConfiguredOwner(context) {
-  const sender = String(context?.m?.sender || '').split('@')[0].split(':')[0].replace(/\\D/g, '').slice(-12);
-  const owner = String(process.env.OWNER_NUMBER || '').replace(/\\D/g, '').slice(-12);
+  const sender = String(context?.m?.sender || '').split('@')[0].split(':')[0].replace(/\D/g, '').slice(-12);
+  const owner = String(process.env.OWNER_NUMBER || '').replace(/\D/g, '').slice(-12);
   return context?.isEnvOwner === true || (!!owner && !!sender && sender === owner);
 }
 
@@ -26,7 +26,7 @@ export default {
         '',
         'Matangazo yanatumwa kwenye WhatsApp Channel iliyopo.'
       ];
-      await client.sendMessage(replyTo, { text: lines.join('\\n') });
+      await client.sendMessage(replyTo, { text: lines.join('\n') });
     } catch (error) {
       await client.sendMessage(replyTo, { text: '❌ Imeshindwa kutuma: ' + String(error?.message || error).slice(0, 250) });
     }
