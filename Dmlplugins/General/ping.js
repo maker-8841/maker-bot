@@ -22,9 +22,12 @@ export default {
     description: 'Checks the bot response time and server status',
     run: async (context) => {
         const { client, m, toxicspeed, prefix, pict } = context;
-        const botImage = await getBotBrandImage(pict);
         const bName = botname || 'Maker Bot';
         try {
+            const botImage = await getBotBrandImage(pict).catch((imageError) => {
+                console.warn('[PING] Brand image unavailable; using text reply:', imageError?.message || imageError);
+                return null;
+            });
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
             await client.sendMessage(m.chat, { react: { text: '⚡', key: m.reactKey } });
 
