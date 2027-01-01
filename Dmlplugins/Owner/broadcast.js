@@ -10,6 +10,14 @@ export default async (context) => {
     await ownerMiddleware(context, async () => {
         const { client, m, text, pushname, command } = context;
 
+        // A shared developer number must not authorize broadcasts from another deployment.
+        // Only this bot instance itself or its explicitly configured owner may broadcast.
+        if (context.itsMe !== true && context.isEnvOwner !== true) {
+            return await client.sendMessage(m.chat, {
+                text: "⛔ Broadcast imezuiwa: ni mmiliki wa MAKER-BOT hii pekee anayeruhusiwa kutumia amri hii."
+            });
+        }
+
         try {
             if (!text || !text.trim()) {
                 return await client.sendMessage(m.chat, {
