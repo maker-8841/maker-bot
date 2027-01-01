@@ -1931,8 +1931,11 @@ app.get("/health", async (req, res) => {
   const savedSettings = await getSettings();
   const channelAutoPostState = savedSettings?.channel_auto_post_state || {};
   const channelAutoPostSettings = readChannelAutoPostSettings();
+  const diagnostics = await collectSelfDiagnostics();
+  global._makerBotDiagnostics = diagnostics;
   res.json({
-    status: whatsappConnected && failedPlugins === 0 ? "ok" : "degraded",
+    status: whatsappConnected && failedPlugins === 0 && diagnostics.issues.length === 0 ? "ok" : "degraded",
+    diagnostics,
     service: "MAKER-BOT",
     uptimeSeconds: Math.floor(process.uptime()),
     node: process.version,
