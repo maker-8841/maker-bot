@@ -38,8 +38,8 @@ function writeSettings(settings) {
 
 export default {
   name: 'autopost',
-  aliases: ['channelautopost', 'autochannelpost'],
-  description: 'Check or control MAKER-BOT automatic WhatsApp Channel posts.',
+  aliases: ['channelautopost', 'autochannelpost', 'makertechautopost', 'makertechauto'],
+  description: 'Simamia AutoPost ya MAKER-TECH bila kuathiri LIPA SUPERVISOR VODACOM.',
   run: async (context) => {
     await ownerMiddleware(context, async () => {
       const { client, m, text = '', prefix = '.' } = context;
@@ -54,19 +54,19 @@ export default {
           const latestFailure = [...deliveries].reverse().find(item => item?.status === 'unknown' && item?.error);
           return await client.sendMessage(m.chat, {
             text: [
-              '╭─❏ 「 CHANNEL AUTO-POST 」',
+              '╭─❏ 「 MAKER-TECH AUTO-POST 」',
               '│ Status: ' + (current.enabled ? 'ENABLED ✅' : 'DISABLED ⛔'),
-              '│ Bot training quiz: every ' + current.intervalMinutes + ' minutes',
-              '│ Development topics: every ' + current.developmentIntervalMinutes + ' minutes',
+              '│ Ratiba ya post: kila dakika ' + current.intervalMinutes + ' minutes',
+              '│ Mada za teknolojia: kila dakika ' + current.developmentIntervalMinutes + ' minutes',
               '│ Next language: ' + (state.nextLanguage === 'sw' ? 'Kiswahili' : 'English'),
               '│ Last attempt: ' + (state.lastAttemptAt || 'No attempt recorded'),
               '│ Last successful post: ' + (state.lastPostedAt || 'No successful post recorded'),
               '│ Latest delivery: ' + (latest?.status || 'No post recorded'),
               (state.lastError || latestFailure?.error) ? '│ Latest error: ' + String(state.lastError || latestFailure.error).slice(0, 180) : '',
               '│',
-              '│ Enable: ' + prefix + 'autopost on',
-              '│ Disable: ' + prefix + 'autopost off',
-              '│ Check status: ' + prefix + 'autopost status',
+              '│ Washa: ' + prefix + 'makertechautopost on',
+              '│ Zima: ' + prefix + 'makertechautopost off',
+              '│ Hali: ' + prefix + 'makertechautopost status',
               '╰───────────────'
             ].filter(Boolean).join('\n')
           });
@@ -77,7 +77,7 @@ export default {
           writeSettings(next);
           console.log('[CHANNEL AUTO-POST] Enabled by owner command.');
           return await client.sendMessage(m.chat, {
-            text: '✅ Channel Auto-Post is now ENABLED. It will use the saved schedule of every ' + next.intervalMinutes + ' minutes.'
+            text: '✅ MAKER-TECH AutoPost imewashwa. Itatumia ratiba ya kila dakika ' + next.intervalMinutes + ' minutes.'
           });
         }
 
@@ -85,18 +85,18 @@ export default {
         if (intervalMatch) {
           const minutes = Number(intervalMatch[1]);
           if (!Number.isInteger(minutes) || minutes < 240 || minutes > 10080) {
-            return await client.sendMessage(m.chat, { text: 'Tumia dakika 240 hadi 10080 (saa 4 hadi siku 7). Mfano: ' + prefix + 'autopost interval 240' });
+            return await client.sendMessage(m.chat, { text: 'Tumia dakika 240 hadi 10080 (saa 4 hadi siku 7). Mfano: ' + prefix + 'makertechautopost interval 240' });
           }
           const next = { ...current, intervalMinutes: minutes };
           writeSettings(next);
-          return await client.sendMessage(m.chat, { text: '✅ Muda wa mafunzo ya MAKER-BOT umewekwa kila dakika ' + minutes + '. Mada za development zitaendelea kila dakika ' + next.developmentIntervalMinutes + '.' });
+          return await client.sendMessage(m.chat, { text: '✅ Ratiba ya MAKER-TECH imewekwa kila dakika ' + minutes + '. Mada za development zitaendelea kila dakika ' + next.developmentIntervalMinutes + '.' });
         }
 
         const developmentMatch = action.match(/^(?:development|dev)\s+(\d+)$/);
         if (developmentMatch) {
           const minutes = Number(developmentMatch[1]);
           if (!Number.isInteger(minutes) || minutes < 60 || minutes > 10080) {
-            return await client.sendMessage(m.chat, { text: 'Muda wa development uwe dakika 60 hadi 10080. Mfano: ' + prefix + 'autopost development 120' });
+            return await client.sendMessage(m.chat, { text: 'Muda wa mada za teknolojia uwe dakika 60 hadi 10080. Mfano: ' + prefix + 'makertechautopost development 120' });
           }
           const next = { ...current, developmentIntervalMinutes: minutes };
           writeSettings(next);
@@ -108,12 +108,12 @@ export default {
           writeSettings(next);
           console.log('[CHANNEL AUTO-POST] Disabled by owner command.');
           return await client.sendMessage(m.chat, {
-            text: '⛔ Channel Auto-Post is now DISABLED. Scheduled posts will stop until you enable it again.'
+            text: '⛔ MAKER-TECH AutoPost imesimamishwa. Ratiba zake zitasimama hadi uiwashe tena.'
           });
         }
 
         return await client.sendMessage(m.chat, {
-          text: 'MATUMIZI YA AUTO-POST:\n' + prefix + 'autopost status\n' + prefix + 'autopost on\n' + prefix + 'autopost off\n' + prefix + 'autopost interval 240 (au zaidi)\n' + prefix + 'autopost development 120'
+          text: 'COMMANDS ZA MAKER-TECH:\n' + prefix + 'makertechautopost status\n' + prefix + 'makertechautopost on\n' + prefix + 'makertechautopost off\n' + prefix + 'makertechautopost interval 240 (au zaidi)\n' + prefix + 'makertechautopost development 120'
         });
       } catch (error) {
         console.error('[CHANNEL AUTO-POST COMMAND] Failed:', error?.stack || error);
