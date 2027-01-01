@@ -26,7 +26,7 @@ export default async (context) => {
         let _km = {};
         try { _km = await import('../../keys.js'); } catch {}
         const _groqKeys = _km.GROQ_API_KEYS?.length ? _km.GROQ_API_KEYS : [_km.GROQ_API_KEY || process.env.GROQ_KEY_1 || process.env.GROQ_API_KEY || ''].filter(Boolean);
-        if (!_groqKeys.length) throw new Error('No GROQ key set');
+        if (!_groqKeys.length) throw new Error('AI provider unavailable');
         const _callGroq = async (payload) => {
             const tried = new Set();
             for (let i = 0; i < _groqKeys.length; i++) {
