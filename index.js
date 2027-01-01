@@ -1347,9 +1347,9 @@ async function publishNextGitHubMessage(sock) {
   if (!settings.enabled) return;
 
   const now = DateTime.now().setZone('Africa/Dar_es_Salaam');
-  // Special New Year's Eve cadence: every 10 minutes today (Tanzania time),
-  // then return to the normal 20-minute cadence from 1 January 2027.
-  const intervalMinutes = now.toISODate() === '2026-12-31' ? 10 : 20;
+  // Always honour the interval selected in the dashboard or .autopost command.
+  // This keeps the schedule configurable instead of silently forcing 20 minutes.
+  const intervalMinutes = settings.intervalMinutes;
   const state = await readChannelAutoPostState();
   if (!state.deliveries || typeof state.deliveries !== 'object' || Array.isArray(state.deliveries)) state.deliveries = {};
   // One immediate first post after this schedule version is deployed. The version
@@ -1681,7 +1681,16 @@ app.get('/api/automation/autopost-settings', async (req, res) => {
     .filter(item => item && typeof item === 'object')
     .slice(-20).reverse()
     .map(item => ({ title: item.title || 'MAKER-BOT AI AutoPost', status: item.status || 'unknown', sentAt: item.sentAt || null, failedAt: item.failedAt || null, content: String(item.content || '').slice(0, 1200) }));
-  res.json({ ...settings, lastPostedAt: state.lastPostedAt || null, lastAttemptAt: state.lastAttemptAt || null, recentPosts });
+  res.json({
+    ...settings,
+    schedulerRunning: Boolean(channelAutoPostTimer),
+    whatsappConnected: isChannelSocketReady(currentSock),
+    lastPostedAt: state.lastPostedAt || null,
+    lastAttemptAt: state.lastAttemptAt || null,
+    lastFailureAt: state.lastFailureAt || null,
+    lastError: state.lastError || null,
+    recentPosts
+  });
 });
 
 app.put('/api/automation/autopost-settings', express.json({ limit: '10kb' }), (req, res) => {
