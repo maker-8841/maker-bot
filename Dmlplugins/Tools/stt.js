@@ -88,7 +88,7 @@ export default {
             console.error('STT error:', error);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             await sendInteractive(client, m, `╭─❏ 「 STT」
-│ Transcription crashed. Whisper took one\n│ listen and gave up — honestly can't\n│ blame it.\n│ \n│ Error: ${error.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
+│ Huduma ya kubadilisha sauti kuwa maandishi haikukamilika. Jaribu tena baadaye.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
         } finally {
             fsPromises.unlink(tmpFile).catch(() => {});
         }
