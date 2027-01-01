@@ -1,4 +1,4 @@
-import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import { requireOwnerOrDeveloper } from '../../utils/botUtil/OwnerDeveloperDiagnostics.js';
 import { getOscarSportsStatus } from '../../lib/oscarSportsAutoPost.js';
 
 function showTime(value) {
@@ -56,11 +56,10 @@ export default {
   aliases: ['oscarcheck', 'oscar'],
   description: 'Owner-only status ya Oscar Sports AutoPost na SportScore API.',
   run: async (context) => {
-    await ownerMiddleware(context, async () => {
+    if (!(await requireOwnerOrDeveloper(context))) return;
       const { client, m } = context;
       const status = getOscarSportsStatus();
       await client.sendMessage(m.chat, { react: { text: '🔎', key: m.reactKey } }).catch(() => {});
       await client.sendMessage(m.sender || m.chat, { text: makeReport(status) });
-    });
   }
 };
