@@ -9,7 +9,7 @@
     "prestart": "node patch-baileys.js"
   },
   "engines": {
-    "node": "22.x"
+    "node": ">=22.16.0 <23"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "1.1.0",
