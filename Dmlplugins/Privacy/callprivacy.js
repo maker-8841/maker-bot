@@ -8,7 +8,7 @@ export default async (context) => {
         const { client, m, args, prefix } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
-        const fmt = (msg) => `╭─❏ 「 CALL PRIVACY」\n│ ${msg}\n╰───────────────\n> ©Dml`;
+        const fmt = (msg) => `╭─❏ 「 CALL PRIVACY」\n│ ${msg}\n╰───────────────\n> © Powered by MAKER-TECH`;
         const options = ['all', 'known', 'none'];
         const value = (args[0] || '').toLowerCase();
 
