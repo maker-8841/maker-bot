@@ -1484,27 +1484,86 @@ async function publishNextGitHubMessage(sock) {
       return;
     }
 
-    const postTypes = ['tip', 'tutorial', 'announcement', 'motivation', 'security', 'feature', 'community', 'poll'];
+    const postTypes = ['tutorial', 'tip', 'security', 'feature', 'announcement', 'community', 'motivation', 'poll'];
     let postTypeIndex = Number.isInteger(state.postTypeIndex) ? state.postTypeIndex % postTypes.length : 0;
-    // Polls are limited to one per Tanzania calendar day. If today's poll was already sent,
-    // skip to a useful non-poll category instead of repeating a quiz.
-    if (postTypes[postTypeIndex] === 'poll' && state.lastPollPostedDate === today) {
+    // Polls are intentionally rare: at most one in any rolling 7-day period.
+    const lastPollAt = Date.parse(state.lastPollPostedAt || (state.lastPollPostedDate ? state.lastPollPostedDate + 'T12:00:00+03:00' : ''));
+    const pollCooldownActive = Number.isFinite(lastPollAt) && now.toMillis() - lastPollAt < 7 * 24 * 60 * 60 * 1000;
+    if (postTypes[postTypeIndex] === 'poll' && pollCooldownActive) {
       postTypeIndex = (postTypeIndex + 1) % postTypes.length;
     }
     const postType = postTypes[postTypeIndex];
     const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
     const languageName = language === 'sw' ? 'Kiswahili' : 'English';
-    const topics = {
-      tip: 'usalama wa akaunti, faragha na matumizi bora ya teknolojia',
-      tutorial: 'mafunzo ya commands za MAKER-BOT na namna ya kuzitumia',
-      announcement: 'taarifa na mwongozo kwa jamii ya MAKER-BOT bila kubuni vipengele',
-      motivation: 'kujifunza teknolojia, ubunifu na maendeleo binafsi',
-      security: 'usalama wa WhatsApp, faragha, utapeli wa mtandaoni na ulinzi wa akaunti',
-      feature: 'matumizi halisi ya vipengele vya MAKER-BOT vilivyopo na faida zake',
-      community: 'ushiriki wa jamii, matumizi ya teknolojia Tanzania na mawazo ya wafuasi',
-      poll: 'swali moja la maarifa ya teknolojia, WhatsApp au usalama wa mtandao'
+    const topicCatalog = {
+      tip: [
+        'jinsi ya kutengeneza nenosiri imara na tofauti kwa kila akaunti',
+        'namna ya kuhifadhi nafasi ya simu bila kufuta taarifa muhimu',
+        'faida za kufanya backup ya picha na nyaraka muhimu',
+        'jinsi ya kutambua link feki kabla ya kuifungua',
+        'njia za kupunguza matumizi ya data ya simu',
+        'kupanga mafaili na nyaraka kwenye simu kwa urahisi'
+      ],
+      tutorial: [
+        'matumizi ya command za muda na tarehe',
+        'kubadilisha fedha kwa command ya currency',
+        'kutafuta maana ya neno kwa define',
+        'kubadilisha vipimo kwa unit',
+        'kuhesabu maneno kwa wordcount',
+        'kutumia base64 na unbase64',
+        'kutumia timezone kuangalia muda wa nchi nyingine',
+        'kuangalia hali ya bot kwa ping',
+        'kupata taarifa za group kwa groupinfo',
+        'kutumia reverse, uppercase na lowercase kwenye maandishi'
+      ],
+      security: [
+        'jinsi ya kuwasha WhatsApp two-step verification',
+        'kutambua ujumbe wa utapeli unaoomba verification code',
+        'kulinda WhatsApp dhidi ya device zisizojulikana',
+        'hatari ya kusambaza taarifa binafsi kwenye group za umma',
+        'kutambua akaunti bandia zinazojifanya watu unaowajua',
+        'usalama wa kutumia public Wi-Fi'
+      ],
+      feature: [
+        'jinsi ya kutumia commands za maandishi kuboresha kazi za kila siku',
+        'jinsi ya kutumia bot kupata taarifa za group',
+        'namna ya kutumia zana za kubadilisha maandishi',
+        'jinsi ya kutumia zana za lugha na tafsiri',
+        'namna ya kuangalia hali ya bot kabla ya kutumia huduma',
+        'jinsi ya kuchagua command sahihi kutoka kwenye menu'
+      ],
+      announcement: [
+        'namna ya kujiunga na kufuatilia taarifa za MAKER-BOT',
+        'mwongozo wa kutumia bot kwa uwajibikaji',
+        'taarifa ya jumla kuhusu maboresho ya huduma bila kutaja feature mpya',
+        'kuwakumbusha wafuasi kutuma maoni na mapendekezo',
+        'jinsi ya kupata msaada wanapokwama kutumia command'
+      ],
+      community: [
+        'changamoto za kutumia teknolojia kwa biashara ndogo Tanzania',
+        'zana za kidijitali zinazoweza kusaidia wanafunzi',
+        'maoni ya wafuasi kuhusu huduma wanazotaka kujifunza',
+        'jinsi jamii inaweza kusaidiana kujifunza usalama mtandaoni',
+        'matumizi ya simu katika kuongeza ufanisi wa kazi'
+      ],
+      motivation: [
+        'kujifunza ujuzi mmoja mpya wa kidijitali kila wiki',
+        'kuanza mradi mdogo wa teknolojia kwa rasilimali ulizonazo',
+        'umuhimu wa kufanya majaribio na kujifunza kutokana na makosa',
+        'kujenga nidhamu ya kujifunza teknolojia kila siku',
+        'kubadilisha wazo kuwa hatua ndogo zinazopimika'
+      ],
+      poll: [
+        'maarifa ya usalama wa akaunti za WhatsApp',
+        'matumizi ya zana za kidijitali kwa biashara',
+        'ujuzi wa msingi wa usalama wa mtandao',
+        'matumizi ya teknolojia katika maisha ya kila siku'
+      ]
     };
-    const topic = topics[postType];
+    const topicIndex = Number.isInteger(state.topicIndex) ? state.topicIndex : 0;
+    const topicOptions = topicCatalog[postType] || [];
+    const topic = topicOptions.length ? topicOptions[topicIndex % topicOptions.length] : 'maarifa ya teknolojia';
+
     const previous = Object.values(state.deliveries).filter(x => x && ['sent', 'sending', 'unknown'].includes(x.status)).slice(-80);
     const recent = previous.map(x => String(x.content || '').slice(0, 900)).filter(Boolean);
     const fallback = {
@@ -1541,7 +1600,16 @@ async function publishNextGitHubMessage(sock) {
       { command: '.base64', purpose: 'kusimba maandishi kwa Base64' },
       { command: '.unbase64', purpose: 'kufungua maandishi ya Base64' },
       { command: '.wordcount', purpose: 'kuhesabu maneno kwenye maandishi' },
-      { command: '.ping', purpose: 'kuangalia kama bot inajibu' }
+      { command: '.binary', purpose: 'kubadilisha maandishi kuwa binary' },
+      { command: '.unbinary', purpose: 'kubadilisha binary kuwa maandishi' },
+      { command: '.reverse', purpose: 'kubadilisha mpangilio wa herufi kwenye maandishi' },
+      { command: '.uppercase', purpose: 'kubadilisha maandishi kuwa herufi kubwa' },
+      { command: '.lowercase', purpose: 'kubadilisha maandishi kuwa herufi ndogo' },
+      { command: '.ping', purpose: 'kuangalia kama bot inajibu' },
+      { command: '.jid', purpose: 'kuonyesha JID ya chat au group' },
+      { command: '.groupinfo', purpose: 'kuonyesha taarifa za group' },
+      { command: '.owner', purpose: 'kuonyesha taarifa ya mmiliki wa bot' },
+      { command: '.menu', purpose: 'kuonyesha orodha ya commands zinazopatikana' }
     ];
     const lessonIndex = Number.isInteger(state.tutorialCommandIndex) ? state.tutorialCommandIndex % commandLessons.length : 0;
     const lesson = commandLessons[lessonIndex];
@@ -1563,6 +1631,9 @@ async function publishNextGitHubMessage(sock) {
         console.warn('[CHANNEL AUTO-POST] Command lesson generation failed:', error?.message || error);
       }
       if (!content || content.length > 1800 || content.toLowerCase().includes('menu au help')) content = lessonFallback;
+      if (recent.some(old => channelPostSimilarity(content, old) >= 0.20)) {
+        throw new Error('Repeated command lesson blocked; waiting for a fresh lesson.');
+      }
       storedContent = content;
     } else if (postType === 'poll') {
       let question = '';
@@ -1590,10 +1661,7 @@ async function publishNextGitHubMessage(sock) {
         console.warn('[CHANNEL AUTO-POST] Quiz generation failed:', error?.message || error);
       }
       if (!question) {
-        const f = language === 'sw'
-          ? { q: 'Ni hatua ipi nzuri unapopokea kiungo usichokifahamu?', o: ['Thibitisha chanzo kwanza', 'Kibonyeze haraka', 'Toa taarifa zako', 'Kitume kwa kila mtu'], a: 'Thibitisha chanzo kwanza' }
-          : { q: 'What is a safe step when you receive an unfamiliar link?', o: ['Verify the source first', 'Open it immediately', 'Share your private details', 'Forward it to everyone'], a: 'Verify the source first' };
-        question = f.q; options = f.o; correctAnswer = f.a;
+        throw new Error('AI could not create a fresh valid poll; repeated fallback polls are disabled.');
       }
       storedContent = [question, ...options].join(' | ');
       poll = { name: '🤖 MAKER-BOT QUIZ\n' + question, values: options, selectableCount: 1, correctAnswer };
@@ -1619,6 +1687,9 @@ async function publishNextGitHubMessage(sock) {
     if (!storedContent) throw new Error('AutoPost content generation returned empty content.');
     const contentHash = crypto.createHash('sha256').update(storedContent.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
     if (state.deliveries[contentHash]) throw new Error('Duplicate AutoPost content blocked.');
+    if (recent.some(old => channelPostSimilarity(storedContent, old) >= 0.20)) {
+      throw new Error('Near-duplicate AutoPost content blocked.');
+    }
     const title = 'MAKER-BOT | ' + postType.toUpperCase();
     reservedId = contentHash;
     state.lastPostedDate = today;
@@ -1638,8 +1709,12 @@ async function publishNextGitHubMessage(sock) {
     const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
     state.deliveries[reservedId] = { status: 'sent', title, content: storedContent, topic, language, postType, sentAt, whatsappMessageId: result?.key?.id || null };
     state.lastPostedAt = sentAt;
-    if (postType === 'poll') state.lastPollPostedDate = today;
+    if (postType === 'poll') {
+      state.lastPollPostedDate = today;
+      state.lastPollPostedAt = sentAt;
+    }
     if (postType === 'tutorial') state.tutorialCommandIndex = (lessonIndex + 1) % commandLessons.length;
+    state.topicIndex = topicIndex + 1;
     state.postTypeIndex = (postTypeIndex + 1) % postTypes.length;
     state.lastSuccessfulLanguage = language;
     state.nextLanguage = language === 'sw' ? 'en' : 'sw';
