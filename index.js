@@ -95,6 +95,7 @@ import { rememberPoll } from './lib/pollSecrets.js';
 import { recordChannelPost, pickMediaFields } from './lib/groupStatusStore.js';
 import { getGitHubMessages } from './lib/githubMessages.js';
 import { startOscarSportsAutoPost, stopOscarSportsAutoPost } from './lib/oscarSportsAutoPost.js';
+import { startHolidayCalendarAutoPost, stopHolidayCalendarAutoPost } from './lib/holidayCalendarAutoPost.js';
 import { groqChat } from './lib/groqChat.js';
 import { notifyOwnerOfUpdate, maybeSendTestUpdateAlert } from './lib/updateChecker.js';
 import { recordAntighostActivity } from './lib/antighostStore.js';
@@ -1025,11 +1026,13 @@ if (
       if (connection !== "open") {
         stopChannelAutoPoster();
         stopOscarSportsAutoPost();
+        stopHolidayCalendarAutoPost();
         if (global._dmlKeepalive) { clearInterval(global._dmlKeepalive); global._dmlKeepalive = null; }
         if (global._dmlDrainInterval) { clearInterval(global._dmlDrainInterval); global._dmlDrainInterval = null; }        if (global._dmlDrainTimer) { clearTimeout(global._dmlDrainTimer); global._dmlDrainTimer = null; }
         if (global._dmlGhost) { clearInterval(global._dmlGhost); global._dmlGhost = null; }
       }      if (connection === "open") {
         startChannelAutoPoster(client);
+        startHolidayCalendarAutoPost({ sock: client, channelJid: CHANNEL_JID });
         startOscarSportsAutoPost({
           sock: client,
           channelJid: CHANNEL_JID,
