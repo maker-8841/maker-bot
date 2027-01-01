@@ -59,7 +59,7 @@ export default {
       }
       await client.sendMessage(m.chat, { react: { text: '🔎', key: m.reactKey } }).catch(() => {});
       try {
-        const report = await scan();
+        const report = await scan(mode);
         await client.sendMessage(privateChat, { text: formatReport(report, mode) });
       } catch (error) {
         await client.sendMessage(privateChat, {
