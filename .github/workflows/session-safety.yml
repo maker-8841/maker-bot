@@ -19,6 +19,8 @@ jobs:
           node --check auth/auth.js
           node --check lib/dbBackup.js
           node --check Dmlplugins/Group/hidetag.js
+          node --check lib/oscarSportsAutoPost.js
+          node --test test/oscarSportsAutoPost.test.js
       - name: Verify Node SQLite online backup API
         run: |
           node --input-type=module <<'NODE'
