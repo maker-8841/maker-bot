@@ -45,11 +45,16 @@ function decodeSessionData(input) {
         'DML–HOSTING'
     ];
 
-    for (const prefix of PREFIXES) {
-        if (trimmed.startsWith(prefix)) {
-            trimmed = trimmed.slice(prefix.length).trim();
-            console.log(`✅ Session prefix recognized: ${prefix}`);
-            break;
+    let prefixRemoved = true;
+    while (prefixRemoved) {
+        prefixRemoved = false;
+        for (const prefix of [...PREFIXES, 'DMUL-HOSTING~', 'DMUL–HOSTING~', 'DMUL HOSTING~', 'DMUL-HOSTING', 'DMUL–HOSTING']) {
+            if (trimmed.toUpperCase().startsWith(prefix.toUpperCase())) {
+                trimmed = trimmed.slice(prefix.length).trim();
+                console.log(`✅ Session prefix recognized: ${prefix}`);
+                prefixRemoved = true;
+                break;
+            }
         }
     }
 
