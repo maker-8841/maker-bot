@@ -1937,7 +1937,8 @@ let selfDiagnosticsTimer = null;
 let lastDiagnosticsFingerprint = '';
 let lastDiagnosticsAlertAt = 0;
 
-async function collectSelfDiagnostics() {
+async function collectSelfDiagnostics(options = {}) {
+  const allowSafeRepair = options.allowSafeRepair === true;
   const sock = currentSock || global._dmlCurrentClient;
   const whatsappConnected = isChannelSocketReady(sock);
   const settings = readChannelAutoPostSettings();
@@ -1967,7 +1968,7 @@ async function collectSelfDiagnostics() {
       recommendation: 'Kagua majina ya plugins na error zao kwenye startup logs; usifute plugins moja kwa moja.'
     });
   }
-  if (settings.enabled && whatsappConnected && !channelAutoPostTimer) {
+  if (allowSafeRepair && settings.enabled && whatsappConnected && !channelAutoPostTimer) {
     // Safe repair: restore the interval only. Do not run an immediate publish,
     // so recovery cannot unexpectedly send a queued post.
     try {
@@ -2034,7 +2035,7 @@ async function collectSelfDiagnostics() {
 
 async function runSelfDiagnostics() {
   try {
-    const report = await collectSelfDiagnostics();
+    const report = await collectSelfDiagnostics({ allowSafeRepair: true });
     lastDiagnosticsFingerprint = report.issues.map(x => x.code + ':' + x.detail).join('|');
     global._makerBotDiagnostics = report;
     // Silent background monitoring: never send health/configuration alerts to users or owner.
@@ -2047,8 +2048,8 @@ async function runSelfDiagnostics() {
 
 // Owner-only WhatsApp commands call this function on demand.
 // It reports diagnostics privately in the command chat and never exposes secrets.
-globalThis.runMakerBotScan = async () => {
-  const report = await collectSelfDiagnostics();
+globalThis.runMakerBotScan = async (mode = 'scan') => {
+  const report = await collectSelfDiagnostics({ allowSafeRepair: mode === 'fix' });
   global._makerBotDiagnostics = report;
   return report;
 };
