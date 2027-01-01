@@ -1442,173 +1442,112 @@ async function publishNextGitHubMessage(sock) {
       return;
     }
 
-    const botTrainingTopics = [
-      'Beginner step-by-step lessons for using MAKER-BOT commands',
-      'How to use MAKER-BOT private chat commands correctly',
-      'How to use MAKER-BOT group tools and group information commands',
-      'How to use MAKER-BOT owner, sudo, public and private command modes',
-      'How to use MAKER-BOT WhatsApp Channel features and polls',
-      'How to troubleshoot common MAKER-BOT command problems',
-      'How to use MAKER-BOT help, menu, ping, jid and groupinfo commands'
-    ];
-    const developmentTopics = [
-      'Software development, coding concepts and programming best practices',
-      'Web development, APIs, databases and secure application design',
-      'Bot development, automation architecture and responsible AI tools',
-      'Cloud hosting, deployment, GitHub workflows and debugging'
-    ];
-    const previousDeliveries = Object.values(state.deliveries)
-      .filter(item => item && ['sent', 'sending', 'unknown'].includes(item.status))
-      .slice(-80);
-    const recent = previousDeliveries
-      .map(item => String(item.content || '').slice(0, 900))
-      .filter(Boolean);
-    const recentTopics = previousDeliveries.slice(-8).map(item => item.topic).filter(Boolean);
-    const lastDevelopmentAt = Date.parse(state.lastDevelopmentAt || '');
-    const developmentDue = Number.isFinite(lastDevelopmentAt) &&
-      now.toMillis() - lastDevelopmentAt >= settings.developmentIntervalMinutes * 60 * 1000;
-    const selectedTopicPool = developmentDue ? developmentTopics : botTrainingTopics;
+    const postTypes = ['tip', 'tutorial', 'announcement', 'motivation', 'poll'];
+    const postTypeIndex = Number.isInteger(state.postTypeIndex) ? state.postTypeIndex % postTypes.length : 0;
+    const postType = postTypes[postTypeIndex];
     const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
     const languageName = language === 'sw' ? 'Kiswahili' : 'English';
-    let topic = '';
-    let pollQuestion = '';
-    let pollOptions = [];
-    let pollCorrectAnswer = '';
-
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const availableTopics = selectedTopicPool.filter(item => !recentTopics.includes(item));
-        const topicPool = availableTopics.length ? availableTopics : selectedTopicPool;
-        topic = topicPool[Math.floor(Math.random() * topicPool.length)];
-
-        const { reply } = await groqChat({
-          messages: [
-            {
-              role: 'system',
-              content: language === 'sw'
-                ? 'Create one original, factually correct WhatsApp quiz poll in natural Kiswahili only. Return ONLY valid JSON with exactly three keys: "question" (a concise question), "options" (an array of exactly four short answer choices), and "correctAnswer" (the exact text of the one correct option). No markdown, no explanation, no extra keys. The four choices must be distinct and only one should be correct. Keep the question and all choices in Kiswahili.'
-                : 'Create one original, factually correct WhatsApp quiz poll in natural English only. Return ONLY valid JSON with exactly three keys: "question" (a concise question), "options" (an array of exactly four short answer choices), and "correctAnswer" (the exact text of the one correct option). No markdown, no explanation, no extra keys. The four choices must be distinct and only one should be correct. Keep the question and all choices in English.'
-            },
-            {
-              role: 'user',
-              content: `Create a fresh interactive poll for the MAKER-BOT WhatsApp Channel.
-Language: ${languageName} ONLY.
-Topic: ${topic}.
-Write the question and choices originally in that language, not as a translation. This must be a real multiple-choice quiz, not a normal text post. Do not reveal the answer. Keep the question under 180 characters and each of the four options concise. Avoid repeating previous questions or choices:
-${recent.join('\n---\n') || 'No previous polls recorded.'}`
-            }
-          ],
-          temperature: 0.9,
-          max_tokens: 220
-        });
-
-        const raw = String(reply || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-        const parsed = JSON.parse(raw);
-        const question = String(parsed?.question || '').trim();
-        const options = Array.isArray(parsed?.options) ? parsed.options.map(value => String(value).trim()) : [];
-        const correctAnswer = String(parsed?.correctAnswer || '').trim();
-        if (!question || question.length > 255 || options.length !== 4 || options.some(value => !value || value.length > 100)) {
-          throw new Error('AI returned an invalid quiz: question and exactly four short options are required.');
-        }
-        if (new Set(options.map(value => value.toLowerCase())).size !== 4) {
-          throw new Error('AI returned duplicate quiz options.');
-        }
-        if (!correctAnswer || !options.some(option => option.toLowerCase() === correctAnswer.toLowerCase())) {
-          throw new Error('AI returned a quiz answer that does not exactly match one of the four options.');
-        }
-        const draft = [question, ...options].join(' | ');
-        const similarity = recent.reduce((maximum, previous) =>
-          Math.max(maximum, channelPostSimilarity(draft, previous)), 0);
-        if (similarity < 0.24) {
-          pollQuestion = question;
-          pollOptions = options;
-          pollCorrectAnswer = correctAnswer;
-          break;
-        }
-        console.warn(`[CHANNEL AUTO-POST] Similar poll blocked (similarity=${similarity.toFixed(2)}); generating a fresh question.`);
-      } catch (generationError) {
-        console.warn(`[CHANNEL AUTO-POST] AI quiz attempt ${attempt + 1}/3 failed:`, generationError?.message || generationError);
-      }
-    }
-
-    // Keep the scheduled channel alive if the AI provider is unavailable or
-    // returns malformed JSON. Use a reviewed, non-repeating local quiz instead.
-    if (!pollQuestion) {
-      const fallbackPool = language === 'sw' ? [
-        { q: 'Ni njia ipi salama zaidi ya kulinda akaunti yako mtandaoni?', o: ['Tumia nenosiri imara na la kipekee', 'Shiriki nenosiri na marafiki', 'Tumia nenosiri moja kila mahali', 'Zima masasisho ya usalama'], a: 'Tumia nenosiri imara na la kipekee' },
-        { q: 'Kwa nini ni muhimu kuweka programu na simu katika masasisho?', o: ['Kupata maboresho na viraka vya usalama', 'Kuongeza matangazo tu', 'Kufuta akaunti zote', 'Kuzima intaneti'], a: 'Kupata maboresho na viraka vya usalama' },
-        { q: 'Ujumbe wenye kiungo cha kutia shaka ukifika, ufanye nini?', o: ['Thibitisha chanzo kabla ya kubofya', 'Bonyeza haraka', 'Tuma taarifa zako', 'Usome kwa kumtumia kila mtu'], a: 'Thibitisha chanzo kabla ya kubofya' },
-        { q: 'Kazi kuu ya hifadhi rudufu (backup) ni ipi?', o: ['Kurejesha data ikipotea', 'Kuongeza ukubwa wa skrini', 'Kubadilisha namba ya simu', 'Kuzima programu'], a: 'Kurejesha data ikipotea' }
-      ] : [
-        { q: 'Which practice best protects an online account?', o: ['Use a strong unique password', 'Share your password', 'Reuse one password everywhere', 'Disable security updates'], a: 'Use a strong unique password' },
-        { q: 'Why should apps and devices receive security updates?', o: ['To receive fixes and security improvements', 'To add adverts only', 'To delete all accounts', 'To disable the internet'], a: 'To receive fixes and security improvements' },
-        { q: 'What should you do with a suspicious link?', o: ['Verify the source before opening it', 'Open it immediately', 'Submit your private details', 'Forward it to everyone'], a: 'Verify the source before opening it' },
-        { q: 'What is the main purpose of a data backup?', o: ['Restore data after loss', 'Increase screen size', 'Change a phone number', 'Disable applications'], a: 'Restore data after loss' }
-      ];
-      const fallback = fallbackPool.find(item => {
-        const draft = [item.q, ...item.o].join(' | ');
-        const repeated = recent.some(previous => channelPostSimilarity(draft, previous) >= 0.24);
-        const alreadySent = Object.values(state.deliveries).some(item =>
-          item?.status === 'sent' && String(item.content || '') === draft
-        );
-        return !repeated && !alreadySent;
-      });
-      if (fallback) {
-        pollQuestion = fallback.q;
-        pollOptions = fallback.o;
-        pollCorrectAnswer = fallback.a;
-        topic = 'MAKER-BOT reviewed fallback quiz';
-        console.warn('[CHANNEL AUTO-POST] Using reviewed local quiz fallback.');
-      }
-    }
-
-    if (!pollQuestion || pollOptions.length !== 4 || !pollCorrectAnswer) throw new Error('AI and reviewed fallback quiz generation both failed.');
-    const clean = [pollQuestion, ...pollOptions].join(' | ');
-    const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
-    if (state.deliveries[contentHash]) throw new Error('AI returned content that was already published; the poll was blocked.');
-
-    const title = 'MAKER-BOT | DAILY QUIZ';
-    const poll = {
-      name: `🤖 MAKER-BOT QUIZ\n${pollQuestion}`,
-      values: pollOptions,
-      selectableCount: 1,
-      correctAnswer: pollCorrectAnswer
+    const topics = {
+      tip: 'usalama wa akaunti, faragha na matumizi bora ya teknolojia',
+      tutorial: 'mafunzo ya commands za MAKER-BOT na namna ya kuzitumia',
+      announcement: 'taarifa na mwongozo kwa jamii ya MAKER-BOT bila kubuni vipengele',
+      motivation: 'kujifunza teknolojia, ubunifu na maendeleo binafsi',
+      poll: 'maarifa ya teknolojia na usalama wa mtandao'
     };
+    const topic = topics[postType];
+    const previous = Object.values(state.deliveries).filter(x => x && ['sent', 'sending', 'unknown'].includes(x.status)).slice(-80);
+    const recent = previous.map(x => String(x.content || '').slice(0, 900)).filter(Boolean);
+    const fallback = {
+      sw: {
+        tip: '💡 *DOKEZO LA TEKNOLOJIA*\n\nLinda akaunti zako kwa nenosiri refu na la kipekee. Washa uthibitishaji wa hatua mbili pale unapopatikana, na usishiriki misimbo ya siri.\n\nUsalama wako mtandaoni unaanza na maamuzi madogo ya kila siku. 🔐\n\n— *MAKER-BOT*',
+        tutorial: '🤖 *MAFUNZO YA MAKER-BOT*\n\nIli kujua commands zinazopatikana, andika menu au help kwenye mazungumzo ya bot. Soma maelekezo ya command kabla ya kuitumia.\n\nTumia command kwa muundo ulioelekezwa ili kupata matokeo sahihi. ✅\n\n— *MAKER-BOT*',
+        announcement: '📢 *TAARIFA KWA JAMII YA MAKER-BOT*\n\nKaribu kwenye Channel yetu. Tunashirikishana maarifa ya teknolojia, mafunzo ya matumizi ya bot na taarifa muhimu za kidijitali.\n\nEndelea kufuatilia na kushirikisha marafiki wanaopenda teknolojia. 🚀\n\n— *MAKER-BOT*',
+        motivation: '🌟 *UJUMBE WA LEO*\n\nUsidharau hatua ndogo unayopiga leo. Ujuzi wa teknolojia hujengwa kwa kujifunza, kufanya majaribio na kuboresha kila siku.\n\nAnza na ulicho nacho, jifunze hatua kwa hatua, kisha endelea mbele. 💪\n\n— *MAKER-BOT*'
+      },
+      en: {
+        tip: '💡 *TECH TIP*\n\nProtect your accounts with long, unique passwords. Enable two-step verification where available, and never share private security codes.\n\nYour online safety starts with small daily decisions. 🔐\n\n— *MAKER-BOT*',
+        tutorial: '🤖 *MAKER-BOT QUICK GUIDE*\n\nTo explore available commands, send menu or help in the bot chat. Read each command instruction before using it.\n\nFollow the command format shown to get the expected result. ✅\n\n— *MAKER-BOT*',
+        announcement: '📢 *A NOTE TO THE MAKER-BOT COMMUNITY*\n\nWelcome to our Channel. We share technology knowledge, bot usage guides and useful digital updates here.\n\nStay connected and share this Channel with friends who enjoy technology. 🚀\n\n— *MAKER-BOT*',
+        motivation: '🌟 *TODAY’S REMINDER*\n\nDo not underestimate small steps. Technology skills grow through learning, experimenting and improving consistently.\n\nStart with what you have, learn one step at a time, and keep moving forward. 💪\n\n— *MAKER-BOT*'
+      }
+    };
+    let content = '';
+    let poll = null;
+    let storedContent = '';
+    if (postType === 'poll') {
+      let question = '';
+      let options = [];
+      let correctAnswer = '';
+      try {
+        const generated = await groqChat({
+          messages: [
+            { role: 'system', content: language === 'sw'
+              ? 'Tengeneza quiz sahihi kwa Kiswahili. Rudisha JSON pekee yenye question, options (chaguo 4 tofauti), correctAnswer. Jibu lilingane na chaguo moja.'
+              : 'Create an accurate English quiz. Return JSON only with question, options (exactly 4 distinct choices), correctAnswer. The answer must match one choice.' },
+            { role: 'user', content: 'Create a fresh MAKER-BOT Channel quiz about ' + topic + '. Language: ' + languageName + '. Avoid repeating: ' + recent.join('\n---\n') }
+          ],
+          temperature: 0.85, max_tokens: 220
+        });
+        const raw = String(generated?.reply || '').trim();
+        const parsed = JSON.parse(raw);
+        question = String(parsed?.question || '').trim();
+        options = Array.isArray(parsed?.options) ? parsed.options.map(x => String(x).trim()) : [];
+        correctAnswer = String(parsed?.correctAnswer || '').trim();
+        if (!question || question.length > 255 || options.length !== 4 || options.some(x => !x || x.length > 100) ||
+            new Set(options.map(x => x.toLowerCase())).size !== 4 ||
+            !options.some(x => x.toLowerCase() === correctAnswer.toLowerCase())) question = '';
+      } catch (error) {
+        console.warn('[CHANNEL AUTO-POST] Quiz generation failed:', error?.message || error);
+      }
+      if (!question) {
+        const f = language === 'sw'
+          ? { q: 'Ni hatua ipi nzuri unapopokea kiungo usichokifahamu?', o: ['Thibitisha chanzo kwanza', 'Kibonyeze haraka', 'Toa taarifa zako', 'Kitume kwa kila mtu'], a: 'Thibitisha chanzo kwanza' }
+          : { q: 'What is a safe step when you receive an unfamiliar link?', o: ['Verify the source first', 'Open it immediately', 'Share your private details', 'Forward it to everyone'], a: 'Verify the source first' };
+        question = f.q; options = f.o; correctAnswer = f.a;
+      }
+      storedContent = [question, ...options].join(' | ');
+      poll = { name: '🤖 MAKER-BOT QUIZ\n' + question, values: options, selectableCount: 1, correctAnswer };
+    } else {
+      try {
+        const generated = await groqChat({
+          messages: [
+            { role: 'system', content: language === 'sw'
+              ? 'Andika post moja ya WhatsApp Channel kwa Kiswahili. Rudisha ujumbe pekee, si JSON. Uwe na kichwa kifupi na ushauri wenye manufaa. Usibuni vipengele vya MAKER-BOT, bei au ahadi.'
+              : 'Write one useful WhatsApp Channel post in English. Return text only, not JSON. Include a short heading and useful advice. Do not invent MAKER-BOT features, prices or promises.' },
+            { role: 'user', content: 'Post type: ' + postType + '. Topic: ' + topic + '. Audience: MAKER-BOT followers. Language: ' + languageName + '. Keep under 1200 characters. Do not make it a quiz or question. Avoid these previous posts: ' + recent.join('\n---\n') }
+          ],
+          temperature: 0.82, max_tokens: 350
+        });
+        content = String(generated?.reply || '').trim();
+      } catch (error) {
+        console.warn('[CHANNEL AUTO-POST] Text generation failed; using fallback:', error?.message || error);
+      }
+      if (!content || content.length > 1800 || /^\s*[\[{]/.test(content)) content = fallback[language][postType];
+      if (recent.some(old => channelPostSimilarity(content, old) >= 0.24)) content = fallback[language][postType];
+      storedContent = content;
+    }
+    if (!storedContent) throw new Error('AutoPost content generation returned empty content.');
+    const contentHash = crypto.createHash('sha256').update(storedContent.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
+    if (state.deliveries[contentHash]) throw new Error('Duplicate AutoPost content blocked.');
+    const title = 'MAKER-BOT | ' + postType.toUpperCase();
     reservedId = contentHash;
-
-    // Persist the reservation and date before sending: never risk duplicate delivery on restart.
     state.lastPostedDate = today;
     state.lastAttemptAt = now.toISO();
-    state.deliveries[reservedId] = {
-      status: 'sending',
-      title,
-      content: clean,
-      topic,
-      language,
-      reservedAt: now.toISO()
-    };
-    const entries = Object.entries(state.deliveries).slice(-500);
-    state.deliveries = Object.fromEntries(entries);
+    state.deliveries[reservedId] = { status: 'sending', title, content: storedContent, topic, language, postType, reservedAt: now.toISO() };
+    state.deliveries = Object.fromEntries(Object.entries(state.deliveries).slice(-500));
     await writeChannelAutoPostState(state);
-
-    const result = await sock.sendMessage(CHANNEL_JID, { poll });
-    state.deliveries[reservedId] = {
-      status: 'sent',
-      title,
-      content: clean,
-      topic,
-      language,
-      sentAt: DateTime.now().setZone('Africa/Dar_es_Salaam').toISO(),
-      whatsappMessageId: result?.key?.id || null
-    };
-    state.lastPostedAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
-    if (developmentDue || !Number.isFinite(lastDevelopmentAt)) state.lastDevelopmentAt = state.lastPostedAt;
+    const result = await sock.sendMessage(CHANNEL_JID, poll ? { poll } : { text: content });
+    const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
+    state.deliveries[reservedId] = { status: 'sent', title, content: storedContent, topic, language, postType, sentAt, whatsappMessageId: result?.key?.id || null };
+    state.lastPostedAt = sentAt;
+    state.postTypeIndex = (postTypeIndex + 1) % postTypes.length;
     state.lastSuccessfulLanguage = language;
     state.nextLanguage = language === 'sw' ? 'en' : 'sw';
     state.lastError = null;
     state.lastFailureAt = null;
     await writeChannelAutoPostState(state);
-    console.log(`[CHANNEL AUTO-POST] POLL SUCCESS language=${language} interval=${intervalMinutes}m jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+    console.log('[CHANNEL AUTO-POST] ' + postType.toUpperCase() + ' SUCCESS language=' + language + ' interval=' + intervalMinutes + 'm jid=' + CHANNEL_JID + ' messageId=' + (result?.key?.id || 'unknown'));
+
   } catch (error) {
     try {
       const latest = await readChannelAutoPostState();
