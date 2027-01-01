@@ -21,10 +21,10 @@ const LANG_MAP = {
 
 export default {
     name: 'tts',
-    aliases: ['texttospeech', 'speak', 'voice', 'say', 'read', 'tts2', 'voiceit'],
-    description: 'Convert text to speech audio. Usage: .tts text | .tts lang:sw text',
+    aliases: ['texttospeech', 'speak', 'voice', 'say', 'read', 'tts2', 'voiceit', 'sauti', 'ongea', 'soma'],
+    description: 'Badilisha maandishi kuwa sauti. Tumia .sauti Habari au .tts lang:en Hello.',
     run: async (context) => {
-        const { client, m, args, prefix } = context;
+        const { client, m, args, prefix, command } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
         let rawText = args.join(' ').trim();
@@ -32,10 +32,10 @@ export default {
 
         if (!rawText) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, fmt(`No text provided!\nUsage: *${prefix}tts <text>*\nWith language: *${prefix}tts lang:sw Habari*`));
+            return sendInteractive(client, m, fmt(`Hujaandika maandishi ya kusomwa.\nMatumizi: *${prefix}sauti Habari za leo*\nKiingereza: *${prefix}tts lang:en Hello there*\nUnaweza pia kujibu ujumbe kwa *${prefix}sauti* ili bot uusome kwa sauti.`));
         }
 
-        let lang = 'en';
+        let lang = String(command || '').toLowerCase() === 'sauti' ? 'sw' : 'en';
         const langMatch = rawText.match(/^lang:(\w+)\s+/i);
         if (langMatch) {
             const key = langMatch[1].toLowerCase();
@@ -45,7 +45,7 @@ export default {
 
         if (!rawText) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, fmt('Text cannot be empty after removing the language flag.'));
+            return sendInteractive(client, m, fmt('Maandishi ya kusomwa hayawezi kuwa tupu.'));
         }
 
         if (rawText.length > 500) rawText = rawText.slice(0, 500);
@@ -77,7 +77,7 @@ export default {
             }, { quoted: m });
         } catch (e) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return sendInteractive(client, m, fmt('TTS failed: ' + (e?.message || String(e)).split('\n')[0]));
+            return sendInteractive(client, m, fmt('Imeshindikana kutengeneza sauti: ' + (e?.message || String(e)).split('\n')[0]));
         }
     }
 };
