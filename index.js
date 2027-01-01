@@ -96,6 +96,7 @@ import { recordChannelPost, pickMediaFields } from './lib/groupStatusStore.js';
 import { getGitHubMessages } from './lib/githubMessages.js';
 import { startOscarSportsAutoPost, stopOscarSportsAutoPost } from './lib/oscarSportsAutoPost.js';
 import { startHolidayCalendarAutoPost, stopHolidayCalendarAutoPost } from './lib/holidayCalendarAutoPost.js';
+import { startLipaSupervisorAutoPost, stopLipaSupervisorAutoPost } from './lib/lipaSupervisorAutoPost.js';
 import { groqChat } from './lib/groqChat.js';
 import { notifyOwnerOfUpdate, maybeSendTestUpdateAlert } from './lib/updateChecker.js';
 import { recordAntighostActivity } from './lib/antighostStore.js';
@@ -1026,6 +1027,7 @@ if (
       // Ignore partial Baileys updates without a connection state.
       if (connection && connection !== "open") {
         stopChannelAutoPoster();
+        stopLipaSupervisorAutoPost();
         stopOscarSportsAutoPost();
         stopHolidayCalendarAutoPost();
         if (global._dmlKeepalive) { clearInterval(global._dmlKeepalive); global._dmlKeepalive = null; }
@@ -1033,6 +1035,7 @@ if (
         if (global._dmlGhost) { clearInterval(global._dmlGhost); global._dmlGhost = null; }
       }      if (connection === "open") {
         startChannelAutoPoster(client);
+        startLipaSupervisorAutoPost(client);
         startHolidayCalendarAutoPost({ sock: client, channelJid: CHANNEL_JID });
         startOscarSportsAutoPost({
           sock: client,
