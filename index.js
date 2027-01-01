@@ -1666,7 +1666,7 @@ function writeChannelAutoPostSettings(value = {}) {
   return settings;
 }
 
-function startChannelAutoPoster(sock) {
+function startChannelAutoPoster(sock, options = {}) {
   stopChannelAutoPoster();
   if (!isChannelSocketReady(sock)) {
     console.warn('[CHANNEL AUTO-POST] Haijaanza: WhatsApp connection haipo.');
@@ -1675,10 +1675,13 @@ function startChannelAutoPoster(sock) {
 
   const settings = readChannelAutoPostSettings();
   console.log(`[CHANNEL AUTO-POST] Scheduler ready. Enabled=${settings.enabled}; interval=${settings.intervalMinutes} minutes. Channel: ${CHANNEL_JID}`);
-  // Check immediately after WhatsApp reconnects; the daily guard prevents duplicates.
-  publishNextGitHubMessage(sock).catch(error =>
-    console.error('[CHANNEL AUTO-POST] Initial check failed:', error?.message || error)
-  );
+  // Normal reconnects check immediately. Self-repair can restore only the timer
+  // without triggering an extra publication attempt.
+  if (options.runImmediately !== false) {
+    publishNextGitHubMessage(sock).catch(error =>
+      console.error('[CHANNEL AUTO-POST] Initial check failed:', error?.message || error)
+    );
+  }
   channelAutoPostTimer = setInterval(() => {
     publishNextGitHubMessage(sock).catch(error =>
       console.error('[CHANNEL AUTO-POST] Scheduler error:', error?.message || error)
@@ -1946,6 +1949,163 @@ app.get("/health", async (req, res) => {
     release: process.env.HEROKU_SLUG_COMMIT || process.env.SOURCE_VERSION || process.env.GIT_COMMIT || null
   });
 });
+
+// MAKER BOT SELF-DIAGNOSTICS: read-only checks plus narrowly scoped safe recovery.
+// It never edits/deletes WhatsApp auth/session files or changes credentials.
+let selfDiagnosticsTimer = null;
+let lastDiagnosticsFingerprint = '';
+let lastDiagnosticsAlertAt = 0;
+
+async function collectSelfDiagnostics() {
+  const sock = currentSock || global._dmlCurrentClient;
+  const whatsappConnected = isChannelSocketReady(sock);
+  const settings = readChannelAutoPostSettings();
+  let savedState = {};
+  try {
+    const dbSettings = await getSettings();
+    savedState = dbSettings?.channel_auto_post_state || {};
+  } catch {}
+  const issues = [];
+
+  if (!whatsappConnected) {
+    issues.push({
+      code: 'WHATSAPP_DISCONNECTED',
+      level: 'critical',
+      title: 'WhatsApp haijaunganishwa',
+      detail: 'Bot server inaweza kujibu API lakini WhatsApp socket haipo tayari.',
+      recommendation: 'Angalia Heroku logs na hali ya WhatsApp. Usifute Session/auth; tumia utaratibu wa kawaida wa reconnect.'
+    });
+  }
+  const failedPlugins = Array.isArray(pluginLoadReport?.failed) ? pluginLoadReport.failed : [];
+  if (failedPlugins.length) {
+    issues.push({
+      code: 'PLUGIN_LOAD_FAILURE',
+      level: 'warning',
+      title: 'Baadhi ya plugins hazikupakia',
+      detail: failedPlugins.length + ' plugin(s) zimeshindwa kupakia.',
+      recommendation: 'Kagua majina ya plugins na error zao kwenye startup logs; usifute plugins moja kwa moja.'
+    });
+  }
+  if (settings.enabled && whatsappConnected && !channelAutoPostTimer) {
+    // Safe repair: restore the interval only. Do not run an immediate publish,
+    // so recovery cannot unexpectedly send a queued post.
+    try {
+      startChannelAutoPoster(sock, { runImmediately: false });
+      console.log('[SELF-DIAGNOSTICS] Safe repair: AutoPost scheduler timer restored.');
+    } catch (error) {
+      issues.push({
+        code: 'AUTOPOST_REPAIR_FAILED',
+        level: 'critical',
+        title: 'AutoPost scheduler haikuweza kujirekebisha',
+        detail: String(error?.message || error).slice(0, 240),
+        recommendation: 'Kagua startup/runtime logs na mipangilio ya AutoPost.'
+      });
+    }
+  }
+  if (settings.enabled && whatsappConnected && !channelAutoPostTimer) {
+    issues.push({
+      code: 'AUTOPOST_SCHEDULER_STOPPED',
+      level: 'critical',
+      title: 'AutoPost scheduler imesimama',
+      detail: 'Ratiba imewezeshwa lakini timer haijaanza.',
+      recommendation: 'Restart scheduler baada ya kuthibitisha WhatsApp connection.'
+    });
+  }
+  if (savedState?.lastError) {
+    issues.push({
+      code: 'AUTOPOST_LAST_ERROR',
+      level: 'warning',
+      title: 'AutoPost ilipata hitilafu ya mwisho',
+      detail: String(savedState.lastError).slice(0, 240),
+      recommendation: 'Kagua chanzo cha post na logs. Ujumbe wenye hali unknown usitumwe tena bila uthibitisho.'
+    });
+  }
+  if (!CHANNEL_API_KEY) {
+    issues.push({
+      code: 'CHANNEL_API_KEY_MISSING',
+      level: 'critical',
+      title: 'CHANNEL_API_KEY haijawekwa',
+      detail: 'Dashboard haiwezi kuidhinisha post kupitia API ya bot.',
+      recommendation: 'Weka CHANNEL_API_KEY kwenye Config Vars za MAKER-BOT na BOT_API_KEY inayolingana kwenye MAKER CHANNEL MESSAGES.'
+    });
+  }
+  if (!totalCommands) {
+    issues.push({
+      code: 'COMMANDS_NOT_LOADED',
+      level: 'critical',
+      title: 'Commands hazijapakiwa',
+      detail: 'Idadi ya commands zilizopakiwa ni sifuri.',
+      recommendation: 'Kagua command handler na startup logs.'
+    });
+  }
+
+  return {
+    level: issues.some(x => x.level === 'critical') ? 'critical' : issues.length ? 'warning' : 'healthy',
+    checkedAt: new Date().toISOString(),
+    whatsappConnected,
+    autoPostEnabled: settings.enabled,
+    schedulerRunning: Boolean(channelAutoPostTimer),
+    commandsLoaded: totalCommands,
+    pluginsFailed: failedPlugins.length,
+    issues
+  };
+}
+
+async function runSelfDiagnostics() {
+  try {
+    const report = await collectSelfDiagnostics();
+    const fingerprint = report.issues.map(x => x.code + ':' + x.detail).join('|');
+    const now = Date.now();
+    const changed = fingerprint !== lastDiagnosticsFingerprint;
+    const cooldownPassed = now - lastDiagnosticsAlertAt > 30 * 60 * 1000;
+    if (report.issues.length && (changed || cooldownPassed)) {
+      const lines = report.issues.map((issue, i) =>
+        (i + 1) + '. ' + issue.title + '\nTatizo: ' + issue.detail + '\nHatua: ' + issue.recommendation
+      );
+      const message = '🛠️ *MAKER BOT — TAARIFA YA SYSTEM HEALTH*\n\n' +
+        'Hali: ' + report.level.toUpperCase() + '\n' +
+        lines.join('\n\n') +
+        '\n\nMuda: ' + report.checkedAt;
+      const activeSock = currentSock || global._dmlCurrentClient;
+      if (isChannelSocketReady(activeSock)) {
+        for (const number of ADMIN_NUMBERS) {
+          try { await activeSock.sendMessage(number + '@s.whatsapp.net', { text: message }); }
+          catch (error) { console.warn('[SELF-DIAGNOSTICS] Owner alert failed:', error?.message || error); }
+        }
+        lastDiagnosticsAlertAt = now;
+      }
+    } else if (!report.issues.length && lastDiagnosticsFingerprint) {
+      const activeSock = currentSock || global._dmlCurrentClient;
+      if (isChannelSocketReady(activeSock)) {
+        const recovery = '✅ *MAKER BOT — SYSTEM IMERUDI SALAMA*\n\nUkaguzi wa mwisho haujaona hitilafu kwenye vipengele vinavyofuatiliwa.\nMuda: ' + report.checkedAt;
+        for (const number of ADMIN_NUMBERS) {
+          try { await activeSock.sendMessage(number + '@s.whatsapp.net', { text: recovery }); } catch {}
+        }
+      }
+    }
+    lastDiagnosticsFingerprint = fingerprint;
+    global._makerBotDiagnostics = report;
+  } catch (error) {
+    console.error('[SELF-DIAGNOSTICS] Check failed:', error?.message || error);
+  }
+}
+
+app.get('/api/automation/diagnostics', async (req, res) => {
+  const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
+  const expectedKey = Buffer.from(String(CHANNEL_API_KEY));
+  if (!CHANNEL_API_KEY || suppliedKey.length !== expectedKey.length || !crypto.timingSafeEqual(suppliedKey, expectedKey)) {
+    return res.status(401).json({ success: false, error: 'Unauthorized' });
+  }
+  const report = await collectSelfDiagnostics();
+  global._makerBotDiagnostics = report;
+  res.json(report);
+});
+
+if (!selfDiagnosticsTimer) {
+  selfDiagnosticsTimer = setInterval(runSelfDiagnostics, 60 * 1000);
+  setTimeout(runSelfDiagnostics, 15 * 1000);
+}
+
 app.listen(port, () => console.log(`Server running on port ${port}`));
 
 startBackupInterval();
