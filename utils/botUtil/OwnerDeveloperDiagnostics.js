@@ -2,7 +2,7 @@
 const DEVELOPER_NUMBER = '255757518841';
 
 function normalizeNumber(value) {
-  return String(value || '').split('@')[0].split(':')[0].replace(/\\D/g, '').slice(-12);
+  return String(value || '').split('@')[0].split(':')[0].replace(/\D/g, '').slice(-12);
 }
 
 export function isOwnerOrDeveloper(context = {}) {
