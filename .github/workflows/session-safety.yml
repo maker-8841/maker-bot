@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.16.0
+      - name: Check command dispatcher syntax
+        run: node --check src/dml.js
       - name: Check auth loader syntax
         run: node --check auth/auth.js
       - name: Check session backup syntax
