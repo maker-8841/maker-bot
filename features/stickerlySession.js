@@ -217,7 +217,7 @@ export default async (client, m) => {
         await sendStickerPack(client, m, urls, {
             name: pick.name,
             publisher: settings?.packname || 'Maker Bot',
-            description: settings?.author || 'Dml'
+            description: settings?.author || 'MAKER-TECH'
         });
     } catch (e) {
         console.log('[STICKERLY] error:', e.message);
