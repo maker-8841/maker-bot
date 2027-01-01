@@ -279,12 +279,13 @@ async function authenticationn() {
             return;
         }
 
-        // Resolve opaque MAKER-HOSTING IDs through the encrypted Supabase vault.
-        const hostingSessionMatch = String(sessionData).trim().match(/^MAKER-HOSTING~([0-9a-f]{24})$/i);
+        // Resolve current and legacy branded opaque IDs through the same encrypted vault.
+        // Prefix normalization changes only the label; the 24-character vault key is unchanged.
+        const hostingSessionMatch = String(sessionData).trim().match(/^(?:MAKER-HOSTING|DML-HOSTING|DML–HOSTING|DMUL-HOSTING|DMUL–HOSTING)~([0-9a-f]{24})$/i);
         if (hostingSessionMatch) {
             try {
                 sessionData = await loadHostingSessionBundle(hostingSessionMatch[1]);
-                console.log('✅ MAKER-HOSTING Session ID retrieved from the encrypted vault.');
+                console.log('✅ MAKER-HOSTING Session ID (including legacy DML alias) retrieved from the encrypted vault.');
             } catch (error) {
                 console.log('❌ MAKER-HOSTING Session retrieval failed: ' + error.message);
                 return;
