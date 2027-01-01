@@ -2035,42 +2035,23 @@ async function collectSelfDiagnostics() {
 async function runSelfDiagnostics() {
   try {
     const report = await collectSelfDiagnostics();
-    const fingerprint = report.issues.map(x => x.code + ':' + x.detail).join('|');
-    const now = Date.now();
-    const changed = fingerprint !== lastDiagnosticsFingerprint;
-    const cooldownPassed = now - lastDiagnosticsAlertAt > 30 * 60 * 1000;
-    if (report.issues.length && (changed || cooldownPassed)) {
-      const lines = report.issues.map((issue, i) =>
-        (i + 1) + '. ' + issue.title + '\nTatizo: ' + issue.detail + '\nHatua: ' + issue.recommendation
-      );
-      const message = '🛠️ *MAKER BOT — TAARIFA YA SYSTEM HEALTH*\n\n' +
-        'Hali: ' + report.level.toUpperCase() + '\n' +
-        lines.join('\n\n') +
-        '\n\nMuda: ' + report.checkedAt;
-      const activeSock = currentSock || global._dmlCurrentClient;
-      if (isChannelSocketReady(activeSock)) {
-        // Private diagnostics are sent to the bot owner only, never to all admins/users.
-        try {
-          await activeSock.sendMessage(DEV_NUMBER + '@s.whatsapp.net', { text: message });
-        } catch (error) {
-          console.warn('[SELF-DIAGNOSTICS] Owner alert failed:', error?.message || error);
-        }
-        lastDiagnosticsAlertAt = now;
-      }
-    } else if (!report.issues.length && lastDiagnosticsFingerprint) {
-      const activeSock = currentSock || global._dmlCurrentClient;
-      if (isChannelSocketReady(activeSock)) {
-        const recovery = '✅ *MAKER BOT — SYSTEM IMERUDI SALAMA*\n\nUkaguzi wa mwisho haujaona hitilafu kwenye vipengele vinavyofuatiliwa.\nMuda: ' + report.checkedAt;
-        // Recovery notices are private to the bot owner only.
-        try { await activeSock.sendMessage(DEV_NUMBER + '@s.whatsapp.net', { text: recovery }); } catch {}
-      }
-    }
-    lastDiagnosticsFingerprint = fingerprint;
+    lastDiagnosticsFingerprint = report.issues.map(x => x.code + ':' + x.detail).join('|');
     global._makerBotDiagnostics = report;
+    // Silent background monitoring: never send health/configuration alerts to users or owner.
+    return report;
   } catch (error) {
     console.error('[SELF-DIAGNOSTICS] Check failed:', error?.message || error);
+    return null;
   }
 }
+
+// Owner-only WhatsApp commands call this function on demand.
+// It reports diagnostics privately in the command chat and never exposes secrets.
+globalThis.runMakerBotScan = async () => {
+  const report = await collectSelfDiagnostics();
+  global._makerBotDiagnostics = report;
+  return report;
+};
 
 app.get('/api/automation/diagnostics', async (req, res) => {
   const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
