@@ -85,6 +85,7 @@ import axios from 'axios';
 import chalk from 'chalk';
 import express from 'express';
 import crypto from 'crypto';
+import sharp from 'sharp';
 import PhoneNumber from 'awesome-phonenumber';
 import { imageToWebp, videoToWebp, writeExifImg, writeExifVid } from './lib/exif.js';
 import { isUrl, generateMessageTag, getBuffer, getSizeMedia, fetchJson, sleep } from './lib/botFunctions.js';
