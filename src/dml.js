@@ -411,6 +411,24 @@ function extractAnyText(msg) {
     return '';
 }
 
+
+ // Commands temporarily wrap client.sendMessage to track their final reaction.
+ // Serialize command execution per WhatsApp socket so overlapping commands cannot
+ // restore a stale wrapper while another command is still running.
+ const _clientCommandTails = new WeakMap();
+ async function acquireClientCommandLock(client) {
+     const previous = _clientCommandTails.get(client) || Promise.resolve();
+     let releaseCurrent;
+     const current = new Promise(resolve => { releaseCurrent = resolve; });
+     const tail = previous.then(() => current);
+     _clientCommandTails.set(client, tail);
+     await previous;
+     return () => {
+         releaseCurrent();
+         if (_clientCommandTails.get(client) === tail) _clientCommandTails.delete(client);
+     };
+ }
+
 export default async (client, m, chatUpdate, store) => {
     if (!_cachedBotJid && client.user?.id) {
         _cachedBotJid = client.decodeJid(client.user.id);
@@ -614,6 +632,7 @@ if (xvideoReplyHandled) return;
         let resolvedCommandName = aliases[commandName] || commandName;
         let cmd = commands[resolvedCommandName];
         if (cmd) console.log('⚡ [CMD]', resolvedCommandName, 'from', (m.sender||'').split('@')[0]);
+        else if (commandName) console.warn('⚠️ [CMD UNKNOWN]', commandName, 'prefix=', usedPrefix || '(none)');
         // Build command arguments safely for normal, multi-prefix and prefix-free modes.
         const _activePrefix = typeof usedPrefix === 'string' ? usedPrefix : '';
         const _commandSource = commandName ? body.slice(_activePrefix.length).trim() : '';
@@ -1158,6 +1177,7 @@ if (xvideoReplyHandled) return;
                     }
                     m.mentionedJid = resolved;
                 }
+                const releaseCommandLock = cmd ? await acquireClientCommandLock(client) : () => {};
                 const cmdCtx = {
                     client, m, args, text, prefix: usedPrefix, command: commandName, commands, aliases, pushname, botNumber,
                     itsMe, isDev, isSudo, isEnvOwner, Owner, settings, Tag, msgDml, budy, sock: client, conn: client, wa: client, bot: client, xh: client, clint: client, tox: client, 'dmlMd': client, Dml: client, sendHtml, store,
@@ -1197,6 +1217,7 @@ if (xvideoReplyHandled) return;
                     }
                 } finally {
                     client.sendMessage = _origSend;
+                    releaseCommandLock();
                 }
             } catch (cmdErr) {
                 const commandError = cmdErr?.message || String(cmdErr);
