@@ -54,7 +54,7 @@ import { groqChat } from '../../lib/groqChat.js';
       } catch (error) {
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
           m.reply(`╭─❏ 「 Eʀʀᴏʀ」
-│ ${error.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
+│ Huduma haikupatikana kwa sasa. Jaribu tena baadaye.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
   };
   
