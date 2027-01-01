@@ -10,7 +10,7 @@ function phoneJid(value) {
     return `${digits}@s.whatsapp.net`;
 }
 
-async function resolveMention(participant, client) {
+async function resolveMention(participant, client, chatJid) {
     const directPhone = phoneJid(
         participant?.pn ||
         participant?.phoneNumber ||
@@ -24,7 +24,7 @@ async function resolveMention(participant, client) {
 
     // resolveSenderJid checks the saved LID mappings and Baileys' live LID map.
     // Passing no chat avoids repeatedly requesting group metadata for every LID.
-    const resolved = await resolveSenderJid(rawJid, null, client);
+    const resolved = await resolveSenderJid(rawJid, chatJid, client);
     if (typeof resolved !== 'string') return null;
 
     const domain = resolved.split('@')[1]?.toLowerCase();
@@ -55,7 +55,7 @@ export default async (context) => {
             }
 
             const resolved = await Promise.all(
-                participants.map(participant => resolveMention(participant, client))
+                participants.map(participant => resolveMention(participant, client, m.chat))
             );
             const mentions = [...new Set(resolved.filter(Boolean))];
 
@@ -64,7 +64,7 @@ export default async (context) => {
             }
 
             // Mention metadata triggers notifications without displaying participant IDs.
-            const body = String(text || '').trim() || '\u200e';
+            const body = String(text || '').trim() || '\u2063';
             await client.sendMessage(m.chat, { text: body, mentions });
 
             await client.sendMessage(m.chat, {
@@ -76,7 +76,7 @@ export default async (context) => {
                 react: { text: '❌', key: m.reactKey }
             });
             await client.sendMessage(m.chat, {
-                text: 'Failed to mention group participants. Please try again.'
+                text: 'Hidetag imeshindwa kutuma mentions. Jaribu tena baada ya kuhakikisha bot ina ruhusa za kutuma ujumbe kwenye kundi.'
             });
         }
     });

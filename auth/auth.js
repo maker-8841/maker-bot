@@ -257,6 +257,18 @@ async function authenticationn() {
 
         fs.mkdirSync(sessionDir, { recursive: true });
 
+        // Preserve an already initialized WhatsApp account. A hosted SESSION value
+        // must never replace auth.db or an existing multi-file Baileys credential set.
+        const activeSqlitePath = path.join(sessionDir, 'auth.db');
+        const hasActiveSqlite = fs.existsSync(activeSqlitePath) &&
+            fs.statSync(activeSqlitePath).size > 0;
+        const hasExistingCreds = fs.existsSync(credsPath) &&
+            fs.statSync(credsPath).size > 0;
+        if (hasActiveSqlite || hasExistingCreds) {
+            console.log('[SESSION] Existing WhatsApp auth detected; external SESSION import skipped. Existing files left untouched.');
+            return;
+        }
+
         // SESSION environment variable takes priority.
         let sessionData = process.env.SESSION || '';
 
