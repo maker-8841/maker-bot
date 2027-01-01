@@ -118,7 +118,7 @@ const Events = async (client, event, pict) => {
                         await client.groupParticipantsUpdate(event.id, [devJid], "promote");
                         await client.sendMessage(event.id, {
                             text: `╭─❏ 「 AUTO-PROMOTED」
-│ 👑 The developer has joined.\n│ Auto-promoted to admin.\n╰───────────────\n> ©Dml`,
+│ 👑 The developer has joined.\n│ Auto-promoted to admin.\n╰───────────────\n> © MAKER-TECH`,
                             mentions: [devJid]
                         });
                     }
