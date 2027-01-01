@@ -358,7 +358,7 @@ export default async (context) => {
             try {
                 const raw = await getConversationHistory(senderNum);
                 if (Array.isArray(raw)) {
-                    history = raw.slice(-16).filter(h => h?.role && h?.content).map(h => ({ role: h.role, content: String(h.content) }));
+                    history = raw.slice(-16).filter(h => h?.role && (h?.content != null || h?.message != null)).map(h => ({ role: h.role, content: String(h.content ?? h.message) }));
                     for (const h of history) _addHist(senderNum, h.role, h.content);
                 }
             } catch {}
@@ -384,6 +384,12 @@ export default async (context) => {
                 } catch (e) {
                     lastErr = e;
                     const status = e.response?.status;
+                    console.error('[AUTOAI][GROQ ERROR]', {
+                        model: mdl,
+                        status: status || null,
+                        code: e.code || null,
+                        message: e.response?.data?.error?.message || e.message || 'Unknown Groq error'
+                    });
                     if ((status === 429 || status === 401 || status === 403) && keys.length > 1) {
                         if (_keyMod.markKeyFailed) _keyMod.markKeyFailed(key);
                         continue;
@@ -429,10 +435,17 @@ export default async (context) => {
                 response = await _callGroq('openai/gpt-oss-20b', [...baseHistory, { role: 'user', content: userContent }], 300);
             }
             if (!response) {
+                console.error('[AUTOAI][EMPTY RESPONSE]', { sender: senderNum, model: 'openai/gpt-oss-20b' });
                 client.sendMessage(remoteJid, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return;
             }
         } catch (e) {
+            console.error('[AUTOAI][REQUEST FAILED]', {
+                sender: senderNum,
+                status: e.response?.status || null,
+                code: e.code || null,
+                message: e.response?.data?.error?.message || e.message || 'Unknown AI request error'
+            });
             client.sendMessage(remoteJid, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return;
         }
@@ -469,6 +482,7 @@ export default async (context) => {
             client.sendMessage(remoteJid, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
         }
     } catch (err) {
+        console.error('[AUTOAI][UNHANDLED ERROR]', err?.stack || err?.message || err);
         try { client.sendMessage(remoteJid, { react: { text: '❌', key: m.reactKey } }).catch(() => {}); } catch {}
     }
 };
