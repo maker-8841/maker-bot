@@ -1023,7 +1023,8 @@ if (
       const { connection, lastDisconnect } = update;
       const reason = lastDisconnect?.error ? new Boom(lastDisconnect.error).output.statusCode : null;
 
-      if (connection !== "open") {
+      // Ignore partial Baileys updates without a connection state.
+      if (connection && connection !== "open") {
         stopChannelAutoPoster();
         stopOscarSportsAutoPost();
         stopHolidayCalendarAutoPost();
