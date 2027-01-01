@@ -45,6 +45,7 @@ import stickerlySession from '../features/stickerlySession.js';
 import ownerMiddleware from '../utils/botUtil/Ownermiddleware.js';
 import { lidMappingCache, seedParticipants } from '../handlers/smsg.js';
 import { resolveTargetJid, resolveSenderJid, resolveQuotedJid } from '../lib/lidResolver.js';
+import { handleMakerGuideReply } from '../lib/makerGuide.js';
 import { getFakeQuoted } from '../lib/fakeQuoted.js';
 import { runEval, buildScope, formatResult } from '../lib/evalRunner.js';
 import { sendHtml } from '../lib/sendHtml.js';
@@ -560,6 +561,14 @@ if (xvideoReplyHandled) return;
             } catch (e) {}
             }        if (m.message?.templateButtonReplyMessage?.selectedId) {
             body = m.message.templateButtonReplyMessage.selectedId;
+        }
+
+        // Continue an active guided-help conversation before normal command parsing.
+        try {
+            const guideHandled = await handleMakerGuideReply(client, m, body, commands, String(prefix || '.'));
+            if (guideHandled) return;
+        } catch (guideError) {
+            console.warn('[MAKER GUIDE] Conversation handler failed:', guideError?.message || guideError);
         }
 
         const Tag = m.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
