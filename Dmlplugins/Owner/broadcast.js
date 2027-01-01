@@ -10,6 +10,15 @@ export default async (context) => {
     await ownerMiddleware(context, async () => {
         const { client, m, text, pushname, command } = context;
 
+        // Broadcast commands are accepted only when sent by this deployment's own WhatsApp account.
+        // Shared developer/owner numbers must never trigger broadcasts from other bot deployments
+        // that happen to receive the same group message.
+        if (context.itsMe !== true) {
+            return await client.sendMessage(m.chat, {
+                text: "⛔ Broadcast imezuiwa: tuma amri hii kutoka namba ya WhatsApp iliyounganishwa na MAKER-BOT hii."
+            });
+        }
+
         try {
             if (!text || !text.trim()) {
                 return await client.sendMessage(m.chat, {
