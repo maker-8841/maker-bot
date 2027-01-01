@@ -1206,9 +1206,11 @@ if (xvideoReplyHandled) return;
                     error: commandError,
                     stack: cmdErr?.stack
                 });
+                // Keep internal provider/configuration details out of user chats.
+                // Full diagnostic detail stays in server logs and owner-only .scanbot.
                 try {
                     await client.sendMessage(m.chat, {
-                        text: `╭─❏ 「 MAKER-BOT COMMAND ERROR 」\n│ Command: ${usedPrefix || '.'}${commandName || 'unknown'}\n│ Error: ${String(commandError).slice(0, 700)}\n│ Jaribu tena baada ya muda mfupi.\n╰───────────────`
+                        text: '⚠️ Amri haikuweza kukamilika kwa sasa. Tafadhali jaribu tena baadaye. Ikiendelea, mmiliki anaweza kukagua kwa kutumia .scanbot.'
                     });
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 } catch (replyError) {
