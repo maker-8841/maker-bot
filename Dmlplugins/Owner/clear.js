@@ -3,7 +3,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const box = (title, body) => {
     const lines = String(body).split('\n').map(l => l.startsWith('│') ? l : `│ ${l}`).join('\n');
-    return `╭─❏ 「 ${title} 」\n${lines}\n╰───────────────\n> ©Dml`;
+    return `╭─❏ 「 ${title} 」\n${lines}\n╰───────────────\n> © Powered by MAKER-TECH`;
 };
 
 export default async (context) => {
