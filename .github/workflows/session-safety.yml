@@ -14,13 +14,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.16.0
-      - name: Check modified JavaScript files
-        run: |
-          node --check auth/auth.js
-          node --check lib/dbBackup.js
-          node --check Dmlplugins/Group/hidetag.js
-          node --check lib/oscarSportsAutoPost.js
-          node --test test/oscarSportsAutoPost.test.js
+      - name: Check auth loader syntax
+        run: node --check auth/auth.js
+      - name: Check session backup syntax
+        run: node --check lib/dbBackup.js
+      - name: Check hidetag syntax
+        run: node --check Dmlplugins/Group/hidetag.js
+      - name: Check Oscar scheduler syntax
+        run: node --check lib/oscarSportsAutoPost.js
+      - name: Test Oscar fixture normalization
+        run: node --test test/oscarSportsAutoPost.test.js
       - name: Verify Node SQLite online backup API
         run: |
           node --input-type=module <<'NODE'
