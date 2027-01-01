@@ -1,5 +1,35 @@
 import middleware from '../../utils/botUtil/middleware.js';
-import { resolveTargetJid } from '../../lib/lidResolver.js';
+import { resolveSenderJid } from '../../lib/lidResolver.js';
+
+function phoneJid(value) {
+    if (!value) return null;
+    const raw = String(value).trim();
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 15) return null;
+    return `${digits}@s.whatsapp.net`;
+}
+
+async function resolveMention(participant, client) {
+    const directPhone = phoneJid(
+        participant?.pn ||
+        participant?.phoneNumber ||
+        participant?.phone_number ||
+        participant?.number
+    );
+    if (directPhone) return directPhone;
+
+    const rawJid = participant?.jid || participant?.id || participant?.lid || participant?.participant;
+    if (!rawJid || typeof rawJid !== 'string') return null;
+
+    // resolveSenderJid checks the saved LID mappings and Baileys' live LID map.
+    // Passing no chat avoids repeatedly requesting group metadata for every LID.
+    const resolved = await resolveSenderJid(rawJid, null, client);
+    if (typeof resolved !== 'string') return null;
+
+    const domain = resolved.split('@')[1]?.toLowerCase();
+    if (domain !== 's.whatsapp.net' && domain !== 'lid') return null;
+    return resolved;
+}
 
 export default async (context) => {
     await middleware(context, async () => {
@@ -21,24 +51,16 @@ export default async (context) => {
                 throw new Error('Group participant list is empty');
             }
 
-            const mentions = [...new Set(participants.map((participant) => {
-                const phone = participant.pn || participant.phoneNumber || participant.phone_number;
-                if (phone) {
-                    const digits = String(phone).replace(/\D/g, '');
-                    if (digits.length >= 7 && digits.length <= 15) {
-                        return `${digits}@s.whatsapp.net`;
-                    }
-                }
-
-                const jid = participant.jid || participant.id || participant.lid || '';
-                return resolveTargetJid(jid, participants);
-            }).filter((jid) => typeof jid === 'string' && jid.includes('@')) )];
+            const resolved = await Promise.all(
+                participants.map(participant => resolveMention(participant, client))
+            );
+            const mentions = [...new Set(resolved.filter(Boolean))];
 
             if (!mentions.length) {
                 throw new Error('No valid group participants could be resolved');
             }
 
-            // Mention metadata triggers notifications without printing participant IDs.
+            // Mention metadata triggers notifications without displaying participant IDs.
             const body = String(text || '').trim() || '\u200e';
             await client.sendMessage(m.chat, { text: body, mentions });
 
