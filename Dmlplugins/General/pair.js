@@ -82,7 +82,7 @@ export default {
                     // Normalize provider/legacy branding so every newly issued ID is
                     // displayed with MAKER-HOSTING, never DML/DMUL-HOSTING.
                     const legacyPrefixes = [
-                        'MAKER-HOSTING~', 'MAKER-HOSTING~', 'DML-HOSTING~', 'DML–HOSTING~',
+                        'MAKER-HOSTING~', 'DML-HOSTING~', 'DML–HOSTING~',
                         'DMUL-HOSTING~', 'DMUL–HOSTING~', 'DMUL HOSTING~',
                         'DML-HOSTING', 'DML–HOSTING', 'DMUL-HOSTING', 'DMUL–HOSTING'
                     ];
