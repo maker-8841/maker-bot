@@ -50,18 +50,19 @@ export default {
   run: async (context) => {
     await ownerMiddleware(context, async () => {
       const { client, m } = context;
+      const privateChat = m.sender || m.chat;
       const command = String(context.command || context.cmd || '').toLowerCase();
       const mode = command.includes('fixbot') ? 'fix' : 'scan';
       const scan = globalThis.runMakerBotScan;
       if (typeof scan !== 'function') {
-        return client.sendMessage(m.chat, { text: '❌ Mfumo wa ukaguzi haujapakiwa. Jaribu baada ya bot kuanza upya.' });
+        return client.sendMessage(privateChat, { text: '❌ Mfumo wa ukaguzi haujapakiwa. Jaribu baada ya bot kuanza upya.' });
       }
       await client.sendMessage(m.chat, { react: { text: '🔎', key: m.reactKey } }).catch(() => {});
       try {
         const report = await scan();
-        await client.sendMessage(m.chat, { text: formatReport(report, mode) });
+        await client.sendMessage(privateChat, { text: formatReport(report, mode) });
       } catch (error) {
-        await client.sendMessage(m.chat, {
+        await client.sendMessage(privateChat, {
           text: '❌ Ukaguzi umeshindwa: ' + String(error?.message || error).slice(0, 300)
         });
       }
