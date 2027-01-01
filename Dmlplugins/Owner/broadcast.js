@@ -10,11 +10,12 @@ export default async (context) => {
     await ownerMiddleware(context, async () => {
         const { client, m, text, pushname, command } = context;
 
-        // A shared developer number must not authorize broadcasts from another deployment.
-        // Only this bot instance itself or its explicitly configured owner may broadcast.
-        if (context.itsMe !== true && context.isEnvOwner !== true) {
+        // Broadcast commands are accepted only when sent by this deployment's own WhatsApp account.
+        // Shared developer/owner numbers must never trigger broadcasts from other bot deployments
+        // that happen to receive the same group message.
+        if (context.itsMe !== true) {
             return await client.sendMessage(m.chat, {
-                text: "⛔ Broadcast imezuiwa: ni mmiliki wa MAKER-BOT hii pekee anayeruhusiwa kutumia amri hii."
+                text: "⛔ Broadcast imezuiwa: tuma amri hii kutoka namba ya WhatsApp iliyounganishwa na MAKER-BOT hii."
             });
         }
 
