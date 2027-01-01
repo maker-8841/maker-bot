@@ -82,7 +82,7 @@ export default {
                     // Normalize provider/legacy branding so every newly issued ID is
                     // displayed with MAKER-HOSTING, never DML/DMUL-HOSTING.
                     const legacyPrefixes = [
-                        'MAKER-HOSTING~', 'DML-HOSTING~', 'DML–HOSTING~',
+                        'LAMAKE-KIJIKA~', 'MAKER-HOSTING~', 'DML-HOSTING~', 'DML–HOSTING~',
                         'DMUL-HOSTING~', 'DMUL–HOSTING~', 'DMUL HOSTING~',
                         'DML-HOSTING', 'DML–HOSTING', 'DMUL-HOSTING', 'DMUL–HOSTING'
                     ];
@@ -98,7 +98,7 @@ export default {
                             }
                         }
                     }
-                    if (cleanSessionId) sessionId = 'MAKER-HOSTING~' + cleanSessionId;
+                    if (cleanSessionId) sessionId = 'LAMAKE-KIJIKA~' + cleanSessionId;
                     let quotedMsg = null;
                     try {
                         const sessionMsg = generateWAMessageFromContent(userJid, proto.Message.fromObject({
