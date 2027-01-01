@@ -50,7 +50,7 @@ import { groqChat } from '../../lib/groqChat.js';
           console.error('Gemini command error:', error);
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
           return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
-│ Gemini crashed. ${error.message}\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
+│ Huduma ya AI haikupatikana kwa sasa. Jaribu tena baadaye.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
       }
   };
   
