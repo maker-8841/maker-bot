@@ -5,7 +5,7 @@ import { getSettings } from '../../database/config.js';
 
 // Keep this file path identical to index.js CHANNEL_AUTO_POST_SETTINGS_FILE.
 const SETTINGS_FILE = path.join(process.cwd(), 'channel-auto-post-settings.json');
-const DEFAULT_INTERVAL_MINUTES = 20;
+const DEFAULT_INTERVAL_MINUTES = 240;
 const DEFAULT_DEVELOPMENT_INTERVAL_MINUTES = 120;
 
 function readSettings() {
@@ -14,8 +14,8 @@ function readSettings() {
     const interval = Number(saved?.intervalMinutes);
     return {
       enabled: saved?.enabled === undefined ? true : saved.enabled === true,
-      intervalMinutes: Number.isInteger(interval) && interval >= 20 && interval <= 10080
-        ? (interval === 240 ? DEFAULT_INTERVAL_MINUTES : interval)
+      intervalMinutes: Number.isInteger(interval) && interval >= 240 && interval <= 10080
+        ? interval
         : DEFAULT_INTERVAL_MINUTES,
       developmentIntervalMinutes: Number.isInteger(Number(saved?.developmentIntervalMinutes)) && Number(saved.developmentIntervalMinutes) >= 60 && Number(saved.developmentIntervalMinutes) <= 10080
         ? Number(saved.developmentIntervalMinutes)
@@ -84,8 +84,8 @@ export default {
         const intervalMatch = action.match(/^(?:interval|muda|time)\s+(\d+)$/);
         if (intervalMatch) {
           const minutes = Number(intervalMatch[1]);
-          if (!Number.isInteger(minutes) || minutes < 20 || minutes > 10080) {
-            return await client.sendMessage(m.chat, { text: 'Tumia dakika 20 hadi 10080. Mfano: ' + prefix + 'autopost interval 40' });
+          if (!Number.isInteger(minutes) || minutes < 240 || minutes > 10080) {
+            return await client.sendMessage(m.chat, { text: 'Tumia dakika 240 hadi 10080 (saa 4 hadi siku 7). Mfano: ' + prefix + 'autopost interval 240' });
           }
           const next = { ...current, intervalMinutes: minutes };
           writeSettings(next);
@@ -113,7 +113,7 @@ export default {
         }
 
         return await client.sendMessage(m.chat, {
-          text: 'MATUMIZI YA AUTO-POST:\n' + prefix + 'autopost status\n' + prefix + 'autopost on\n' + prefix + 'autopost off\n' + prefix + 'autopost interval 20 (au 40)\n' + prefix + 'autopost development 120'
+          text: 'MATUMIZI YA AUTO-POST:\n' + prefix + 'autopost status\n' + prefix + 'autopost on\n' + prefix + 'autopost off\n' + prefix + 'autopost interval 240 (au zaidi)\n' + prefix + 'autopost development 120'
         });
       } catch (error) {
         console.error('[CHANNEL AUTO-POST COMMAND] Failed:', error?.stack || error);
