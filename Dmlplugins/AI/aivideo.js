@@ -35,7 +35,7 @@ export default {
         const apiKey = process.env.FAL_KEY || process.env.FAL_API_KEY;
         if (!apiKey) {
             return sendInteractive(client, m,
-                '⚙️ AI VIDEO haijaunganishwa bado. Weka FAL_KEY kwenye Heroku Config Vars. Usitume API key kwenye WhatsApp au hapa kwenye chat.');
+                '⚠️ Huduma hii haipatikani kwa sasa. Tafadhali jaribu tena baadaye.');
         }
 
         const { prompt, duration, resolution, aspect_ratio } = parseRequest(text);
@@ -148,8 +148,7 @@ export default {
             const detail = String(error?.response?.data?.detail || error?.response?.data?.error || error?.message || 'Unknown error').slice(0, 500);
             console.error('[MAKER AI VIDEO]', detail);
             await client.sendMessage(m.chat, {
-                text: '❌ *AI VIDEO imeshindwa kutengenezwa.*\n\nSababu: ' + detail +
-                    '\n\nHakuna haja ya kurudia mara nyingi kabla ya kukagua hali ya API na salio la provider.'
+                text: '⚠️ *Huduma ya AI VIDEO haikuweza kukamilisha ombi kwa sasa.* Tafadhali jaribu tena baadaye.'
             });
         } finally {
             activeJobs.delete(sender);
