@@ -1680,7 +1680,16 @@ app.get('/api/automation/autopost-settings', async (req, res) => {
   const recentPosts = Object.values(state.deliveries || {})
     .filter(item => item && typeof item === 'object')
     .slice(-20).reverse()
-    .map(item => ({ title: item.title || 'MAKER-BOT AI AutoPost', status: item.status || 'unknown', sentAt: item.sentAt || null, failedAt: item.failedAt || null, content: String(item.content || '').slice(0, 1200) }));
+    .map(item => ({
+      title: item.title || 'MAKER-BOT AI AutoPost',
+      status: item.status || 'unknown',
+      sentAt: item.sentAt || null,
+      failedAt: item.failedAt || null,
+      topic: item.topic || null,
+      language: item.language || null,
+      error: item.error || null,
+      content: String(item.content || '').slice(0, 1200)
+    }));
   res.json({
     ...settings,
     schedulerRunning: Boolean(channelAutoPostTimer),
