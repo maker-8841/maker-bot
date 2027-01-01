@@ -21,10 +21,10 @@ export default {
                     await client.chatModify({ clear: true, lastMessages }, m.chat);
                 }
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-                await sendInteractive(client, m, '╭─❏ 「 CLEARED 」\n│ \n│ Chat cleared from my view.\n│ Gone. All of it. 🧹\n╰───────────────\n> ©Dml');
+                await sendInteractive(client, m, '╭─❏ 「 CLEARED 」\n│ \n│ Chat cleared from my view.\n│ Gone. All of it. 🧹\n╰───────────────\n> © Powered by MAKER-TECH');
             } catch (error) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
-                await sendInteractive(client, m, '╭─❏ 「 ERROR 」\n│ \n│ Couldn\'t clear this chat.\n│ Try again.\n╰───────────────\n> ©Dml');
+                await sendInteractive(client, m, '╭─❏ 「 ERROR 」\n│ \n│ Couldn\'t clear this chat.\n│ Try again.\n╰───────────────\n> © Powered by MAKER-TECH');
             }
         });
     }
