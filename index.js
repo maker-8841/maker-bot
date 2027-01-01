@@ -1340,6 +1340,36 @@ function stopChannelAutoPoster() {
   }
 }
 
+async function getLightweightAutoPostImage(postType) {
+  // Optional small JPEG only. Polls stay native WhatsApp polls; no video is fetched.
+  const tags = { tip: 'technology,cybersecurity', tutorial: 'computer,programming', announcement: 'technology,communication', motivation: 'sunrise,nature' };
+  const query = tags[postType];
+  if (!query) return null;
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    let response;
+    try {
+      response = await fetch('https://loremflickr.com/640/360/' + encodeURIComponent(query), {
+        signal: controller.signal,
+        headers: { 'User-Agent': 'MAKER-BOT-AutoPost/1.0', 'Accept': 'image/jpeg,image/*' },
+        redirect: 'follow'
+      });
+    } finally { clearTimeout(timeout); }
+    if (!response.ok) throw new Error('Image provider HTTP ' + response.status);
+    const type = String(response.headers.get('content-type') || '').toLowerCase();
+    if (!type.startsWith('image/')) throw new Error('Image provider returned non-image content');
+    const raw = Buffer.from(await response.arrayBuffer());
+    if (!raw.length || raw.length > 5 * 1024 * 1024) throw new Error('Source image missing or too large');
+    let output = await sharp(raw, { failOn: 'none' }).rotate().resize({ width: 480, height: 270, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 58, mozjpeg: true }).toBuffer();
+    if (output.length > 200 * 1024) output = await sharp(raw, { failOn: 'none' }).rotate().resize({ width: 400, height: 225, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 42, mozjpeg: true }).toBuffer();
+    if (!output.length || output.length > 250 * 1024) throw new Error('Compressed image exceeds 250 KB');
+    return output;
+  } catch (error) {
+    console.warn('[CHANNEL AUTO-POST] Small image unavailable; sending text-only:', error?.message || error);
+    return null;
+  }
+}
 async function publishNextGitHubMessage(sock) {
   if (channelAutoPostInFlight) return;
   if (!isChannelSocketReady(sock)) return;
@@ -1536,7 +1566,15 @@ async function publishNextGitHubMessage(sock) {
     state.deliveries[reservedId] = { status: 'sending', title, content: storedContent, topic, language, postType, reservedAt: now.toISO() };
     state.deliveries = Object.fromEntries(Object.entries(state.deliveries).slice(-500));
     await writeChannelAutoPostState(state);
-    const result = await sock.sendMessage(CHANNEL_JID, poll ? { poll } : { text: content });
+    let result;
+    if (poll) {
+      result = await sock.sendMessage(CHANNEL_JID, { poll });
+    } else {
+      const imageBuffer = await getLightweightAutoPostImage(postType);
+      result = imageBuffer
+        ? await sock.sendMessage(CHANNEL_JID, { image: imageBuffer, caption: content })
+        : await sock.sendMessage(CHANNEL_JID, { text: content });
+    }
     const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
     state.deliveries[reservedId] = { status: 'sent', title, content: storedContent, topic, language, postType, sentAt, whatsappMessageId: result?.key?.id || null };
     state.lastPostedAt = sentAt;
