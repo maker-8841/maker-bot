@@ -1,7 +1,7 @@
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const box = (title, body) => `╭─❏ 「 ${title} 」\n│ \n│ ${body}\n╰───────────────\n> ©Dml`;
+const box = (title, body) => `╭─❏ 「 ${title} 」\n│ \n│ ${body}\n╰───────────────\n> © MAKER-TECH`;
 
 const runPinChat = (pin) => async (context) => {
     await ownerMiddleware(context, async () => {
