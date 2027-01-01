@@ -1247,7 +1247,7 @@ const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || '';
 const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check saved interval settings once per minute.
 const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json'); // Separate from WhatsApp credentials.
 const CHANNEL_AUTO_POST_SETTINGS_FILE = path.join(__dirname, 'channel-auto-post-settings.json');
-const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 20, developmentIntervalMinutes: 120 };
+const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 240, developmentIntervalMinutes: 120 };
 const CHANNEL_AUTO_POST_SCHEDULE_VERSION = '2026-12-31-newyear-cadence-v2';
 const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
 let channelAutoPostTimer = null;
@@ -1484,8 +1484,13 @@ async function publishNextGitHubMessage(sock) {
       return;
     }
 
-    const postTypes = ['tip', 'tutorial', 'announcement', 'motivation', 'poll'];
-    const postTypeIndex = Number.isInteger(state.postTypeIndex) ? state.postTypeIndex % postTypes.length : 0;
+    const postTypes = ['tip', 'tutorial', 'announcement', 'motivation', 'security', 'feature', 'community', 'poll'];
+    let postTypeIndex = Number.isInteger(state.postTypeIndex) ? state.postTypeIndex % postTypes.length : 0;
+    // Polls are limited to one per Tanzania calendar day. If today's poll was already sent,
+    // skip to a useful non-poll category instead of repeating a quiz.
+    if (postTypes[postTypeIndex] === 'poll' && state.lastPollPostedDate === today) {
+      postTypeIndex = (postTypeIndex + 1) % postTypes.length;
+    }
     const postType = postTypes[postTypeIndex];
     const language = state.nextLanguage === 'sw' ? 'sw' : 'en';
     const languageName = language === 'sw' ? 'Kiswahili' : 'English';
@@ -1494,7 +1499,10 @@ async function publishNextGitHubMessage(sock) {
       tutorial: 'mafunzo ya commands za MAKER-BOT na namna ya kuzitumia',
       announcement: 'taarifa na mwongozo kwa jamii ya MAKER-BOT bila kubuni vipengele',
       motivation: 'kujifunza teknolojia, ubunifu na maendeleo binafsi',
-      poll: 'maarifa ya teknolojia na usalama wa mtandao'
+      security: 'usalama wa WhatsApp, faragha, utapeli wa mtandaoni na ulinzi wa akaunti',
+      feature: 'matumizi halisi ya vipengele vya MAKER-BOT vilivyopo na faida zake',
+      community: 'ushiriki wa jamii, matumizi ya teknolojia Tanzania na mawazo ya wafuasi',
+      poll: 'swali moja la maarifa ya teknolojia, WhatsApp au usalama wa mtandao'
     };
     const topic = topics[postType];
     const previous = Object.values(state.deliveries).filter(x => x && ['sent', 'sending', 'unknown'].includes(x.status)).slice(-80);
@@ -1504,19 +1512,59 @@ async function publishNextGitHubMessage(sock) {
         tip: '💡 *DOKEZO LA TEKNOLOJIA*\n\nLinda akaunti zako kwa nenosiri refu na la kipekee. Washa uthibitishaji wa hatua mbili pale unapopatikana, na usishiriki misimbo ya siri.\n\nUsalama wako mtandaoni unaanza na maamuzi madogo ya kila siku. 🔐\n\n— *MAKER-BOT*',
         tutorial: '🤖 *MAFUNZO YA MAKER-BOT*\n\nIli kujua commands zinazopatikana, andika menu au help kwenye mazungumzo ya bot. Soma maelekezo ya command kabla ya kuitumia.\n\nTumia command kwa muundo ulioelekezwa ili kupata matokeo sahihi. ✅\n\n— *MAKER-BOT*',
         announcement: '📢 *TAARIFA KWA JAMII YA MAKER-BOT*\n\nKaribu kwenye Channel yetu. Tunashirikishana maarifa ya teknolojia, mafunzo ya matumizi ya bot na taarifa muhimu za kidijitali.\n\nEndelea kufuatilia na kushirikisha marafiki wanaopenda teknolojia. 🚀\n\n— *MAKER-BOT*',
-        motivation: '🌟 *UJUMBE WA LEO*\n\nUsidharau hatua ndogo unayopiga leo. Ujuzi wa teknolojia hujengwa kwa kujifunza, kufanya majaribio na kuboresha kila siku.\n\nAnza na ulicho nacho, jifunze hatua kwa hatua, kisha endelea mbele. 💪\n\n— *MAKER-BOT*'
+        motivation: '🌟 *UJUMBE WA LEO*\n\nUsidharau hatua ndogo unayopiga leo. Ujuzi wa teknolojia hujengwa kwa kujifunza, kufanya majaribio na kuboresha kila siku.\n\nAnza na ulicho nacho, jifunze hatua kwa hatua, kisha endelea mbele. 💪\n\n— *MAKER-BOT*',
+        security: '🔐 *USALAMA WA WHATSAPP*\n\nUsimpe mtu yeyote namba ya uthibitishaji au PIN yako ya WhatsApp. Ujumbe unaokuomba code kwa haraka unaweza kuwa jaribio la kuteka akaunti.\n\nThibitisha maombi kabla ya kuchukua hatua. — *MAKER-BOT*',
+        feature: '🤖 *TUMIA MAKER-BOT KWA VITENDO*\n\nChagua command kulingana na kazi unayotaka kufanya. Fungua menu ya bot, chagua huduma husika, kisha fuata muundo wake. — *MAKER-BOT*',
+        community: '🌍 *JAMII YA MAKER-BOT*\n\nNi mada gani ya teknolojia ungependa tuijadili zaidi? Shiriki wazo lako na tusaidiane kujifunza. — *MAKER-BOT*'
       },
       en: {
         tip: '💡 *TECH TIP*\n\nProtect your accounts with long, unique passwords. Enable two-step verification where available, and never share private security codes.\n\nYour online safety starts with small daily decisions. 🔐\n\n— *MAKER-BOT*',
         tutorial: '🤖 *MAKER-BOT QUICK GUIDE*\n\nTo explore available commands, send menu or help in the bot chat. Read each command instruction before using it.\n\nFollow the command format shown to get the expected result. ✅\n\n— *MAKER-BOT*',
         announcement: '📢 *A NOTE TO THE MAKER-BOT COMMUNITY*\n\nWelcome to our Channel. We share technology knowledge, bot usage guides and useful digital updates here.\n\nStay connected and share this Channel with friends who enjoy technology. 🚀\n\n— *MAKER-BOT*',
-        motivation: '🌟 *TODAY’S REMINDER*\n\nDo not underestimate small steps. Technology skills grow through learning, experimenting and improving consistently.\n\nStart with what you have, learn one step at a time, and keep moving forward. 💪\n\n— *MAKER-BOT*'
+        motivation: '🌟 *TODAY’S REMINDER*\n\nDo not underestimate small steps. Technology skills grow through learning, experimenting and improving consistently.\n\nStart with what you have, learn one step at a time, and keep moving forward. 💪\n\n— *MAKER-BOT*',
+        security: '🔐 *WHATSAPP SECURITY*\n\nNever share your WhatsApp verification code or PIN. Messages that pressure you to reveal a code may be attempts to take over your account.\n\nVerify requests before taking action. — *MAKER-BOT*',
+        feature: '🤖 *GET MORE FROM MAKER-BOT*\n\nChoose a command that matches the task you want to complete. Open the bot menu, select the relevant tool and follow its usage format. — *MAKER-BOT*',
+        community: '🌍 *MAKER-BOT COMMUNITY*\n\nWhich technology topic would you like us to explain next? Share your idea and let us learn together. — *MAKER-BOT*'
       }
     };
     let content = '';
     let poll = null;
     let storedContent = '';
-    if (postType === 'poll') {
+    const commandLessons = [
+      { command: '.time', purpose: 'kuonyesha muda wa Tanzania' },
+      { command: '.date', purpose: 'kuonyesha tarehe ya leo' },
+      { command: '.currency', purpose: 'kubadilisha thamani ya fedha kwa sarafu tofauti' },
+      { command: '.define', purpose: 'kueleza maana ya neno' },
+      { command: '.age', purpose: 'kuhesabu umri kwa kutumia tarehe ya kuzaliwa' },
+      { command: '.timezone', purpose: 'kuangalia muda wa eneo tofauti' },
+      { command: '.unit', purpose: 'kubadilisha vipimo' },
+      { command: '.base64', purpose: 'kusimba maandishi kwa Base64' },
+      { command: '.unbase64', purpose: 'kufungua maandishi ya Base64' },
+      { command: '.wordcount', purpose: 'kuhesabu maneno kwenye maandishi' },
+      { command: '.ping', purpose: 'kuangalia kama bot inajibu' }
+    ];
+    const lessonIndex = Number.isInteger(state.tutorialCommandIndex) ? state.tutorialCommandIndex % commandLessons.length : 0;
+    const lesson = commandLessons[lessonIndex];
+    if (postType === 'tutorial') {
+      const lessonFallback = language === 'sw'
+        ? `🤖 *MAFUNZO YA COMMAND: ${lesson.command}*\n\nCommand hii hutumika ${lesson.purpose}.\n\nAndika ${lesson.command} kwenye chat ya MAKER-BOT ili kuitumia. Hakikisha unaandika command kama ilivyo.\n\n— *MAKER-BOT*`
+        : `🤖 *COMMAND GUIDE: ${lesson.command}*\n\nThis command is used to ${lesson.purpose}.\n\nType ${lesson.command} in your MAKER-BOT chat to use it. Enter the command exactly as shown.\n\n— *MAKER-BOT*`;
+      try {
+        const generated = await groqChat({
+          messages: [
+            { role: 'system', content: language === 'sw'
+              ? 'Wewe ni mwalimu wa MAKER-BOT. Eleza command moja tu kwa Kiswahili rahisi, hatua za kuitumia na mfano mmoja. Usibuni uwezo tofauti na maelezo uliyopewa. Rudisha post pekee.'
+              : 'You are a MAKER-BOT tutor. Explain exactly one command in simple English, how to use it and one example. Do not invent features beyond the supplied description. Return only the post.' },
+            { role: 'user', content: `Fundisha command ${lesson.command}. Kazi yake: ${lesson.purpose}. Onyesha syntax ${lesson.command} na mfano unaofaa. Epuka kurudia post hizi: ${recent.join('\\n---\\n')}` }
+          ], temperature: 0.7, max_tokens: 280
+        });
+        content = String(generated?.reply || '').trim();
+      } catch (error) {
+        console.warn('[CHANNEL AUTO-POST] Command lesson generation failed:', error?.message || error);
+      }
+      if (!content || content.length > 1800 || content.toLowerCase().includes('menu au help')) content = lessonFallback;
+      storedContent = content;
+    } else if (postType === 'poll') {
       let question = '';
       let options = [];
       let correctAnswer = '';
@@ -1590,6 +1638,8 @@ async function publishNextGitHubMessage(sock) {
     const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
     state.deliveries[reservedId] = { status: 'sent', title, content: storedContent, topic, language, postType, sentAt, whatsappMessageId: result?.key?.id || null };
     state.lastPostedAt = sentAt;
+    if (postType === 'poll') state.lastPollPostedDate = today;
+    if (postType === 'tutorial') state.tutorialCommandIndex = (lessonIndex + 1) % commandLessons.length;
     state.postTypeIndex = (postTypeIndex + 1) % postTypes.length;
     state.lastSuccessfulLanguage = language;
     state.nextLanguage = language === 'sw' ? 'en' : 'sw';
@@ -1632,8 +1682,8 @@ function readChannelAutoPostSettings() {
   const developmentIntervalMinutes = Number(saved.developmentIntervalMinutes);
   return {
     enabled: saved.enabled === undefined ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.enabled : saved.enabled === true,
-    intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 10 && intervalMinutes <= 10080
-      ? (intervalMinutes === 240 ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes : intervalMinutes)
+    intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 240 && intervalMinutes <= 10080
+      ? intervalMinutes
       : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes,
     developmentIntervalMinutes: Number.isInteger(developmentIntervalMinutes) && developmentIntervalMinutes >= 60 && developmentIntervalMinutes <= 10080
       ? developmentIntervalMinutes
@@ -1644,8 +1694,8 @@ function readChannelAutoPostSettings() {
 function writeChannelAutoPostSettings(value = {}) {
   const intervalMinutes = Number(value.intervalMinutes);
   const developmentIntervalMinutes = Number(value.developmentIntervalMinutes ?? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.developmentIntervalMinutes);
-  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 10 || intervalMinutes > 10080) {
-    throw new Error('Muda wa post za kawaida lazima uwe kati ya dakika 10 na siku 7.');
+  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 240 || intervalMinutes > 10080) {
+    throw new Error('Muda wa post za kawaida lazima uwe angalau saa 4 na usizidi siku 7.');
   }
   if (!Number.isInteger(developmentIntervalMinutes) || developmentIntervalMinutes < 60 || developmentIntervalMinutes > 10080) {
     throw new Error('Muda wa mada za development lazima uwe kati ya dakika 60 na siku 7.');
