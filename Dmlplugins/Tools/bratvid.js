@@ -48,7 +48,7 @@ export default {
 
             const sticker = new Sticker(tempFile, {
                 pack: packname || 'p',
-                author: author || 'Dml [dev]',
+                author: author || 'MAKER-TECH',
                 type: StickerTypes.FULL,
                 categories: ['🤩', '🎉'],
                 id: '12345',
