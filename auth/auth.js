@@ -4,6 +4,7 @@ import { dirname } from 'path';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
+import { createDecipheriv, scryptSync } from 'crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -248,6 +249,55 @@ function importSessionFiles(parsed, sessionDir, credsPath) {
     return filesToWrite.length;
 }
 
+
+async function fetchHostedSessionFromDatabase(code) {
+    if (!/^[0-9a-f]{24}$/i.test(String(code || ''))) {
+        throw new Error('Invalid MAKER-HOSTING Session ID.');
+    }
+    const databaseUrl = process.env.DATABASE_URL;
+    const secret = String(process.env.SESSION_BACKUP_KEY || '').trim();
+    if (!databaseUrl || !secret) {
+        throw new Error('MAKER-HOSTING Session ID needs DATABASE_URL and SESSION_BACKUP_KEY in the bot environment.');
+    }
+
+    const key = /^[0-9a-f]{64}$/i.test(secret)
+        ? Buffer.from(secret, 'hex')
+        : scryptSync(secret, 'maker-hosting-session-v1', 32);
+
+    const { Pool } = await import('pg');
+    const pool = new Pool({
+        connectionString: databaseUrl,
+        ssl: { rejectUnauthorized: true },
+        max: 1,
+        connectionTimeoutMillis: 10000
+    });
+
+    try {
+        const result = await pool.query(
+            'SELECT payload FROM maker_private.hosting_sessions WHERE id = $1',
+            [String(code).toLowerCase()]
+        );
+        if (!result.rows.length) {
+            throw new Error('MAKER-HOSTING Session ID haijapatikana kwenye Supabase.');
+        }
+
+        const encrypted = Buffer.from(result.rows[0].payload);
+        if (encrypted.length < 30 || encrypted[0] !== 1) {
+            throw new Error('Stored MAKER-HOSTING Session ID has an unsupported format.');
+        }
+
+        const decipher = createDecipheriv('aes-256-gcm', key, encrypted.subarray(1, 13));
+        decipher.setAuthTag(encrypted.subarray(13, 29));
+        const plain = Buffer.concat([
+            decipher.update(encrypted.subarray(29)),
+            decipher.final()
+        ]);
+        return plain.toString('utf8');
+    } finally {
+        await pool.end().catch(() => {});
+    }
+}
+
 async function authenticationn() {
     try {
         const sessionDir = path.join(__dirname, '..', 'Session');
@@ -255,6 +305,13 @@ async function authenticationn() {
         const sessionFilePath = path.join(__dirname, '..', 'session.json');
 
         fs.mkdirSync(sessionDir, { recursive: true });
+
+        // Preserve an already initialized SQLite login. Never replace the active WhatsApp account.
+        const activeSqlitePath = path.join(sessionDir, 'auth.db');
+        if (fs.existsSync(activeSqlitePath) && fs.statSync(activeSqlitePath).size > 0) {
+            console.log('🛡️ [SESSION] Existing SQLite session preserved; external SESSION import skipped.');
+            return;
+        }
 
         // SESSION environment variable takes priority.
         let sessionData = process.env.SESSION || '';
@@ -292,6 +349,17 @@ async function authenticationn() {
                 console.log(
                     '❌ Could not retrieve session link: ' + error.message
                 );
+                return;
+            }
+        }
+
+        const hostedIdMatch = String(sessionData).trim().match(/^MAKER-HOSTING~([0-9a-f]{24})$/i);
+        if (hostedIdMatch) {
+            try {
+                sessionData = await fetchHostedSessionFromDatabase(hostedIdMatch[1]);
+                console.log('✅ [SESSION] MAKER-HOSTING Session ID retrieved from Supabase vault.');
+            } catch (error) {
+                console.log('❌ [SESSION] MAKER-HOSTING retrieval failed: ' + error.message);
                 return;
             }
         }
