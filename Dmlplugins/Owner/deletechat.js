@@ -13,7 +13,7 @@ export default async (context) => {
             return sendInteractive(client, m, `╭─❏ 「 DELETE 」
 │ Cannot delete this type of chat.
 ╰───────────────
-> ©Dml`);
+> © MAKER-TECH`);
         }
 
         try {
@@ -31,7 +31,7 @@ export default async (context) => {
             await sendInteractive(client, m, `╭─❏ 「 DELETED 」
 │ Chat deleted.
 ╰───────────────
-> ©Dml`);
+> © MAKER-TECH`);
         } catch (err) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             const msg = String(err?.message || err || '');
@@ -40,12 +40,12 @@ export default async (context) => {
 │ App state still syncing after connect.
 │ Wait a few seconds then try again.
 ╰───────────────
-> ©Dml`);
+> © MAKER-TECH`);
             }
             await sendInteractive(client, m, `╭─❏ 「 ERROR 」
 │ Failed to delete chat.
 ╰───────────────
-> ©Dml`);
+> © MAKER-TECH`);
         }
     });
 };
