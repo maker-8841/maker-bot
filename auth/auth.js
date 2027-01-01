@@ -38,7 +38,7 @@ function decodeSessionData(input) {
 
     // Support MAKER-PAIRING and older DML session formats.
     const PREFIXES = [
-        'LAMAKE-KIJIKA~',
+        'MAKER-HOSTING~',
         'MAKER-HOSTING~',
         'DML-HOSTING~',
         'DML–HOSTING~',
