@@ -1476,59 +1476,93 @@ async function publishNextGitHubMessage(sock) {
     let pollCorrectAnswer = '';
 
     for (let attempt = 0; attempt < 3; attempt++) {
-      const availableTopics = selectedTopicPool.filter(item => !recentTopics.includes(item));
-      const topicPool = availableTopics.length ? availableTopics : selectedTopicPool;
-      topic = topicPool[Math.floor(Math.random() * topicPool.length)];
+      try {
+        const availableTopics = selectedTopicPool.filter(item => !recentTopics.includes(item));
+        const topicPool = availableTopics.length ? availableTopics : selectedTopicPool;
+        topic = topicPool[Math.floor(Math.random() * topicPool.length)];
 
-      const { reply } = await groqChat({
-        messages: [
-          {
-            role: 'system',
-            content: language === 'sw'
-              ? 'Create one original, factually correct WhatsApp quiz poll in natural Kiswahili only. Return ONLY valid JSON with exactly three keys: "question" (a concise question), "options" (an array of exactly four short answer choices), and "correctAnswer" (the exact text of the one correct option). No markdown, no explanation, no extra keys. The four choices must be distinct and only one should be correct. Keep the question and all choices in Kiswahili.'
-              : 'Create one original, factually correct WhatsApp quiz poll in natural English only. Return ONLY valid JSON with exactly three keys: "question" (a concise question), "options" (an array of exactly four short answer choices), and "correctAnswer" (the exact text of the one correct option). No markdown, no explanation, no extra keys. The four choices must be distinct and only one should be correct. Keep the question and all choices in English.'
-          },
-          {
-            role: 'user',
-            content: `Create a fresh interactive poll for the MAKER-BOT WhatsApp Channel.
+        const { reply } = await groqChat({
+          messages: [
+            {
+              role: 'system',
+              content: language === 'sw'
+                ? 'Create one original, factually correct WhatsApp quiz poll in natural Kiswahili only. Return ONLY valid JSON with exactly three keys: "question" (a concise question), "options" (an array of exactly four short answer choices), and "correctAnswer" (the exact text of the one correct option). No markdown, no explanation, no extra keys. The four choices must be distinct and only one should be correct. Keep the question and all choices in Kiswahili.'
+                : 'Create one original, factually correct WhatsApp quiz poll in natural English only. Return ONLY valid JSON with exactly three keys: "question" (a concise question), "options" (an array of exactly four short answer choices), and "correctAnswer" (the exact text of the one correct option). No markdown, no explanation, no extra keys. The four choices must be distinct and only one should be correct. Keep the question and all choices in English.'
+            },
+            {
+              role: 'user',
+              content: `Create a fresh interactive poll for the MAKER-BOT WhatsApp Channel.
 Language: ${languageName} ONLY.
 Topic: ${topic}.
 Write the question and choices originally in that language, not as a translation. This must be a real multiple-choice quiz, not a normal text post. Do not reveal the answer. Keep the question under 180 characters and each of the four options concise. Avoid repeating previous questions or choices:
 ${recent.join('\n---\n') || 'No previous polls recorded.'}`
-          }
-        ],
-        temperature: 0.9,
-        max_tokens: 220
-      });
+            }
+          ],
+          temperature: 0.9,
+          max_tokens: 220
+        });
 
-      const raw = String(reply || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-      let parsed;
-      try { parsed = JSON.parse(raw); } catch { throw new Error('AI returned invalid poll JSON.'); }
-      const question = String(parsed?.question || '').trim();
-      const options = Array.isArray(parsed?.options) ? parsed.options.map(value => String(value).trim()) : [];
-      const correctAnswer = String(parsed?.correctAnswer || '').trim();
-      if (!question || question.length > 255 || options.length !== 4 || options.some(value => !value || value.length > 100)) {
-        throw new Error('AI returned an invalid quiz: question and exactly four short options are required.');
+        const raw = String(reply || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+        const parsed = JSON.parse(raw);
+        const question = String(parsed?.question || '').trim();
+        const options = Array.isArray(parsed?.options) ? parsed.options.map(value => String(value).trim()) : [];
+        const correctAnswer = String(parsed?.correctAnswer || '').trim();
+        if (!question || question.length > 255 || options.length !== 4 || options.some(value => !value || value.length > 100)) {
+          throw new Error('AI returned an invalid quiz: question and exactly four short options are required.');
+        }
+        if (new Set(options.map(value => value.toLowerCase())).size !== 4) {
+          throw new Error('AI returned duplicate quiz options.');
+        }
+        if (!correctAnswer || !options.some(option => option.toLowerCase() === correctAnswer.toLowerCase())) {
+          throw new Error('AI returned a quiz answer that does not exactly match one of the four options.');
+        }
+        const draft = [question, ...options].join(' | ');
+        const similarity = recent.reduce((maximum, previous) =>
+          Math.max(maximum, channelPostSimilarity(draft, previous)), 0);
+        if (similarity < 0.24) {
+          pollQuestion = question;
+          pollOptions = options;
+          pollCorrectAnswer = correctAnswer;
+          break;
+        }
+        console.warn(`[CHANNEL AUTO-POST] Similar poll blocked (similarity=${similarity.toFixed(2)}); generating a fresh question.`);
+      } catch (generationError) {
+        console.warn(`[CHANNEL AUTO-POST] AI quiz attempt ${attempt + 1}/3 failed:`, generationError?.message || generationError);
       }
-      if (new Set(options.map(value => value.toLowerCase())).size !== 4) {
-        throw new Error('AI returned duplicate quiz options.');
-      }
-      if (!correctAnswer || !options.some(option => option.toLowerCase() === correctAnswer.toLowerCase())) {
-        throw new Error('AI returned a quiz answer that does not exactly match one of the four options.');
-      }
-      const draft = [question, ...options].join(' | ');
-      const similarity = recent.reduce((maximum, previous) =>
-        Math.max(maximum, channelPostSimilarity(draft, previous)), 0);
-      if (similarity < 0.24) {
-        pollQuestion = question;
-        pollOptions = options;
-        pollCorrectAnswer = correctAnswer;
-        break;
-      }
-      console.warn(`[CHANNEL AUTO-POST] Similar poll blocked (similarity=${similarity.toFixed(2)}); generating a fresh question.`);
     }
 
-    if (!pollQuestion || pollOptions.length !== 4 || !pollCorrectAnswer) throw new Error('AI could not generate a fresh valid quiz after three attempts.');
+    // Keep the scheduled channel alive if the AI provider is unavailable or
+    // returns malformed JSON. Use a reviewed, non-repeating local quiz instead.
+    if (!pollQuestion) {
+      const fallbackPool = language === 'sw' ? [
+        { q: 'Ni njia ipi salama zaidi ya kulinda akaunti yako mtandaoni?', o: ['Tumia nenosiri imara na la kipekee', 'Shiriki nenosiri na marafiki', 'Tumia nenosiri moja kila mahali', 'Zima masasisho ya usalama'], a: 'Tumia nenosiri imara na la kipekee' },
+        { q: 'Kwa nini ni muhimu kuweka programu na simu katika masasisho?', o: ['Kupata maboresho na viraka vya usalama', 'Kuongeza matangazo tu', 'Kufuta akaunti zote', 'Kuzima intaneti'], a: 'Kupata maboresho na viraka vya usalama' },
+        { q: 'Ujumbe wenye kiungo cha kutia shaka ukifika, ufanye nini?', o: ['Thibitisha chanzo kabla ya kubofya', 'Bonyeza haraka', 'Tuma taarifa zako', 'Usome kwa kumtumia kila mtu'], a: 'Thibitisha chanzo kabla ya kubofya' },
+        { q: 'Kazi kuu ya hifadhi rudufu (backup) ni ipi?', o: ['Kurejesha data ikipotea', 'Kuongeza ukubwa wa skrini', 'Kubadilisha namba ya simu', 'Kuzima programu'], a: 'Kurejesha data ikipotea' }
+      ] : [
+        { q: 'Which practice best protects an online account?', o: ['Use a strong unique password', 'Share your password', 'Reuse one password everywhere', 'Disable security updates'], a: 'Use a strong unique password' },
+        { q: 'Why should apps and devices receive security updates?', o: ['To receive fixes and security improvements', 'To add adverts only', 'To delete all accounts', 'To disable the internet'], a: 'To receive fixes and security improvements' },
+        { q: 'What should you do with a suspicious link?', o: ['Verify the source before opening it', 'Open it immediately', 'Submit your private details', 'Forward it to everyone'], a: 'Verify the source before opening it' },
+        { q: 'What is the main purpose of a data backup?', o: ['Restore data after loss', 'Increase screen size', 'Change a phone number', 'Disable applications'], a: 'Restore data after loss' }
+      ];
+      const fallback = fallbackPool.find(item => {
+        const draft = [item.q, ...item.o].join(' | ');
+        const repeated = recent.some(previous => channelPostSimilarity(draft, previous) >= 0.24);
+        const alreadySent = Object.values(state.deliveries).some(item =>
+          item?.status === 'sent' && String(item.content || '') === draft
+        );
+        return !repeated && !alreadySent;
+      });
+      if (fallback) {
+        pollQuestion = fallback.q;
+        pollOptions = fallback.o;
+        pollCorrectAnswer = fallback.a;
+        topic = 'MAKER-BOT reviewed fallback quiz';
+        console.warn('[CHANNEL AUTO-POST] Using reviewed local quiz fallback.');
+      }
+    }
+
+    if (!pollQuestion || pollOptions.length !== 4 || !pollCorrectAnswer) throw new Error('AI and reviewed fallback quiz generation both failed.');
     const clean = [pollQuestion, ...pollOptions].join(' | ');
     const contentHash = crypto.createHash('sha256').update(clean.toLowerCase().replace(/\s+/g, ' ')).digest('hex');
     if (state.deliveries[contentHash]) throw new Error('AI returned content that was already published; the poll was blocked.');
