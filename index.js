@@ -94,6 +94,7 @@ import { smsg } from './handlers/smsg.js';
 import { rememberPoll } from './lib/pollSecrets.js';
 import { recordChannelPost, pickMediaFields } from './lib/groupStatusStore.js';
 import { getGitHubMessages } from './lib/githubMessages.js';
+import { startOscarSportsAutoPost, stopOscarSportsAutoPost } from './lib/oscarSportsAutoPost.js';
 import { groqChat } from './lib/groqChat.js';
 import { notifyOwnerOfUpdate, maybeSendTestUpdateAlert } from './lib/updateChecker.js';
 import { recordAntighostActivity } from './lib/antighostStore.js';
@@ -1023,11 +1024,18 @@ if (
 
       if (connection !== "open") {
         stopChannelAutoPoster();
+        stopOscarSportsAutoPost();
         if (global._dmlKeepalive) { clearInterval(global._dmlKeepalive); global._dmlKeepalive = null; }
         if (global._dmlDrainInterval) { clearInterval(global._dmlDrainInterval); global._dmlDrainInterval = null; }        if (global._dmlDrainTimer) { clearTimeout(global._dmlDrainTimer); global._dmlDrainTimer = null; }
         if (global._dmlGhost) { clearInterval(global._dmlGhost); global._dmlGhost = null; }
       }      if (connection === "open") {
         startChannelAutoPoster(client);
+        startOscarSportsAutoPost({
+          sock: client,
+          channelJid: CHANNEL_JID,
+          readState: readChannelAutoPostState,
+          writeState: writeChannelAutoPostState
+        });
         if (global._dmlReconnectTimer) {
           clearTimeout(global._dmlReconnectTimer);
           global._dmlReconnectTimer = null;
