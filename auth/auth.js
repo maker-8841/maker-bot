@@ -308,13 +308,16 @@ async function authenticationn() {
 
         // Preserve an already initialized SQLite login. Never replace the active WhatsApp account.
         const activeSqlitePath = path.join(sessionDir, 'auth.db');
-        if (fs.existsSync(activeSqlitePath) && fs.statSync(activeSqlitePath).size > 0) {
-            console.log('🛡️ [SESSION] Existing SQLite session preserved; external SESSION import skipped.');
+        const existingCredsPath = path.join(sessionDir, 'creds.json');
+        const hasExistingSqlite = fs.existsSync(activeSqlitePath) && fs.statSync(activeSqlitePath).size > 0;
+        const hasExistingCreds = fs.existsSync(existingCredsPath) && fs.statSync(existingCredsPath).size > 0;
+        if (hasExistingSqlite || hasExistingCreds) {
+            console.log('🛡️ [SESSION] Existing WhatsApp auth files preserved; external SESSION import skipped.');
             return;
         }
 
         // SESSION environment variable takes priority.
-        let sessionData = process.env.SESSION || '';
+        let sessionData = process.env.MAKER_HOSTING_SESSION_ID || process.env.SESSION_ID || process.env.SESSION || '';
 
         // Fall back to session.json when SESSION is not configured.
         if (!sessionData || sessionData === 'zokk') {
