@@ -4,6 +4,7 @@ import { resolveSenderJid } from '../../lib/lidResolver.js';
 function phoneJid(value) {
     if (!value) return null;
     const raw = String(value).trim();
+    if (raw.includes('@') && !/@(?:s\.whatsapp\.net|c\.us)$/i.test(raw)) return null;
     const digits = raw.replace(/\D/g, '');
     if (digits.length < 7 || digits.length > 15) return null;
     return `${digits}@s.whatsapp.net`;
