@@ -1,5 +1,6 @@
 import { generateWAMessageFromContent, proto, startPairing, isPairingActive } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { saveHostingSessionBundle } from '../../lib/hostingSessionVault.js';
 
 function cleanNumber(input) {
     let num = input.replace(/[\s\-\(\)\+\.]/g, '');
@@ -77,28 +78,23 @@ export default {
 │ Number: ${number}\n│ Code: *${formattedCode}*\n│ \n│ Copy the code above and paste\n│ it in your WhatsApp linked\n│ devices section. Hurry up,\n│ it expires quick.\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
                     }
                 },
-                onConnected: async ({ sessionId, userJid }) => {
-
-                    // Normalize provider/legacy branding so every newly issued ID is
-                    // displayed with MAKER-HOSTING, never DML/DMUL-HOSTING.
-                    const legacyPrefixes = [
-                        'MAKER-HOSTING~', 'DML-HOSTING~', 'DML–HOSTING~',
-                        'DMUL-HOSTING~', 'DMUL–HOSTING~', 'DMUL HOSTING~',
-                        'DML-HOSTING', 'DML–HOSTING', 'DMUL-HOSTING', 'DMUL–HOSTING'
-                    ];
-                    let cleanSessionId = String(sessionId || '').trim();
-                    let removedPrefix = true;
-                    while (removedPrefix) {
-                        removedPrefix = false;
-                        for (const legacyPrefix of legacyPrefixes) {
-                            if (cleanSessionId.toUpperCase().startsWith(legacyPrefix.toUpperCase())) {
-                                cleanSessionId = cleanSessionId.slice(legacyPrefix.length).trim();
-                                removedPrefix = true;
-                                break;
-                            }
-                        }
+                onConnected: async ({ sessionId: sessionBundle, userJid }) => {
+                    let sessionId;
+                    try {
+                        const vaultId = await saveHostingSessionBundle(sessionBundle);
+                        sessionId = 'MAKER-HOSTING~' + vaultId;
+                    } catch (vaultError) {
+                        console.error('[pair] secure MAKER-HOSTING vault save failed:', vaultError?.message || vaultError);
+                        await sendInteractive(client, m, `╭─❏ 「 Sᴇssɪᴏɴ Sᴀᴠᴇ Fᴀɪʟᴇᴅ」
+│ WhatsApp pairing imekamilika,
+│ lakini Session ID haijahifadhiwa
+│ kwenye MAKER HOSTING salama.
+│ Session ya bot hii haijaguswa.
+│ Tafadhali wasiliana na admin.
+╰───────────────
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`);
+                        return;
                     }
-                    if (cleanSessionId) sessionId = 'MAKER-HOSTING~' + cleanSessionId;
                     let quotedMsg = null;
                     try {
                         const sessionMsg = generateWAMessageFromContent(userJid, proto.Message.fromObject({
@@ -125,7 +121,7 @@ export default {
                     try {
                         await client.sendMessage(userJid, {
                             text: `╭─❏ 「 Sᴇssɪᴏɴ Cᴏɴɴᴇᴄᴛᴇᴅ」
-│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your Maker Bot bot!\n│ This ID does not expire.\n│ \n│ Repo: github.com/maker-8841/maker-bot\n│ Deploy: \n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
+│ Hii ni Session ID yako ya\n│ MAKER HOSTING. Iweke kwenye\n│ akaunti yako ya MAKER HOSTING\n│ ili kuunganisha bot yako.\n│ Ihifadhi kwa usalama.\n│ \n│ Platform: MAKER HOSTING\n│ Repo: github.com/maker-8841/maker-bot\n╰───────────────\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 Maker Tech`
                         }, quotedMsg ? { quoted: quotedMsg } : {});
                     } catch {}
 

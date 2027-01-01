@@ -1037,8 +1037,8 @@ if (
         startOscarSportsAutoPost({
           sock: client,
           channelJid: CHANNEL_JID,
-          readState: readChannelAutoPostState,
-          writeState: writeChannelAutoPostState
+          readState: readOscarSportsAutoPostState,
+          writeState: writeOscarSportsAutoPostState
         });
         if (global._dmlReconnectTimer) {
           clearTimeout(global._dmlReconnectTimer);
@@ -1294,6 +1294,24 @@ async function writeChannelAutoPostState(state) {
   // Write durable state before sending so a dyno restart cannot replay the same post.
   await updateSetting('channel_auto_post_state', durableState);
   writeJsonFileAtomically(CHANNEL_AUTO_POST_STATE_FILE, durableState);
+  return durableState;
+}
+
+async function readOscarSportsAutoPostState() {
+  const settings = await getSettings();
+  const saved = settings?.oscar_sports_auto_post_state;
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+  const legacy = settings?.channel_auto_post_state?.oscarSportsDeliveries;
+  return {
+    version: 1,
+    oscarSportsDeliveries: legacy && typeof legacy === 'object' && !Array.isArray(legacy) ? legacy : {}
+  };
+}
+
+async function writeOscarSportsAutoPostState(state) {
+  const deliveries = Object.entries(state.oscarSportsDeliveries || {}).slice(-500);
+  const durableState = { version: 1, oscarSportsDeliveries: Object.fromEntries(deliveries) };
+  await updateSetting('oscar_sports_auto_post_state', durableState);
   return durableState;
 }
 
