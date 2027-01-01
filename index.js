@@ -2071,9 +2071,11 @@ async function runSelfDiagnostics() {
         '\n\nMuda: ' + report.checkedAt;
       const activeSock = currentSock || global._dmlCurrentClient;
       if (isChannelSocketReady(activeSock)) {
-        for (const number of ADMIN_NUMBERS) {
-          try { await activeSock.sendMessage(number + '@s.whatsapp.net', { text: message }); }
-          catch (error) { console.warn('[SELF-DIAGNOSTICS] Owner alert failed:', error?.message || error); }
+        // Private diagnostics are sent to the bot owner only, never to all admins/users.
+        try {
+          await activeSock.sendMessage(DEV_NUMBER + '@s.whatsapp.net', { text: message });
+        } catch (error) {
+          console.warn('[SELF-DIAGNOSTICS] Owner alert failed:', error?.message || error);
         }
         lastDiagnosticsAlertAt = now;
       }
@@ -2081,9 +2083,8 @@ async function runSelfDiagnostics() {
       const activeSock = currentSock || global._dmlCurrentClient;
       if (isChannelSocketReady(activeSock)) {
         const recovery = '✅ *MAKER BOT — SYSTEM IMERUDI SALAMA*\n\nUkaguzi wa mwisho haujaona hitilafu kwenye vipengele vinavyofuatiliwa.\nMuda: ' + report.checkedAt;
-        for (const number of ADMIN_NUMBERS) {
-          try { await activeSock.sendMessage(number + '@s.whatsapp.net', { text: recovery }); } catch {}
-        }
+        // Recovery notices are private to the bot owner only.
+        try { await activeSock.sendMessage(DEV_NUMBER + '@s.whatsapp.net', { text: recovery }); } catch {}
       }
     }
     lastDiagnosticsFingerprint = fingerprint;
