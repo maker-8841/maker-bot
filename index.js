@@ -1023,7 +1023,9 @@ if (
       const { connection, lastDisconnect } = update;
       const reason = lastDisconnect?.error ? new Boom(lastDisconnect.error).output.statusCode : null;
 
-      if (connection !== "open") {
+      // Baileys also emits partial connection.update events without a connection field.
+      // Do not stop scheduled Channel posts for those unrelated updates.
+      if (connection && connection !== "open") {
         stopChannelAutoPoster();
         stopOscarSportsAutoPost();
         stopHolidayCalendarAutoPost();
