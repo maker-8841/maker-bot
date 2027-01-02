@@ -1311,7 +1311,7 @@ const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || '';
 const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check saved interval settings once per minute.
 const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json'); // Separate from WhatsApp credentials.
 const CHANNEL_AUTO_POST_SETTINGS_FILE = path.join(__dirname, 'channel-auto-post-settings.json');
-const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 240, developmentIntervalMinutes: 120 };
+const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 240, developmentIntervalMinutes: 120, channelId: 'lipa-supervisor' };
 const CHANNEL_AUTO_POST_SCHEDULE_VERSION = '2026-12-31-newyear-cadence-v2';
 const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
 let channelAutoPostTimer = null;
@@ -1499,6 +1499,9 @@ async function publishNextGitHubMessage(sock) {
   let reservedId = null;
 
   try {
+    const autoPostTarget = await resolveManagedDashboardChannel(sock, settings.channelId);
+    const autoPostChannelJid = autoPostTarget.jid;
+
     // New Year's campaign uses concise text announcements (not quiz polls).
     // Keep alternating English and Kiswahili, and preserve the normal quiz
     // auto-post flow after the campaign window.
@@ -1549,7 +1552,7 @@ async function publishNextGitHubMessage(sock) {
         language, reservedAt: now.toISO()
       };
       await writeChannelAutoPostState(state);
-      const result = await sock.sendMessage(CHANNEL_JID, { text: content });
+      const result = await sock.sendMessage(autoPostChannelJid, { text: content });
       const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
       state.deliveries[reservedId] = {
         status: 'sent', title, content, topic: isMidnightGreeting ? 'New Year 2027 midnight greeting' : 'New Year preparation',
@@ -1562,7 +1565,7 @@ async function publishNextGitHubMessage(sock) {
       state.lastError = null;
       state.lastFailureAt = null;
       await writeChannelAutoPostState(state);
-      console.log(`[CHANNEL AUTO-POST] NEW YEAR TEXT SUCCESS language=${language} midnight=${isMidnightGreeting} jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+      console.log(`[CHANNEL AUTO-POST] NEW YEAR TEXT SUCCESS language=${language} midnight=${isMidnightGreeting} jid=${autoPostChannelJid} messageId=${result?.key?.id || 'unknown'}`);
       return;
     }
 
@@ -1781,12 +1784,12 @@ async function publishNextGitHubMessage(sock) {
     await writeChannelAutoPostState(state);
     let result;
     if (poll) {
-      result = await sock.sendMessage(CHANNEL_JID, { poll });
+      result = await sock.sendMessage(autoPostChannelJid, { poll });
     } else {
       const imageBuffer = await getLightweightAutoPostImage(postType);
       result = imageBuffer
-        ? await sock.sendMessage(CHANNEL_JID, { image: imageBuffer, caption: content })
-        : await sock.sendMessage(CHANNEL_JID, { text: content });
+        ? await sock.sendMessage(autoPostChannelJid, { image: imageBuffer, caption: content })
+        : await sock.sendMessage(autoPostChannelJid, { text: content });
     }
     const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
     state.deliveries[reservedId] = { status: 'sent', title, content: storedContent, topic, language, postType, sentAt, whatsappMessageId: result?.key?.id || null };
@@ -1837,6 +1840,9 @@ function readChannelAutoPostSettings() {
   const saved = readJsonFile(CHANNEL_AUTO_POST_SETTINGS_FILE, {});
   const intervalMinutes = Number(saved.intervalMinutes);
   const developmentIntervalMinutes = Number(saved.developmentIntervalMinutes);
+  const channelId = Object.prototype.hasOwnProperty.call(MANAGED_DASHBOARD_CHANNELS, saved.channelId)
+    ? saved.channelId
+    : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.channelId;
   return {
     enabled: saved.enabled === undefined ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.enabled : saved.enabled === true,
     intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 240 && intervalMinutes <= 10080
@@ -1844,7 +1850,8 @@ function readChannelAutoPostSettings() {
       : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes,
     developmentIntervalMinutes: Number.isInteger(developmentIntervalMinutes) && developmentIntervalMinutes >= 60 && developmentIntervalMinutes <= 10080
       ? developmentIntervalMinutes
-      : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.developmentIntervalMinutes
+      : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.developmentIntervalMinutes,
+    channelId
   };
 }
 
@@ -1857,7 +1864,11 @@ function writeChannelAutoPostSettings(value = {}) {
   if (!Number.isInteger(developmentIntervalMinutes) || developmentIntervalMinutes < 60 || developmentIntervalMinutes > 10080) {
     throw new Error('Muda wa mada za development lazima uwe kati ya dakika 60 na siku 7.');
   }
-  const settings = { enabled: value.enabled === true, intervalMinutes, developmentIntervalMinutes };
+  const channelId = String(value.channelId || DEFAULT_CHANNEL_AUTO_POST_SETTINGS.channelId);
+  if (!Object.prototype.hasOwnProperty.call(MANAGED_DASHBOARD_CHANNELS, channelId)) {
+    throw new Error('Chagua mojawapo ya Channels zilizoidhinishwa.');
+  }
+  const settings = { enabled: value.enabled === true, intervalMinutes, developmentIntervalMinutes, channelId };
   writeJsonFileAtomically(CHANNEL_AUTO_POST_SETTINGS_FILE, settings);
   return settings;
 }
