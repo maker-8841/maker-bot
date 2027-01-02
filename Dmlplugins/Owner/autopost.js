@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import { withChannelCommandAccess } from '../../lib/channelCommandAccess.js';
 import { getSettings } from '../../database/config.js';
 
 // Keep this file path identical to index.js CHANNEL_AUTO_POST_SETTINGS_FILE.
@@ -41,7 +41,7 @@ export default {
   aliases: ['channelautopost', 'autochannelpost', 'makertechautopost', 'makertechauto'],
   description: 'Simamia AutoPost ya MAKER-TECH bila kuathiri LIPA SUPERVISOR VODACOM.',
   run: async (context) => {
-    await ownerMiddleware(context, async () => {
+    await withChannelCommandAccess(context, 'MAKERTECH', async () => {
       const { client, m, text = '', prefix = '.' } = context;
       const action = String(text).trim().toLowerCase();
       try {
