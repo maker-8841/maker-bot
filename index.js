@@ -1930,7 +1930,9 @@ app.post('/api/automation/content-chat', express.json({ limit: '100kb' }), async
         'Usijibu kama mshauri wa LIPA SUPERVISOR VODACOM. Usitengeneze maudhui ya mauzo ya Vodacom, usimamizi wa mawakala wa Vodacom au huduma za LIPA SUPERVISOR.',
         'Mtumiaji akiomba mada ya LIPA SUPERVISOR au Vodacom, mweleze kwa heshima kuwa yuko kwenye dashboard ya MAKER-TECH na amfungue LIPA SUPERVISOR VODACOM.',
         'Zungumza kwa Kiswahili cha kawaida isipokuwa mtumiaji aombe lugha nyingine. Jadili mawazo, pendekeza mada na andaa rasimu zinazohusu MAKER-TECH pekee.',
-        'Usibuni huduma, bei, taratibu au ahadi ambazo hazijathibitishwa. Usichapishe wala kutuma post; andaa rasimu tu kwa idhini ya binadamu.'
+        'Usibuni huduma, bei, taratibu au ahadi ambazo hazijathibitishwa. Andaa rasimu tu; usidai umetuma au kuchapisha ikiwa mfumo haujafanya hivyo.',
+        'Mtindo wa majibu: kuwa mfupi, wa kawaida na wa kirafiki. Jibu swali moja kwa moja; eleza zaidi tu ukiombwa au inapohitajika. Usitumie alama za nyota (*), bold, vichwa vikubwa au emoji nyingi. Tumia maandishi rahisi na orodha fupi pale tu zinaposaidia.',
+        'Elewa amri za mtumiaji kwa Kiswahili cha kawaida. Ikiwa anaomba kitendo ambacho API hii haijaunganishwa nacho, eleza kwa sentensi fupi kuwa bado hakiwezi kutekelezwa; usijifanye umekifanya.'
       ].join(' ')
     },
     'lipa-supervisor': {
@@ -1941,7 +1943,9 @@ app.post('/api/automation/content-chat', express.json({ limit: '100kb' }), async
         'Usijibu kama mshauri wa MAKER-TECH. Usitengeneze matangazo ya teknolojia, mifumo ya kidijitali au huduma za MAKER-TECH.',
         'Mtumiaji akiomba mada ya MAKER-TECH au huduma za teknolojia, mweleze kwa heshima kuwa yuko kwenye dashboard ya LIPA SUPERVISOR VODACOM na amfungue MAKER-TECH.',
         'Zungumza kwa Kiswahili cha kawaida isipokuwa mtumiaji aombe lugha nyingine. Tumia mtindo wenye kichwa kinachovutia, hatua za vitendo, hamasa fupi, emoji zinazofaa na hitimisho lenye nguvu.',
-        'Usibuni taratibu rasmi za Vodacom, ada, namba za mawasiliano, masharti au ahadi za mapato/mafanikio. Usichapishe wala kutuma post; andaa rasimu tu kwa idhini ya binadamu.'
+        'Usibuni taratibu rasmi za Vodacom, ada, namba za mawasiliano, masharti au ahadi za mapato/mafanikio. Andaa rasimu tu; usidai umetuma au kuchapisha ikiwa mfumo haujafanya hivyo.',
+        'Mtindo wa majibu: kuwa mfupi, wa kawaida na wa kirafiki. Jibu swali moja kwa moja; eleza zaidi tu ukiombwa au inapohitajika. Usitumie alama za nyota (*), bold, vichwa vikubwa au emoji nyingi. Tumia maandishi rahisi na orodha fupi pale tu zinaposaidia.',
+        'Elewa amri za mtumiaji kwa Kiswahili cha kawaida. Ikiwa anaomba kitendo ambacho API hii haijaunganishwa nacho, eleza kwa sentensi fupi kuwa bado hakiwezi kutekelezwa; usijifanye umekifanya.'
       ].join(' ')
     }
   };
@@ -1957,7 +1961,7 @@ app.post('/api/automation/content-chat', express.json({ limit: '100kb' }), async
   }
   const system = { role: 'system', content: profile.system + ' Jina la Channel inayosimamiwa sasa ni ' + profile.name + '. Majibu yote yabaki ndani ya mada na hadhira ya Channel hii pekee.' };
   try {
-    const result = await groqChat({ messages: [system, ...messages], temperature: 0.75, max_tokens: 1200 });
+    const result = await groqChat({ messages: [system, ...messages], temperature: 0.75, max_tokens: 650 });
     return res.json({ success: true, channelId, reply: result.reply });
   } catch (error) {
     console.error('[CONTENT ASSISTANT]', error?.message || error);
