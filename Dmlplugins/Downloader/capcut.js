@@ -16,7 +16,7 @@ export default {
     if (!/capcut\.com/i.test(text)) return sendInteractive(client, m, fmt("That doesn't look like a CapCut link."));
     try {
       const media = await tryChain('CapCut', [
-        () => resolveNexrayDownload('/downloader/v1/capcut', text.trim()),
+        () => resolveNexrayDownload('/downloader/capcut', text.trim()),
         async () => {
           const d = await dlFetchJson(`https://api.siputzx.my.id/api/d/capcut?url=${encodeURIComponent(text.trim())}`, { timeout: 60000 });
           const r = d.data || d.result || {};
