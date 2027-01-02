@@ -1881,7 +1881,8 @@ function startChannelAutoPoster(sock, options = {}) {
   }
 
   const settings = readChannelAutoPostSettings();
-  console.log(`[CHANNEL AUTO-POST] Scheduler ready. Enabled=${settings.enabled}; interval=${settings.intervalMinutes} minutes. Channel: ${CHANNEL_JID}`);
+  const selectedChannel = MANAGED_DASHBOARD_CHANNELS[settings.channelId] || MANAGED_DASHBOARD_CHANNELS['lipa-supervisor'];
+  console.log(`[CHANNEL AUTO-POST] Scheduler ready. Enabled=${settings.enabled}; interval=${settings.intervalMinutes} minutes. Channel: ${selectedChannel.name}`);
   // Normal reconnects check immediately. Self-repair can restore only the timer
   // without triggering an extra publication attempt.
   if (options.runImmediately !== false) {
@@ -1913,7 +1914,7 @@ const CHANNEL_API_KEY = process.env.CHANNEL_API_KEY || '';
 const channelApiDeliveries = new Map();
 const channelApiInFlight = new Set();
 
-app.post('/api/automation/content-chat', express.json({ limit: '40kb' }), async (req, res) => {
+app.post('/api/automation/content-chat', express.json({ limit: '100kb' }), async (req, res) => {
   const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
   const expectedKey = Buffer.from(String(CHANNEL_API_KEY));
   if (!CHANNEL_API_KEY || suppliedKey.length !== expectedKey.length || !crypto.timingSafeEqual(suppliedKey, expectedKey)) {
@@ -2035,10 +2036,12 @@ app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async
 
   channelApiInFlight.add(messageId);
   channelApiDeliveries.set(messageId, 'sending');
+  let sendStarted = false;
 
   try {
     const target = await resolveManagedDashboardChannel(sock, channelId);
     const message = `*${title}*\n\n${text}`;
+    sendStarted = true;
     const result = await sock.sendMessage(target.jid, { text: message });
     channelApiDeliveries.set(messageId, 'sent');
 
@@ -2054,13 +2057,16 @@ app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async
   } catch (error) {
     // Never retry automatically: WhatsApp may have accepted the message before
     // the connection failed while returning the acknowledgement.
-    channelApiDeliveries.set(messageId, 'unknown');
-    console.error('[MAKER CHANNEL AUTOMATION] Delivery status unknown:', error?.message || error);
+    const deliveryStatus = sendStarted ? 'unknown' : 'failed';
+    channelApiDeliveries.set(messageId, deliveryStatus);
+    console.error('[MAKER CHANNEL AUTOMATION] Delivery error:', error?.message || error);
     return res.status(502).json({
       success: false,
-      status: 'unknown',
-      error: 'Delivery status unknown. Do not retry.'
-          });
+      status: deliveryStatus,
+      error: sendStarted
+        ? 'Delivery status unknown. Do not retry.'
+        : 'Channel haikuweza kuthibitishwa. Hakuna ujumbe uliotumwa; kagua link na ujaribu tena kwa rasimu mpya.'
+    });
   } finally {
     channelApiInFlight.delete(messageId);
   }
