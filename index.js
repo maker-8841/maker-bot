@@ -132,6 +132,24 @@ console.clear();
 const CHANNEL_JID = '120363405329519857@newsletter';
 const CHANNEL_LINK = 'https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s';
 
+// Allowlisted targets for the MAKER CHANNEL MESSAGES dashboard only.
+const MANAGED_DASHBOARD_CHANNELS = Object.freeze({
+  'maker-tech': { name: 'MAKER-TECH AND ONLINE SERVICES', inviteCode: '0029VbChGL7Id7nSC7r26Y28' },
+  'lipa-supervisor': { name: 'LIPA SUPERVISOR VODACOM', inviteCode: '0029VbBxpbWGehEFobmStf1s' }
+});
+const managedChannelJidCache = new Map();
+
+async function resolveManagedDashboardChannel(sock, channelId) {
+  const target = MANAGED_DASHBOARD_CHANNELS[channelId] || MANAGED_DASHBOARD_CHANNELS['lipa-supervisor'];
+  const cached = managedChannelJidCache.get(channelId);
+  if (cached && cached.expiresAt > Date.now()) return { ...target, jid: cached.jid };
+  const metadata = await sock.newsletterMetadata('invite', target.inviteCode, 'GUEST');
+  const jid = typeof metadata?.id === 'string' ? metadata.id : '';
+  if (!jid.endsWith('@newsletter')) throw new Error('WhatsApp haikuweza kuthibitisha Channel iliyochaguliwa.');
+  managedChannelJidCache.set(channelId, { jid, expiresAt: Date.now() + 10 * 60 * 1000 });
+  return { ...target, jid };
+}
+
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
 // Namba ya pairing imeachwa tofauti na namba za admin.
 const DEV_NUMBER = '255757518841';
@@ -1293,7 +1311,7 @@ const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || '';
 const CHANNEL_AUTO_POST_INTERVAL_MS = 60 * 1000; // Check saved interval settings once per minute.
 const CHANNEL_AUTO_POST_STATE_FILE = path.join(sessionName, 'channel-auto-post-state.json'); // Separate from WhatsApp credentials.
 const CHANNEL_AUTO_POST_SETTINGS_FILE = path.join(__dirname, 'channel-auto-post-settings.json');
-const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 240, developmentIntervalMinutes: 120 };
+const DEFAULT_CHANNEL_AUTO_POST_SETTINGS = { enabled: true, intervalMinutes: 240, developmentIntervalMinutes: 120, channelId: 'lipa-supervisor' };
 const CHANNEL_AUTO_POST_SCHEDULE_VERSION = '2026-12-31-newyear-cadence-v2';
 const GITHUB_DELIVERIES_FILE = path.join(sessionName, 'github-webhook-deliveries.json');
 let channelAutoPostTimer = null;
@@ -1481,6 +1499,9 @@ async function publishNextGitHubMessage(sock) {
   let reservedId = null;
 
   try {
+    const autoPostTarget = await resolveManagedDashboardChannel(sock, settings.channelId);
+    const autoPostChannelJid = autoPostTarget.jid;
+
     // New Year's campaign uses concise text announcements (not quiz polls).
     // Keep alternating English and Kiswahili, and preserve the normal quiz
     // auto-post flow after the campaign window.
@@ -1531,7 +1552,7 @@ async function publishNextGitHubMessage(sock) {
         language, reservedAt: now.toISO()
       };
       await writeChannelAutoPostState(state);
-      const result = await sock.sendMessage(CHANNEL_JID, { text: content });
+      const result = await sock.sendMessage(autoPostChannelJid, { text: content });
       const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
       state.deliveries[reservedId] = {
         status: 'sent', title, content, topic: isMidnightGreeting ? 'New Year 2027 midnight greeting' : 'New Year preparation',
@@ -1544,7 +1565,7 @@ async function publishNextGitHubMessage(sock) {
       state.lastError = null;
       state.lastFailureAt = null;
       await writeChannelAutoPostState(state);
-      console.log(`[CHANNEL AUTO-POST] NEW YEAR TEXT SUCCESS language=${language} midnight=${isMidnightGreeting} jid=${CHANNEL_JID} messageId=${result?.key?.id || 'unknown'}`);
+      console.log(`[CHANNEL AUTO-POST] NEW YEAR TEXT SUCCESS language=${language} midnight=${isMidnightGreeting} jid=${autoPostChannelJid} messageId=${result?.key?.id || 'unknown'}`);
       return;
     }
 
@@ -1763,12 +1784,12 @@ async function publishNextGitHubMessage(sock) {
     await writeChannelAutoPostState(state);
     let result;
     if (poll) {
-      result = await sock.sendMessage(CHANNEL_JID, { poll });
+      result = await sock.sendMessage(autoPostChannelJid, { poll });
     } else {
       const imageBuffer = await getLightweightAutoPostImage(postType);
       result = imageBuffer
-        ? await sock.sendMessage(CHANNEL_JID, { image: imageBuffer, caption: content })
-        : await sock.sendMessage(CHANNEL_JID, { text: content });
+        ? await sock.sendMessage(autoPostChannelJid, { image: imageBuffer, caption: content })
+        : await sock.sendMessage(autoPostChannelJid, { text: content });
     }
     const sentAt = DateTime.now().setZone('Africa/Dar_es_Salaam').toISO();
     state.deliveries[reservedId] = { status: 'sent', title, content: storedContent, topic, language, postType, sentAt, whatsappMessageId: result?.key?.id || null };
@@ -1819,6 +1840,9 @@ function readChannelAutoPostSettings() {
   const saved = readJsonFile(CHANNEL_AUTO_POST_SETTINGS_FILE, {});
   const intervalMinutes = Number(saved.intervalMinutes);
   const developmentIntervalMinutes = Number(saved.developmentIntervalMinutes);
+  const channelId = Object.prototype.hasOwnProperty.call(MANAGED_DASHBOARD_CHANNELS, saved.channelId)
+    ? saved.channelId
+    : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.channelId;
   return {
     enabled: saved.enabled === undefined ? DEFAULT_CHANNEL_AUTO_POST_SETTINGS.enabled : saved.enabled === true,
     intervalMinutes: Number.isInteger(intervalMinutes) && intervalMinutes >= 240 && intervalMinutes <= 10080
@@ -1826,7 +1850,8 @@ function readChannelAutoPostSettings() {
       : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.intervalMinutes,
     developmentIntervalMinutes: Number.isInteger(developmentIntervalMinutes) && developmentIntervalMinutes >= 60 && developmentIntervalMinutes <= 10080
       ? developmentIntervalMinutes
-      : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.developmentIntervalMinutes
+      : DEFAULT_CHANNEL_AUTO_POST_SETTINGS.developmentIntervalMinutes,
+    channelId
   };
 }
 
@@ -1839,7 +1864,11 @@ function writeChannelAutoPostSettings(value = {}) {
   if (!Number.isInteger(developmentIntervalMinutes) || developmentIntervalMinutes < 60 || developmentIntervalMinutes > 10080) {
     throw new Error('Muda wa mada za development lazima uwe kati ya dakika 60 na siku 7.');
   }
-  const settings = { enabled: value.enabled === true, intervalMinutes, developmentIntervalMinutes };
+  const channelId = String(value.channelId || DEFAULT_CHANNEL_AUTO_POST_SETTINGS.channelId);
+  if (!Object.prototype.hasOwnProperty.call(MANAGED_DASHBOARD_CHANNELS, channelId)) {
+    throw new Error('Chagua mojawapo ya Channels zilizoidhinishwa.');
+  }
+  const settings = { enabled: value.enabled === true, intervalMinutes, developmentIntervalMinutes, channelId };
   writeJsonFileAtomically(CHANNEL_AUTO_POST_SETTINGS_FILE, settings);
   return settings;
 }
@@ -1883,6 +1912,42 @@ const CHANNEL_API_KEY = process.env.CHANNEL_API_KEY || '';
 // records "sending" before calling this endpoint, so uncertain deliveries are not retried.
 const channelApiDeliveries = new Map();
 const channelApiInFlight = new Set();
+
+app.post('/api/automation/content-chat', express.json({ limit: '40kb' }), async (req, res) => {
+  const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
+  const expectedKey = Buffer.from(String(CHANNEL_API_KEY));
+  if (!CHANNEL_API_KEY || suppliedKey.length !== expectedKey.length || !crypto.timingSafeEqual(suppliedKey, expectedKey)) {
+    return res.status(401).json({ success: false, error: 'Unauthorized' });
+  }
+  const incoming = Array.isArray(req.body?.messages) ? req.body.messages.slice(-16) : [];
+  const messages = incoming
+    .filter(item => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
+    .map(item => ({ role: item.role, content: item.content.trim().slice(0, 4000) }))
+    .filter(item => item.content);
+  if (!messages.length || messages[messages.length - 1].role !== 'user') {
+    return res.status(400).json({ success: false, error: 'Tuma ujumbe wako kwanza.' });
+  }
+  const system = {
+    role: 'system',
+    content: [
+      'Wewe ni MAKER-TECH Content Assistant ndani ya dashboard ya MAKER CHANNEL MESSAGES.',
+      'Zungumza kwa Kiswahili cha kawaida isipokuwa mtumiaji aombe lugha nyingine.',
+      'Wewe ni mshauri wa maudhui: jadili mawazo, pendekeza mada za leo, uliza maswali mafupi pale panapohitajika, kubali marekebisho na andaa rasimu za WhatsApp Channel.',
+      'Usitume wala kuchapisha chochote. Wewe unashauri na kuandaa rasimu tu; binadamu ndiye ataamua na kuidhinisha.',
+      'Kwa LIPA SUPERVISOR VODACOM, toa maudhui ya vitendo kuhusu huduma kwa wateja, mauzo na hamasa kwa mawakala. Usibuni taratibu rasmi, ada, namba za mawasiliano au ahadi za Vodacom.',
+      'Kwa MAKER-TECH AND ONLINE SERVICES, lenga taarifa za teknolojia, huduma za kidijitali, matumizi ya mifumo na matangazo ya huduma bila kubuni taarifa zisizothibitishwa.',
+      'Ukiombwa rasimu, toa ujumbe kamili unaoweza kunakiliwa, wenye kichwa kinachoeleweka, maelezo yenye mtiririko na hitimisho linalofaa.',
+      'Jibu kwa ushirikiano na heshima. Usidai kuwa umetuma post.'
+    ].join(' ')
+  };
+  try {
+    const result = await groqChat({ messages: [system, ...messages], temperature: 0.75, max_tokens: 1200 });
+    return res.json({ success: true, reply: result.reply });
+  } catch (error) {
+    console.error('[CONTENT ASSISTANT]', error?.message || error);
+    return res.status(502).json({ success: false, error: 'AI haipatikani kwa sasa. Jaribu tena baada ya muda.' });
+  }
+});
 
 app.get('/api/automation/autopost-settings', async (req, res) => {
   const suppliedKey = Buffer.from(String(req.get('x-api-key') || ''));
@@ -1944,8 +2009,9 @@ app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async
   const messageId = typeof body.messageId === 'string' ? body.messageId.trim() : '';
   const title = typeof body.title === 'string' ? body.title.trim() : '';
   const text = typeof body.text === 'string' ? body.text.trim() : '';
+  const channelId = typeof body.channelId === 'string' ? body.channelId : 'lipa-supervisor';
 
-  if (!messageId || !title || !text || messageId.length > 200 || title.length > 500 || text.length > 60000) {
+  if (!messageId || !title || !text || messageId.length > 200 || title.length > 500 || text.length > 60000 || !Object.prototype.hasOwnProperty.call(MANAGED_DASHBOARD_CHANNELS, channelId)) {
     return res.status(400).json({ success: false, status: 'failed', error: 'Invalid message data' });
   }
 
@@ -1971,15 +2037,18 @@ app.post('/api/automation/channel-send', express.json({ limit: '100kb' }), async
   channelApiDeliveries.set(messageId, 'sending');
 
   try {
+    const target = await resolveManagedDashboardChannel(sock, channelId);
     const message = `*${title}*\n\n${text}`;
-    const result = await sock.sendMessage(CHANNEL_JID, { text: message });
+    const result = await sock.sendMessage(target.jid, { text: message });
     channelApiDeliveries.set(messageId, 'sent');
 
-    console.log(`[MAKER CHANNEL AUTOMATION] Delivered message ${messageId}`);
+    console.log(`[MAKER CHANNEL AUTOMATION] Delivered message ${messageId} to ${target.name} (${target.jid})`);
     return res.status(200).json({
       success: true,
       status: 'sent',
       messageId,
+      channelId,
+      channelName: target.name,
       whatsappMessageId: result?.key?.id || null
     });
   } catch (error) {
