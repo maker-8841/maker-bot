@@ -150,4 +150,63 @@ if (fs.existsSync(pairingPath)) {
     console.log('[MAKER-BOT] pairing.js not found. Full session bundle patch skipped.');
 }
 
+
+// ========================================
+// PATCH 4: SAFE SQLITE LEGACY SESSION RECOVERY
+// If auth.db contains only fresh/unregistered creds but the existing
+// Session/creds.json is registered, migrate the complete legacy JSON
+// key set into SQLite. Never overwrite a registered SQLite session.
+// ========================================
+const sqliteAuthPath = path.join(
+    baileysPath,
+    'Utils',
+    'use-sqlite-auth-state.js'
+);
+
+if (fs.existsSync(sqliteAuthPath)) {
+    try {
+        let sqliteAuth = fs.readFileSync(sqliteAuthPath, 'utf8');
+        const oldHasCreds = "const hasCreds = () => !!qGet.get('creds');";
+        const safeHasCreds = `const hasCreds = async () => {
+        const row = qGet.get('creds');
+        if (!row) return false;
+        let currentCreds;
+        try {
+            currentCreds = decode(row.v);
+        } catch {
+            // An unreadable database must never trigger automatic replacement.
+            return true;
+        }
+        if (currentCreds?.registered === true) return true;
+        if (!migrateFromFolder) return true;
+        try {
+            const legacyText = await readFile(join(migrateFromFolder, 'creds.json'), 'utf8');
+            const legacyCreds = JSON.parse(legacyText, bufReviver);
+            // Recover only from a complete legacy credentials file explicitly
+            // marked registered. Other files and the existing database remain untouched.
+            return legacyCreds?.registered !== true;
+        } catch {
+            return true;
+        }
+    };`;
+        const oldMigrationCheck = "if (migrateFromFolder && !hasCreds()) {";
+        const newMigrationCheck = "if (migrateFromFolder && !(await hasCreds())) {";
+        if (sqliteAuth.includes(oldHasCreds) && sqliteAuth.includes(oldMigrationCheck)) {
+            sqliteAuth = sqliteAuth.replace(oldHasCreds, safeHasCreds);
+            sqliteAuth = sqliteAuth.replace(oldMigrationCheck, newMigrationCheck);
+            fs.writeFileSync(sqliteAuthPath, sqliteAuth, 'utf8');
+            console.log('[MAKER-BOT] Safe SQLite recovery patch applied: registered legacy auth can migrate without deleting existing files.');
+        } else if (sqliteAuth.includes('const hasCreds = async () =>') && sqliteAuth.includes('!(await hasCreds())')) {
+            console.log('[MAKER-BOT] Safe SQLite recovery patch already present.');
+        } else {
+            throw new Error('SQLite auth migration pattern not found; no SQLite auth code was changed.');
+        }
+    } catch (error) {
+        console.error('[MAKER-BOT] SQLite recovery patch error:', error.stack || error);
+        process.exitCode = 1;
+    }
+} else {
+    console.log('[MAKER-BOT] SQLite auth module not found. Recovery patch skipped.');
+}
+
 console.log('[MAKER-BOT] Baileys patch process completed.');
