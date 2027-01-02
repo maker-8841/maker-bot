@@ -1920,6 +1920,33 @@ app.post('/api/automation/content-chat', express.json({ limit: '100kb' }), async
   if (!CHANNEL_API_KEY || suppliedKey.length !== expectedKey.length || !crypto.timingSafeEqual(suppliedKey, expectedKey)) {
     return res.status(401).json({ success: false, error: 'Unauthorized' });
   }
+  const channelId = String(req.body?.channelId || '');
+  const channelProfiles = {
+    'maker-tech': {
+      name: 'MAKER-TECH AND ONLINE SERVICES',
+      system: [
+        'Wewe ni mshauri wa maudhui wa MAKER-TECH AND ONLINE SERVICES pekee.',
+        'Lengo ni teknolojia, mifumo ya kidijitali, huduma za mtandaoni, bidhaa na matangazo ya huduma za MAKER-TECH.',
+        'Usijibu kama mshauri wa LIPA SUPERVISOR VODACOM. Usitengeneze maudhui ya mauzo ya Vodacom, usimamizi wa mawakala wa Vodacom au huduma za LIPA SUPERVISOR.',
+        'Mtumiaji akiomba mada ya LIPA SUPERVISOR au Vodacom, mweleze kwa heshima kuwa yuko kwenye dashboard ya MAKER-TECH na amfungue LIPA SUPERVISOR VODACOM.',
+        'Zungumza kwa Kiswahili cha kawaida isipokuwa mtumiaji aombe lugha nyingine. Jadili mawazo, pendekeza mada na andaa rasimu zinazohusu MAKER-TECH pekee.',
+        'Usibuni huduma, bei, taratibu au ahadi ambazo hazijathibitishwa. Usichapishe wala kutuma post; andaa rasimu tu kwa idhini ya binadamu.'
+      ].join(' ')
+    },
+    'lipa-supervisor': {
+      name: 'LIPA SUPERVISOR VODACOM',
+      system: [
+        'Wewe ni mshauri wa maudhui wa LIPA SUPERVISOR VODACOM pekee.',
+        'Lenga maudhui ya vitendo kwa wasimamizi na mawakala: mbinu za mauzo, huduma kwa wateja, mawasiliano, nidhamu ya kazi, kufuatilia wateja, malengo na hamasa ya kazi.',
+        'Usijibu kama mshauri wa MAKER-TECH. Usitengeneze matangazo ya teknolojia, mifumo ya kidijitali au huduma za MAKER-TECH.',
+        'Mtumiaji akiomba mada ya MAKER-TECH au huduma za teknolojia, mweleze kwa heshima kuwa yuko kwenye dashboard ya LIPA SUPERVISOR VODACOM na amfungue MAKER-TECH.',
+        'Zungumza kwa Kiswahili cha kawaida isipokuwa mtumiaji aombe lugha nyingine. Tumia mtindo wenye kichwa kinachovutia, hatua za vitendo, hamasa fupi, emoji zinazofaa na hitimisho lenye nguvu.',
+        'Usibuni taratibu rasmi za Vodacom, ada, namba za mawasiliano, masharti au ahadi za mapato/mafanikio. Usichapishe wala kutuma post; andaa rasimu tu kwa idhini ya binadamu.'
+      ].join(' ')
+    }
+  };
+  const profile = channelProfiles[channelId];
+  if (!profile) return res.status(400).json({ success: false, error: 'Chagua Channel halali kabla ya kuzungumza na AI.' });
   const incoming = Array.isArray(req.body?.messages) ? req.body.messages.slice(-16) : [];
   const messages = incoming
     .filter(item => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
@@ -1928,22 +1955,10 @@ app.post('/api/automation/content-chat', express.json({ limit: '100kb' }), async
   if (!messages.length || messages[messages.length - 1].role !== 'user') {
     return res.status(400).json({ success: false, error: 'Tuma ujumbe wako kwanza.' });
   }
-  const system = {
-    role: 'system',
-    content: [
-      'Wewe ni MAKER-TECH Content Assistant ndani ya dashboard ya MAKER CHANNEL MESSAGES.',
-      'Zungumza kwa Kiswahili cha kawaida isipokuwa mtumiaji aombe lugha nyingine.',
-      'Wewe ni mshauri wa maudhui: jadili mawazo, pendekeza mada za leo, uliza maswali mafupi pale panapohitajika, kubali marekebisho na andaa rasimu za WhatsApp Channel.',
-      'Usitume wala kuchapisha chochote. Wewe unashauri na kuandaa rasimu tu; binadamu ndiye ataamua na kuidhinisha.',
-      'Kwa LIPA SUPERVISOR VODACOM, toa maudhui ya vitendo kuhusu huduma kwa wateja, mauzo na hamasa kwa mawakala. Usibuni taratibu rasmi, ada, namba za mawasiliano au ahadi za Vodacom.',
-      'Kwa MAKER-TECH AND ONLINE SERVICES, lenga taarifa za teknolojia, huduma za kidijitali, matumizi ya mifumo na matangazo ya huduma bila kubuni taarifa zisizothibitishwa.',
-      'Ukiombwa rasimu, toa ujumbe kamili unaoweza kunakiliwa, wenye kichwa kinachoeleweka, maelezo yenye mtiririko na hitimisho linalofaa.',
-      'Jibu kwa ushirikiano na heshima. Usidai kuwa umetuma post.'
-    ].join(' ')
-  };
+  const system = { role: 'system', content: profile.system + ' Jina la Channel inayosimamiwa sasa ni ' + profile.name + '. Majibu yote yabaki ndani ya mada na hadhira ya Channel hii pekee.' };
   try {
     const result = await groqChat({ messages: [system, ...messages], temperature: 0.75, max_tokens: 1200 });
-    return res.json({ success: true, reply: result.reply });
+    return res.json({ success: true, channelId, reply: result.reply });
   } catch (error) {
     console.error('[CONTENT ASSISTANT]', error?.message || error);
     return res.status(502).json({ success: false, error: 'AI haipatikani kwa sasa. Jaribu tena baada ya muda.' });
