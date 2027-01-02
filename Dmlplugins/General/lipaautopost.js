@@ -1,4 +1,4 @@
-import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import { withChannelCommandAccess } from '../../lib/channelCommandAccess.js';
 import { getLipaAutoPostStatus, setLipaAutoPostEnabled, setLipaAutoPostInterval } from '../../lib/lipaSupervisorAutoPost.js';
 
 export default {
@@ -6,7 +6,7 @@ export default {
   aliases: ['lipaauto'],
   description: 'Simamia AutoPost ya LIPA SUPERVISOR VODACOM',
   run: async (context) => {
-    await ownerMiddleware(context, async () => {
+    await withChannelCommandAccess(context, 'LIPA', async () => {
       const { m, text = '' } = context;
       const parts = String(text).trim().split(/\\s+/).filter(Boolean);
       const action = (parts[0] || 'status').toLowerCase();
