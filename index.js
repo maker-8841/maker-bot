@@ -740,18 +740,42 @@ async function startDml() {
       client.sendMessage = async function (jid, content, options) {
         const result = await _origSend(jid, content, options);
 
-        // Automatically react to every new post sent by this bot to a WhatsApp Channel.
-        // Use the original sender to avoid re-entering this sendMessage wrapper.
+        // Choose one reaction from the actual post content (text or media caption).
+        // Keep the reaction inside the same bot account; no extra accounts or fake likes.
         try {
           const autoLikeEnabled = !['false', '0', 'no', 'off'].includes(
             String(process.env.CHANNEL_AUTO_LIKE || 'true').trim().toLowerCase()
           );
           const isChannelPost = typeof jid === 'string' && jid.endsWith('@newsletter');
           const isReactionOrDelete = Boolean(content?.react || content?.delete);
+          const postText = [
+            content?.text,
+            content?.caption,
+            content?.conversation,
+            content?.extendedTextMessage?.text,
+            content?.imageMessage?.caption,
+            content?.videoMessage?.caption,
+            content?.documentMessage?.caption,
+            content?.buttonsMessage?.contentText,
+            content?.templateMessage?.hydratedTemplate?.hydratedContentText
+          ].filter(value => typeof value === 'string').join(' ').toLowerCase();
+          const reactionRules = [
+            { emoji: '⚽', words: /\b(mpira|mchezo|mechi|michezo|football|soccer|goal|magoli|timu|ligi|oscar|matokeo|betting|sports)\b/ },
+            { emoji: '🎉', words: /\b(pongezi|hongera|ushindi|mshindi|mafanikio|imetimia|sherehe|anniversary|birthday|congratulations)\b/ },
+            { emoji: '⚠️', words: /\b(tahadhari|onyo|hatari|epuka|usifanye|usalama|scam|utapeli|warning|angalia)\b/ },
+            { emoji: '💰', words: /\b(pesa|malipo|faida|biashara|mauzo|bei|commission|lipa|vodacom|mpesa|m-pesa|tigopesa|mixx|fedha|kipato)\b/ },
+            { emoji: '📚', words: /\b(elimu|jifunze|maarifa|somo|mafunzo|hatua|mwongozo|utaratibu|kujua|kanuni|tips|ushauri)\b/ },
+            { emoji: '🙏', words: /\b(asante|shukrani|ahsante|thank you|barikiwa|baraka|tunashukuru)\b/ },
+            { emoji: '❤️', words: /\b(upendo|familia|rafiki|moyo|pole|faraja|hongera sana|nakupenda)\b/ },
+            { emoji: '🔥', words: /\b(motisha|hamasa|jitihada|bidii|endelea|usiache|ndoto|lengo|maisha|vumilia|pambana|inspiration)\b/ },
+            { emoji: '📢', words: /\b(tangazo|taarifa|habari|breaking|announcement|rasmi|update|imetangazwa|tunawajulisha)\b/ },
+            { emoji: '💡', words: /\b(wazo|mbinu|suluhisho|ushauri|fursa|ubunifu|idea|solution)\b/ }
+          ];
+          const matchedRule = reactionRules.find(rule => rule.words.test(postText));
+          const emoji = matchedRule?.emoji || '✨';
           if (autoLikeEnabled && isChannelPost && result?.key?.id && !isReactionOrDelete) {
-            const emoji = String(process.env.CHANNEL_AUTO_LIKE_EMOJI || '👍').trim() || '👍';
             await _origSend(jid, { react: { text: emoji, key: result.key } });
-            console.log('[CHANNEL AUTO-LIKE] Reaction sent for channel post:', result.key.id);
+            console.log('[CHANNEL AUTO-LIKE] Content reaction sent:', emoji, 'for channel post:', result.key.id);
           }
         } catch (reactionError) {
           console.warn('[CHANNEL AUTO-LIKE] Could not react to channel post:', reactionError?.message || reactionError);
