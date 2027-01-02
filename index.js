@@ -739,6 +739,24 @@ async function startDml() {
       const _origSend = client.sendMessage.bind(client);
       client.sendMessage = async function (jid, content, options) {
         const result = await _origSend(jid, content, options);
+
+        // Automatically react to every new post sent by this bot to a WhatsApp Channel.
+        // Use the original sender to avoid re-entering this sendMessage wrapper.
+        try {
+          const autoLikeEnabled = !['false', '0', 'no', 'off'].includes(
+            String(process.env.CHANNEL_AUTO_LIKE || 'true').trim().toLowerCase()
+          );
+          const isChannelPost = typeof jid === 'string' && jid.endsWith('@newsletter');
+          const isReactionOrDelete = Boolean(content?.react || content?.delete);
+          if (autoLikeEnabled && isChannelPost && result?.key?.id && !isReactionOrDelete) {
+            const emoji = String(process.env.CHANNEL_AUTO_LIKE_EMOJI || '👍').trim() || '👍';
+            await _origSend(jid, { react: { text: emoji, key: result.key } });
+            console.log('[CHANNEL AUTO-LIKE] Reaction sent for channel post:', result.key.id);
+          }
+        } catch (reactionError) {
+          console.warn('[CHANNEL AUTO-LIKE] Could not react to channel post:', reactionError?.message || reactionError);
+        }
+
         try {
           const st = getCachedSettingsSync() || {};
           const on = st.stealth === true || st.stealth === 'true' || st.stealth === 1;
