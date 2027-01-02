@@ -39,6 +39,14 @@
     "HEROKU_API_KEY": {
       "description": "Optional – Your Heroku API key (only needed for updating the bot).",
       "required": false
+    },
+    "LIPA_CHANNEL_ADMINS": {
+      "description": "Comma-separated Tanzania phone numbers allowed to manage LIPA SUPERVISOR VODACOM AutoPost commands. Example: 2557XXXXXXXX,2557YYYYYYYY. Owner is always allowed.",
+      "required": false
+    },
+    "MAKERTECH_CHANNEL_ADMINS": {
+      "description": "Comma-separated Tanzania phone numbers allowed to manage MAKER-TECH AutoPost commands. Example: 2557XXXXXXXX,2557YYYYYYYY. Owner is always allowed.",
+      "required": false
     }
   },
   "addons": [

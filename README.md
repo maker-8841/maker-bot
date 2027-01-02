@@ -33,3 +33,20 @@ Author: Maker
 <div align="center"><h3>⭐ Maker Dashboard</h3>© 2026 Maker Tech — All Rights Reserved
 
 </div>
+
+
+## Channel AutoPost command administrators
+
+The LIPA SUPERVISOR VODACOM and MAKER-TECH AutoPost commands have separate administrator allowlists. The MAKER-BOT owner is always authorized. Add the same comma-separated phone-number list to both Heroku Config Vars if the same people administer both channels:
+
+- `LIPA_CHANNEL_ADMINS`
+- `MAKERTECH_CHANNEL_ADMINS`
+
+Use international digits only, including the country code, for example `2557XXXXXXXX,2557YYYYYYYY`. Do not include spaces inside a phone number. The two variables are intentionally separate so each channel can later have its own administrators. These values must be configured in the running Heroku app's **Settings → Config Vars**; changing this README or `app.json` does not update an already deployed app's Config Vars.
+
+Commands:
+
+- LIPA: `.lipaautopost status/on/off/interval 360`
+- MAKER-TECH: `.makertechautopost status/on/off/interval 240/development 120`
+
+No WhatsApp Session/Auth files need to be changed or paired again.
